@@ -66,7 +66,8 @@
 | **Fontes** | **OFL Self-Hosted (`woff2`)** | `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono` |
 | **Analytics** | **Cloudflare Web Analytics** *(ou Umami futuro)* | Sem cookies, LGPD compliant, custo zero |
 | **Hospedagem & Deploy** | **Cloudflare Workers (Static Assets)** + **Workers Builds** | Output estático (`./dist`) via `wrangler.jsonc` (Wrangler `4.x` estável; CLI `cf` beta proibido), preview por branch, CDN global, SSL Full Strict, Cache Rules |
-| **Qualidade / CI** | **ESLint `10.x` (`npm run lint`) + `astro check` + `npm audit` + `axe-core` + Lighthouse CI** | Garantia contínua de qualidade de código, cadeia de suprimentos, performance e WCAG 2.2 AA |
+| **Testes & Gate Pré-Commit** | **Vitest `5.1.2`** + **Testing Library** + **Playwright `1.65.2`** (`@axe-core/playwright`) + **Husky `9.1.7`** | Todo código deve ter testes; hook `pre-commit` exige `lint`, `astro check` e `npm test` verdes antes de qualquer commit |
+| **Qualidade / CI** | **ESLint `10.x` (`npm run lint`) + `astro check` + `npm test` + `test:e2e` + `npm audit` + Lighthouse CI** | Garantia contínua de qualidade de código, cobertura funcional, cadeia de suprimentos, performance e WCAG 2.2 AA |
 
 ### Arquitetura de Deploy
 ```text
@@ -89,6 +90,7 @@ GitHub (repo + CI: lint/check/audit/a11y) ──▶ Workers Builds (astro build 
 6. **Cloudflare Workers (Static Assets) em vez de Cloudflare Pages ou VPS Oracle manual:** segue a orientação oficial atual da Cloudflare (Workers Static Assets para novos projetos; Pages apenas para manter deploys existentes), mantendo custo zero, deploy atômico, preview por branch, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado).
 7. **Sustentabilidade sem fins lucrativos:** gratuidade radical, zero publicidade, estrutura sugerida de associação civil + OpenCollective (com ressalva jurídica correta de que dedutibilidade fiscal depende de mecanismos legais específicos, não sendo automática).
 8. **Segurança e estabilidade acima de novidade:** adoção exclusiva de versões estáveis/LTS (Node 26 LTS, TypeScript 6.0.3, Motion 14.14.x, Astro 7.4.14), cooldown obrigatório (7 dias minor/patch, 90 dias major), pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`) e verificação contínua da cadeia de suprimentos (ver [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)).
+9. **Testes obrigatórios antes de cada commit:** todo código implementado deve ter testes automatizados (unitários/componentes com Vitest + Testing Library e E2E/acessibilidade com Playwright + axe-core), protegidos por hook `pre-commit` (Husky) que impede commits se qualquer teste, lint ou checagem de tipos falhar.
 
 ---
 

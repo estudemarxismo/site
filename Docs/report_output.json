@@ -19,6 +19,7 @@
   ],
   "recommended_stack": {
     "runtime_and_tooling": "Node 26 LTS (fallback 24 LTS) + TypeScript 6.0.3 + ESLint 10.x + pinagem exata (.npmrc)",
+    "testing_and_quality": "Vitest 5.1.2 + @testing-library/react 16.3.3 + @testing-library/jest-dom 7.0.1 + Playwright 1.65.2 + @axe-core/playwright 4.14.1 + Husky 9.1.7 (gate pré-commit obrigatório)",
     "framework": "Astro 7.4.14 (SSG, Content Collections via astro/zod, View Transitions, sem Starlight)",
     "interactive_ui": "React 19.3.1 Islands (@astrojs/react) + Motion 14.14.0 (motion/react) + @floating-ui/react 0.27.20",
     "styling": "Tailwind CSS 4.3.5 (@tailwindcss/vite, CSS-first @theme, @custom-variant dark/sepia)",

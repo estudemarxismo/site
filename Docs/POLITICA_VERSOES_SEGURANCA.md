@@ -96,14 +96,39 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
 | **Zod / Vite** | **Via Astro (`astro/zod`)** / **Transitivo do Astro** | — | Não instalar separadamente para evitar duplicidade e conflitos de versão. |
 | **Hospedagem** | **Cloudflare Workers (Static Assets)** | — | Substitui Cloudflare Pages conforme recomendação oficial da Cloudflare para novos projetos (Pages fica restrito a projetos legados). Output estático (`./dist`) via `wrangler.jsonc`, gratuito e com Workers Builds. |
 | **CLI Cloudflare** | **Wrangler 4.x** (≥ 7 dias; confirmar no scaffold) | `4.173.1` (10/12/2026) | Estável e GA. `4.173.1` é de 10/12/2026; usar patch `4.x` com ≥ 7 dias. **CLI `cf` (beta) é proibido.** |
+| **Testes Unitários / Componentes** | **Vitest `5.1.2`** + **`@testing-library/react 16.3.3`** | `vitest 5.1.2` (`25/11/2026`) | `vitest 5.0.0` saiu em `03/09/2026` (100 dias > 90 dias), aceita `vite ^8` (Astro 7) e Node `>=24`. `@testing-library/react 16.3.3` publicada em `27/08/2026`. |
+| **Matchers & DOM de Teste** | **`@testing-library/jest-dom 7.0.1`** + `user-event 14.6.x` (≥ 7d) + `jsdom` (≥ 7d) | `jest-dom 8.0.0` (`19/11/2026`), `jsdom 31.2.0` (`11/12/2026`) | `jest-dom 8.0.0` tem apenas 23 dias (< 90d major) — proibida até ≥ `17/02/2027` + patch. `user-event 14.6.15` (`10/12`) e `jsdom 31.2.0` (`11/12`) estão no cooldown de 7 dias; confirmar patch anterior no scaffold. |
+| **Testes E2E & A11y** | **`@playwright/test 1.65.2`** + **`@axe-core/playwright 4.14.1`** | `playwright 1.66.0` (`10/12/2026`) | `1.66.0` está no cooldown de 7 dias → usar `1.65.2` (confirmar data no scaffold). `@axe-core/playwright 4.14.1` publicada em `24/11/2026` (> 7 dias). |
+| **Gate Pré-Commit** | **Husky `9.1.7`** | `9.1.7` (`18/11/2024`) | Linha madura e estável para impor lint, checagem de tipos e testes antes de cada commit. |
 
 ---
 
-## 7. Calendário de Revisão
+## 7. Política de Testes Obrigatórios & Gate Pré-Commit
+
+> **Regra fundamental do projeto:** **nenhum código pode ser commitado sem passar em 100% dos testes, lint e checagem de tipos.** Todo código novo ou alterado deve incluir testes automatizados correspondentes.
+
+### 7.1 O que deve ser testado obrigatoriamente
+- **Lógica pura, utilitários e schemas (`Vitest`):** cálculos de progresso de leitura (incluindo páginas curtas `docHeight <= 0`), persistência de tema/preferências, filtros multi-eixo, validação de schemas Zod das Content Collections e camada IndexedDB de anotações.
+- **Ilhas React interativas (`Vitest` + `Testing Library`):** `AtlasAccordionHome`, `ConceptGraph`, `ThemeToggle` (Papel/Arquivo/Sépia), `FocusModeController` (atalho `F` e Lanterna de Leitura), `GlossaryPopover` e `FootnotePopover` (incluindo garantia de IDs únicos com múltiplas ocorrências), `IsotypeDiagram`, `MediaLightbox`, `SearchModal` e `DialecticalTimeline`.
+- **Fluxos críticos, responsividade e acessibilidade (`Playwright` + `@axe-core/playwright`):** renderização sem erros de console, troca de temas independente do SO, navegação por teclado (`Tab`, `Esc`, `F`, `T`), layout mobile `375px` sem overflow horizontal nem sobreposição sobre texto, e auditoria automatizada WCAG 2.2 AA nos 3 temas.
+
+### 7.2 Gate Automático Antes de Cada Commit (`Husky`)
+1. Hook `.husky/pre-commit` obrigatório executando:
+   - `npm run lint`
+   - `npx astro check`
+   - `npm test` (suíte completa de testes unitários e de componentes via Vitest)
+2. É **proibido** usar `--no-verify` para pular testes ou lint que estejam falhando.
+3. No **CI (GitHub Actions)**, além do gate acima, rodam `npm run build`, `npm run test:e2e` (Playwright + axe-core), `npm audit --audit-level=high` e `npm audit signatures`.
+4. **Definition of Done (DoD) de qualquer Issue de código:** implementação + testes automatizados cobrindo o comportamento e casos de borda + todos os testes, lint e `astro check` passando antes do commit.
+
+---
+
+## 8. Calendário de Revisão
 
 - **Mensal:** revisão de PRs do Dependabot (`npm` e `github-actions`) respeitando cooldown de 7 dias para minor/patch e verificação de `npm audit`.
 - **Trimestral:** checagem de datas de LTS/EOL (Node 26 LTS EOL em `30/04/2029`; Node 24 LTS EOL em `30/04/2028`).
 - **Marcos específicos agendados:**
-  - **Após 18/12/2026:** avaliar atualização `astro 7.4.14 → 7.5.x` junto com `@astrojs/mdx 8.2.x` e `@astrojs/sitemap 3.7.8+`.
+  - **Após 18/12/2026:** avaliar atualização `astro 7.4.14 → 7.5.x` junto com `@astrojs/mdx 8.2.x`, `@astrojs/sitemap 3.7.8+` e `@playwright/test 1.66.x`.
+  - **A partir de 17/02/2027:** reavaliar `@testing-library/jest-dom 8.x` (após ≥ 90 dias + ≥ 1 patch).
   - **A partir de 04/03/2027 (≥ 90 dias do `15.0.0`):** reavaliar adoção do **Motion 15.x** caso haja patches e compatibilidade plena.
   - **Futuro (condicional):** reavaliar **TypeScript 7.x** apenas quando `@astrojs/check` e `typescript-eslint` declararem suporte oficial em `peerDependencies`.

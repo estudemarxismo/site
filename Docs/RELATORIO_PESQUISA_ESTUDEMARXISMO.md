@@ -522,7 +522,7 @@ export default defineConfig({
 | **Imagens** | Astro Assets (build-time WebP/AVIF) | Otimização automática em build sem depender de recursos pagos (Cloudflare Polish) |
 | **Fonts** | Self-hosted OFL (`Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`) | Performance, privacidade, leitura longa 19–21px, estética editorial suíça |
 | **CSS** | Tailwind CSS `4.3.5` (`@tailwindcss/vite`, `@custom-variant`, `@theme`) | Design tokens unificados, 3 temas (Papel/Arquivo/Sépia) e 6 categorias validados WCAG 2.2 AA/AAA |
-| **Deploy & Segurança** | GitHub → Workers Builds (`wrangler.jsonc`) + CI (`npm ci`, `npm audit`, `npm run lint`, `astro check`, `axe-core`) | Simples, atômico, rollback instantâneo e cadeia de suprimentos verificada ([`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)) |
+| **Deploy & Segurança** | GitHub → Workers Builds (`wrangler.jsonc`) + CI (`npm ci`, `npm audit`, `npm run lint`, `astro check`, `npm test`, `test:e2e`, `axe-core`) | Simples, atômico, rollback instantâneo, testes obrigatórios pré-commit (Husky) e cadeia de suprimentos verificada ([`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)) |
 
 ---
 

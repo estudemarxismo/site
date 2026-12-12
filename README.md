@@ -34,13 +34,17 @@ Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto
 - **Conteúdo & Busca:** Markdown / MDX (`@astrojs/mdx 8.1.x`) + Git (PR workflow) + Pagefind `1.6.0` (build-time, multilíngue)
 - **Mídia & Fontes:** Astro Assets (WebP/AVIF no build) + fontes OFL self-hosted (`woff2`)
 - **Hospedagem & CDN:** Cloudflare Workers (Static Assets) via Workers Builds (`wrangler.jsonc`, preview por branch, Cache Rules, custo zero — recomendação oficial Cloudflare no lugar de Pages)
-- **Qualidade & Segurança:** ESLint `10.x` (`npm run lint`), `astro check`, `npm audit`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI
+- **Testes & Gate Pré-Commit:** Vitest `5.1.2` + Testing Library + Playwright `1.65.2` (`@axe-core/playwright`) + Husky `9.1.7` (testes obrigatórios antes de qualquer commit)
+- **Qualidade & Segurança:** ESLint `10.x` (`npm run lint`), `astro check`, `npm test`, `npm audit`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI
 
 ---
 
-## Política de Versões & Segurança
+## Política de Versões, Testes & Segurança
 
-O projeto adota a política **segurança e compatibilidade acima de novidade**: apenas versões estáveis/LTS, cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI. Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
+- **Versões estáveis & LTS:** segurança e compatibilidade acima de novidade — cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI.
+- **Testes obrigatórios pré-commit:** todo código implementado deve possuir testes automatizados (unitários, de componentes e E2E/a11y) e **passar em 100% dos testes, `npm run lint` e `npx astro check` antes de cada commit** (imposto via Husky `pre-commit` e CI).
+
+Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
 
 ---
 
