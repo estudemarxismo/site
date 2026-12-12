@@ -112,14 +112,15 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
 - **Ilhas React interativas (`Vitest` + `Testing Library`):** `AtlasAccordionHome`, `ConceptGraph`, `ThemeToggle` (Papel/Arquivo/Sépia), `FocusModeController` (atalho `F` e Lanterna de Leitura), `GlossaryPopover` e `FootnotePopover` (incluindo garantia de IDs únicos com múltiplas ocorrências), `IsotypeDiagram`, `MediaLightbox`, `SearchModal` e `DialecticalTimeline`.
 - **Fluxos críticos, responsividade e acessibilidade (`Playwright` + `@axe-core/playwright`):** renderização sem erros de console, troca de temas independente do SO, navegação por teclado (`Tab`, `Esc`, `F`, `T`), layout mobile `375px` sem overflow horizontal nem sobreposição sobre texto, e auditoria automatizada WCAG 2.2 AA nos 3 temas.
 
-### 7.2 Gate Automático Antes de Cada Commit (`Husky`)
+### 7.2 Gate Automático Antes de Cada Commit & Sincronização GitHub (`Husky`)
 1. Hook `.husky/pre-commit` obrigatório executando:
    - `npm run lint`
    - `npx astro check`
    - `npm test` (suíte completa de testes unitários e de componentes via Vitest)
 2. É **proibido** usar `--no-verify` para pular testes ou lint que estejam falhando.
-3. No **CI (GitHub Actions)**, além do gate acima, rodam `npm run build`, `npm run test:e2e` (Playwright + axe-core), `npm audit --audit-level=high` e `npm audit signatures`.
-4. **Definition of Done (DoD) de qualquer Issue de código:** implementação + testes automatizados cobrindo o comportamento e casos de borda + todos os testes, lint e `astro check` passando antes do commit.
+3. **Sincronização obrigatória a cada commit:** imediatamente após cada commit validado, executar `git push` para sincronizar o repositório local com o GitHub (`opedropontes/estudemarxismo`), verificando `git status -sb` limpo e atualizado com `origin`.
+4. No **CI (GitHub Actions)**, além do gate acima, rodam `npm run build`, `npm run test:e2e` (Playwright + axe-core), `npm audit --audit-level=high` e `npm audit signatures`.
+5. **Definition of Done (DoD) de qualquer Issue de código:** implementação + testes automatizados cobrindo o comportamento e casos de borda + todos os testes, lint e `astro check` passando antes do commit + `git push` sincronizado no GitHub.
 
 ---
 
