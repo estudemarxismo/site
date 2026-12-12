@@ -86,11 +86,13 @@ estudemarxismo.com.br/
 │   ├── /temas/                # Filosofia, Economia, História, Política, Arte...
 │   ├── /periodos/             # Século XIX, Revolução Russa, Pós-Guerra, Contemporâneo
 │   └── /colecoes/             # Obras completas, Seleções temáticas, Antologias
-├── /cursos/                   # Trilhas de estudo estruturadas
-│   ├── /iniciante/            # "Marxismo 101", Conceitos básicos
+├── /trilhas/                  # Trilhas de estudo por perfil e disponibilidade (alias /cursos/)
+│   ├── /iniciante/            # Total iniciantes ("Primeiros Passos no Marxismo")
+│   ├── /pouco-tempo/          # Sessões curtas ("Estudo em Pílulas — 15 min/dia")
 │   ├── /intermediario/        # Capital Vol.1, Estado e Revolução, etc.
 │   ├── /avancado/             # Teoria crítica, Marxismos latino-americanos
 │   └── /metodologia/          # Como ler Marx, Ferramentas de pesquisa
+├── /mapa-do-conhecimento/     # Visão de Grafo Global interativa (estilo Obsidian) + lista acessível
 ├── /glossario/                # Enciclopédia de termos (inspirada MIA)
 │   ├── /conceitos/            # Mais-valia, dialética, materialismo histórico...
 │   ├── /biografias/           # Autoras/es, militantes, pensadores
@@ -128,6 +130,11 @@ periodo: "primeira-internacional"
 tipo: "livro"  # livro | capitulo | artigo | manifesto | carta | curso | glossario
 nivel_leitura: "avancado"  # iniciante | intermediario | avancado
 palavras_chave: ["mais-valia", "trabalho-abstrato", "fetichismo-da-mercadoria"]
+pre_requisitos: ["salario-preco-e-lucro", "trabalho-assalariado-e-capital"]
+proximo_topico: ["o-capital-cap-2-troca", "fetichismo-da-mercadoria"]
+conceitos_chave: ["mercadoria", "trabalho-abstrato", "mais-valia"]
+relacionados: ["manuscritos-economico-filosoficos", "contribuicao-critica-economia-politica"]
+tempo_leitura_min: 25
 sumario: "Resumo de 2-3 frases para SEO e preview"
 toc: true
 capitulos: 33

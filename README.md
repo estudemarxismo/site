@@ -11,6 +11,8 @@ Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto
 - **Home & Biblioteca em Acordeão Espacial:** 6 pranchas verticais color-coded (horizontalmente empilhadas no mobile) que se expandem revelando um **grafo interativo de conceitos** e obras por nível (`Iniciante`, `Intermediário`, `Avançado`).
 - **Folha de Leitura Longa (19–21px, 680px measure):** `Source Serif 4 Variable` + `Fraunces Variable` + `IBM Plex Sans` + `IBM Plex Mono`, com **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`).
 - **Ferramentas & Motion para Foco:** régua cronológica minimalista no topo, minimapa geométrico de traços puros na borda direita, **Modo Foco ("Lanterna de Leitura")**, Glossário e Notas de Rodapé em popover sem perda de scroll, **diagramas ISOTYPE animados passo a passo**, videoaulas em lightbox e anotações offline (IndexedDB).
+- **Trilhas de Estudo por Perfil (`/trilhas/`):** jornadas guiadas para **total iniciantes**, **quem tem pouco tempo (15 min/dia)**, **intermediários** e **avançados**, integradas ao progresso local do leitor.
+- **Conteúdo Auto-Referenciado & Visão de Grafo (`/mapa-do-conhecimento/`):** relacionamentos semânticos no estilo **Obsidian** (`pré-requisitos`, `próximo tópico natural`, `conceitos-chave`, `relacionados` e **backlinks automáticos**), com **Grafo Local** em cada texto e **Grafo Global interativo** color-coded pelas 6 categorias.
 - **Linha do Tempo Dialética:** duas trilhas sincronizadas (`Marcos Teóricos` × `Marcos Históricos`) com explorador visual ISOTYPE.
 
 ### Prévia dos Conceitos Aprovados

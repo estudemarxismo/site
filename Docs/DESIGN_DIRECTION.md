@@ -173,6 +173,13 @@ Referências visuais aprovadas em [`Docs/mockups/`](./mockups/):
 - Duas trilhas sincronizadas em grid suíço (`MARCOS TEÓRICOS` em cima × `MARCOS HISTÓRICOS` embaixo) conectadas por linhas verticais de alinhamento e filtros por categoria.
 - Ao clicar em um marco (ex.: `1867 · O Capital`), expande-se na base um **Explorador ISOTYPE** interativo (ex.: blocos geométricos comparando *6h Trabalho Necessário* vs *6h Trabalho Excedente / Mais-Valia*) com link direto para a obra.
 
+### 4.4 Trilhas de Estudo por Perfil & Visão de Grafo (Estilo Obsidian)
+- **Trilhas de Estudo (`/trilhas/`):** organizadas por perfil e disponibilidade de tempo — **Total Iniciante**, **Pouco Tempo (15 min/dia)**, **Intermediário** e **Avançado** — exibindo ritmo sugerido, tempo total, pré-requisitos e progresso local do leitor (`IndexedDB`) em cada etapa.
+- **Auto-Referência & Orientação no Estudo:** cada texto/verbete declara em frontmatter `pre_requisitos`, `proximo_topico`, `conceitos_chave` e `relacionados`, além de gerar **backlinks automáticos** em build-time ("Mencionado em / Conectado a"). No topo do texto, um bloco discreto indica o que dominar antes (marcando ✓ automaticamente no que o leitor já concluiu localmente); no rodapé, sugere o próximo passo natural.
+- **Visão de Grafo (Local & Global `/mapa-do-conhecimento/`):**
+  - **Grafo Local (por página):** mostra o conteúdo atual no centro conectado visualmente aos seus pré-requisitos, conceitos essenciais e próximos tópicos.
+  - **Grafo Global:** rede interativa completa de textos, trilhas e verbetes (color-coded pelas 6 categorias do Atlas Dialético), com filtros por categoria/nível/perfil, busca de nó, destaque visual do que o leitor já concluiu localmente e visão alternativa em lista 100% acessível por teclado.
+
 ---
 
 ## 5. Coreografia de Motion & Animações para Foco e Concentração

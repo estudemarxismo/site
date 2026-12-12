@@ -303,11 +303,16 @@ interface Annotation {
 - **Parallel texts:** Original language toggle (Português / Original) for key works
 - **Apparatus bar:** Bottom of work page — edition info, translation notes, source
 
-### 6.3 Reading Lists & Syllabi
+### 6.3 Study Tracks by Profile & Knowledge Graph (Obsidian-style)
 
-- **Curated paths:** "Marx para Iniciantes", "Capital Vol. 1 Guided", "Lenin 1917"
-- **Progress tracking:** Chapter-level completion, time estimates
-- **Export:** Syllabus as markdown/PDF for study groups
+- **Multi-profile tracks (`/trilhas/`):**
+  - **Total Beginners:** "Primeiros Passos no Marxismo" (zero prior background)
+  - **Short Sessions (Little Time):** "Estudo em Pílulas — 15 min/dia" (focused micro-chapters)
+  - **Intermediate:** "Guia para Ler O Capital Vol. 1", "Estado e Revolução"
+  - **Advanced:** "Teoria Crítica & Hegemonia", "Marxismo Latino-Americano"
+- **Self-referenced content graph:** every content file declares `pre_requisitos`, `proximo_topico`, `conceitos_chave`, and `relacionados`, generating automatic **backlinks** at build time plus both a **Local Graph** (per page) and a **Global Knowledge Graph (`/mapa-do-conhecimento/`)** color-coded by the 6 Atlas Dialético categories and highlighting locally completed nodes.
+- **Progress tracking:** Chapter-level & track-level completion saved locally (`IndexedDB` + `localStorage`, no login), time estimates, and prerequisite checkmarks ("✓ já concluído").
+- **Export:** Syllabus as Markdown/PDF for study groups.
 
 ---
 
