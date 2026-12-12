@@ -1,9 +1,9 @@
 # Relatório de Pesquisa: Website Educacional Marxismo (estudemarxismo.com.br)
 
-**Data:** Dezembro 2026 (Revisão 2.0 — Unificada)  
+**Data:** Dezembro 2026 (Revisão 2.2 — Política LTS & Workers Static Assets)  
 **Fase:** Pesquisa e definição de arquitetura  
 **Domínio:** estudemarxismo.com.br (Cloudflare DNS)  
-**Hospedagem:** Cloudflare Pages (Git CI/CD + CDN global — custo zero)  
+**Hospedagem:** Cloudflare Workers (Static Assets + Workers Builds — custo zero)  
 **Público:** Estudantes, militantes, curiosos  
 
 ---
@@ -153,35 +153,46 @@ licenca: "CC BY-NC-SA 4.0"
 | **Search integration** | Pagefind (nativo/estático) / Algolia | Pagefind/Lunr | Algolia/Pagefind |
 | **Learning curve** | Baixa-Média | Média (Go templates) | Média (React) |
 | **Ecosystem/CMS** | 20+ headless CMS + React Islands | Básico | Muitos |
-| **Deploy Cloudflare Pages** | ✅ Nativo (zero infra, preview de PR) | ✅ Static apenas | ✅ Static export |
+| **Deploy Cloudflare Workers Static Assets** | ✅ Nativo (output estático, preview por branch) | ✅ Static apenas | ✅ Static export |
 | **Multilang PT-BR/ES/EN** | ✅ Excelente | ✅ Excelente | ✅ Bom |
 
-### 3.2 Decisão: **Astro 7.x + Tailwind CSS 4.x + React Islands (`@astrojs/react`) + Motion (`motion/react`)**
+### 3.2 Decisão: **Astro 7.4.x + Tailwind CSS 4.3.x + React 19.3 Islands (`@astrojs/react`) + Motion 14 (`motion/react`) + TypeScript 6.0**
 
-> **Nota sobre Starlight:** Avaliado inicialmente, mas **descartado** para o site principal por engessar o design autoral tátil inspirado em `mosbyfiles.com`. Toda a estrutura editorial usa layouts customizados (`ArchiveLayout` / `ReadingLayout`) com Content Collections e View Transitions nativas.
+> **Nota sobre Starlight:** Avaliado inicialmente, mas **descartado** para o site principal por engessar o design autoral **Atlas Dialético**. Toda a estrutura editorial usa layouts customizados (`AtlasLayout` / `ReadingLayout`) com Content Collections (`astro/zod`) e View Transitions nativas.
+> **Nota sobre versões estáveis/LTS:** Segue rigorosamente [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) (Node 26 LTS, Astro 7.4.14, TS 6.0.3 por compatibilidade com tooling, Motion 14.14.x pelo cooldown de 90 dias).
 
 **Justificativa:**
-1. **Content Collections** = schema validation (Zod) para metadados consistentes em milhares de textos
-2. **Islands architecture (`@astrojs/react`)** = texto longo em HTML puro (zero JS no corpo) + React + Motion hidratados seletivamente apenas nas ilhas interativas (pastas 3D estilo `mosbyfiles.com`, busca, timeline, glossário/footnotes popover, modo foco, anotações offline, lightbox de vídeos e diagramas animados)
-3. **Astro View Transitions (`<ClientRouter />`)** = transições espaciais contínuas entre pastas e folhas de leitura
+1. **Content Collections** = schema validation (`astro/zod`) para metadados consistentes em milhares de textos
+2. **Islands architecture (`@astrojs/react`)** = texto longo em HTML puro (zero JS no corpo) + React + Motion hidratados seletivamente apenas nas ilhas interativas (acordeão espacial, grafo conceitual, busca, timeline, glossário/footnotes popover, modo foco, anotações offline, lightbox de vídeos e diagramas ISOTYPE animados)
+3. **Astro View Transitions (`<ClientRouter />`)** = transições espaciais contínuas entre pranchas e folhas de leitura
 4. **i18n routing nativo** = `/pt-br/`, `/es/`, `/en/` com fallback automático
-5. **MDX** = componentes didáticos dentro de Markdown (ex: `<ConceptDiagram />`, `<VideoCard />`, `<GlossaryPopover term="mais-valia" />`)
+5. **MDX** = componentes didáticos dentro de Markdown (ex: `<IsotypeDiagram />`, `<VideoCard />`, `<GlossaryPopover term="mais-valia" />`)
 6. **Performance** = Core Web Vitals excelentes e bateria preservada em sessões de 1–2h
-7. **Deploy** = push no GitHub → build automático e preview de PRs no **Cloudflare Pages** (custo zero)
+7. **Deploy** = push no GitHub → build automático e preview por branch no **Cloudflare Workers (Static Assets)** (custo zero, conforme recomendação oficial da Cloudflare para novos projetos; Pages é mantido apenas para projetos existentes)
 
-### 3.3 Arquitetura de Deploy (**Cloudflare Pages** — Zero Manutenção de Servidor)
+### 3.3 Arquitetura de Deploy (**Cloudflare Workers Static Assets** — Zero Manutenção de Servidor)
 
 ```
-┌─────────────────┐     ┌────────────────────────┐     ┌───────────────────────┐
-│   GitHub Repo   │────▶│    Cloudflare Pages    │────▶│  Cloudflare Edge CDN  │
-│  (MDX + Astro)  │     │  • astro build +       │     │  • DNS + SSL Strict   │
-│  • PR Previews  │     │    pagefind            │     │  • Cache Rules        │
-│  • CI (lint/a11y│     │  • Deploy atômico      │     │  • Brotli + Early     │
-│    /astro check)│     │  • Rollback em 1 clique│     │    Hints + WAF/DDoS   │
-└─────────────────┘     └────────────────────────┘     └───────────────────────┘
+┌─────────────────┐     ┌────────────────────────┐     ┌──────────────────────────────────┐
+│   GitHub Repo   │────▶│     Workers Builds     │────▶│ Cloudflare Workers Static Assets │
+│  (MDX + Astro)  │     │  • npm ci + npm audit  │     │  • Edge CDN + DNS + SSL Strict   │
+│  • CI (lint/a11y│     │  • astro build +       │     │  • Cache Rules + _headers        │
+│    /astro check)│     │    pagefind (./dist)   │     │  • Brotli + Early Hints + WAF    │
+└─────────────────┘     └────────────────────────┘     └──────────────────────────────────┘
 ```
 
-**Headers estáticos (`public/_headers` no Cloudflare Pages):**
+**Configuração `wrangler.jsonc` (output 100% estático, sem Worker script nem adapter `@astrojs/cloudflare`):**
+```jsonc
+{
+  "name": "estudemarxismo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
+```
+
+**Headers estáticos (`public/_headers`, suportado nativamente junto com `_redirects` no Workers Static Assets):**
 ```text
 /*
   X-Frame-Options: SAMEORIGIN
@@ -201,7 +212,8 @@ licenca: "CC BY-NC-SA 4.0"
 - **Early Hints:** On
 - **Cache Rules** *(substitui legacy Page Rules)*: cache otimizado para páginas estáticas e assets imutáveis
 - **Imagens:** otimizadas em build-time via **`Astro Assets`** (WebP/AVIF) — **não** depender de Cloudflare Polish (recurso exclusivo de planos pagos Pro+) nem de Auto Minify (descontinuado pela Cloudflare).
-- **Nota sobre VPS (Opcional futuro):** Oracle Cloud Always Free (ARM) só será necessária no futuro caso o projeto decida hospedar serviços próprios com banco de dados (ex.: Umami/Plausible self-hosted ou sincronização opcional de anotações); para o site editorial e Cloudflare Web Analytics, Cloudflare Pages resolve tudo com custo zero e manutenção mínima.
+- **CLI Cloudflare:** usar **Wrangler 4.x** estável quando necessário (o CLI `cf` está em beta e é proibido pela política de versões).
+- **Nota sobre VPS (Opcional futuro):** Oracle Cloud Always Free (ARM) só será necessária no futuro caso o projeto decida hospedar serviços próprios com banco de dados (ex.: Umami/Plausible self-hosted ou sincronização opcional de anotações); para o site editorial e Cloudflare Web Analytics, **Cloudflare Workers (Static Assets)** resolve tudo com custo zero e manutenção mínima.
 
 ### 3.4 CMS / Gestão de Conteúdo
 
@@ -216,8 +228,8 @@ licenca: "CC BY-NC-SA 4.0"
 1. Conteúdo em `src/content/` (collections: textos, cursos, glossario, analises)
 2. Editores criam branch → editam `.md`/`.mdx` → abrem PR
 3. CI valida schema (Zod), links, imagens, build
-4. Merge → deploy automático e atômico via **Cloudflare Pages** (com preview URL exclusivo em cada PR)
-5. Cache edge invalidado automaticamente a cada deploy no Cloudflare Pages
+4. Merge → deploy automático e atômico via **Workers Builds** para **Cloudflare Workers (Static Assets)** (com preview URL por branch)
+5. Cache edge atualizado automaticamente a cada deploy no Cloudflare Workers
 
 ---
 
@@ -407,7 +419,7 @@ export default defineConfig({
 | Item | Custo (BRL) | Nota |
 |------|-------------|------|
 | Domínio (.com.br) | ~R$ 50 | Já registrado |
-| Cloudflare Pages + CDN + SSL + WAF | R$ 0 | Free Plan — deploy direto do Git, largura de banda ilimitada em sites estáticos |
+| Cloudflare Workers Free + CDN + SSL + WAF | R$ 0 | Free Plan — deploy direto do Git via Workers Builds, assets estáticos gratuitos |
 | GitHub Actions (CI: lint/a11y/check) | R$ 0 | 2.000 min/mês grátis (ilimitado em repos públicos) |
 | Contabilidade (associação) | R$ 2.400 - 4.800 | Contador mensal R$ 200-400 |
 | Certificado digital (e-CNPJ) | R$ 250-400 | Para emissão de notas/recibos |
@@ -423,7 +435,7 @@ export default defineConfig({
 
 | Semana | Entregável | Responsável |
 |--------|------------|-------------|
-| **1** | Repo GitHub + scaffold Astro 7 + Tailwind 4 + React Islands + deploy Cloudflare Pages | Dev |
+| **1** | Repo GitHub + scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 + deploy Cloudflare Workers Static Assets | Dev |
 | **1** | Config Cloudflare (DNS, SSL Full Strict, Cache Rules, WAF, `_headers`) | Dev |
 | **1** | Content Collections schema (textos, cursos, glossario, analises) | Dev + Editor |
 | **2** | IA + UX **Atlas Dialético**: acordeão espacial + grafo conceitual, folha de estudo com régua cronológica e minimapa, busca (Pagefind), glossário/footnotes popover, Modo Foco "Lanterna de Leitura", diagramas ISOTYPE e Linha do Tempo Dialética | Dev |
@@ -495,21 +507,22 @@ export default defineConfig({
 
 ---
 
-## 10. Apêndice: Decisões Técnicas Resumidas (v2.0 Unificada)
+## 10. Apêndice: Decisões Técnicas Resumidas (v2.2 Unificada)
 
 | Decisão | Escolha | Racional |
 |---------|---------|----------|
-| **Framework** | Astro 7.x (sem Starlight) | Content Collections (Zod), View Transitions, i18n nativo, Islands, MDX, liberdade total para design autoral |
-| **UI Interativa & Motion** | React Islands (`@astrojs/react`) + Motion (`motion/react`) + `@floating-ui/react` | Ecossistema rico para pastas 3D, popovers, anotações e diagramas animados sem pesar o texto corrido estático |
-| **Hospedagem & CDN** | Cloudflare Pages + Cloudflare Free | Custo zero, deploy automático via Git com PR previews, CDN global, SSL, WAF, zero manutenção de VPS/Nginx |
+| **Framework** | Astro `7.4.14` (sem Starlight) | Content Collections (`astro/zod`), View Transitions, i18n nativo, Islands, MDX; `7.5.x` em cooldown até 18/12/2026 |
+| **Runtime & Tipagem** | Node 26 LTS (fallback 24 LTS) + TypeScript `6.0.3` | Active LTS até 2029; TS 7 incompatível com `@astrojs/check` e `typescript-eslint` |
+| **UI Interativa & Motion** | React `19.3.1` (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` | Ecossistema rico para acordeão, grafo, popovers, anotações e diagramas ISOTYPE; Motion 15 em cooldown de 90 dias |
+| **Hospedagem & CDN** | Cloudflare Workers (Static Assets) + Cloudflare Free | Recomendação oficial da Cloudflare para novos projetos (em vez de Pages), custo zero, preview por branch, CDN global, SSL, WAF |
 | **CMS** | Markdown/MDX + Git (GitHub) + PR workflow | Zero custo, versionamento, colaboração distribuída, sem lock-in |
-| **Busca** | Pagefind (build-time, client-side, zero infra) | Grátis, rápido, multilíngue, sem servidor |
+| **Busca** | Pagefind `1.6.0` (build-time, client-side, zero infra) | Grátis, rápido, multilíngue, sem servidor |
 | **Analytics** | Cloudflare Web Analytics (ou Umami self-hosted futuro) | Privacidade, sem cookies, LGPD compliant |
-| **Formulários** | Cloudflare Pages Functions / Workers + Resend/SendGrid free tier | Serverless, sem backend dedicado |
+| **Formulários** | Cloudflare Workers + Resend/SendGrid free tier | Serverless, sem backend dedicado |
 | **Imagens** | Astro Assets (build-time WebP/AVIF) | Otimização automática em build sem depender de recursos pagos (Cloudflare Polish) |
-| **Fonts** | Self-hosted OFL (`Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`) | Performance, privacidade, leitura longa 19–21px, estética arquivística |
-| **CSS** | Tailwind CSS 4.x (`@tailwindcss/vite`, `@custom-variant`, `@theme`) | Design tokens unificados, 3 temas (Papel/Arquivo/Sépia) e 6 categorias validados WCAG 2.2 AA/AAA |
-| **Deploy** | GitHub → Cloudflare Pages (com CI: `npm run lint`, `astro check`, `axe-core`) | Simples, atômico, rollback instantâneo |
+| **Fonts** | Self-hosted OFL (`Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`) | Performance, privacidade, leitura longa 19–21px, estética editorial suíça |
+| **CSS** | Tailwind CSS `4.3.5` (`@tailwindcss/vite`, `@custom-variant`, `@theme`) | Design tokens unificados, 3 temas (Papel/Arquivo/Sépia) e 6 categorias validados WCAG 2.2 AA/AAA |
+| **Deploy & Segurança** | GitHub → Workers Builds (`wrangler.jsonc`) + CI (`npm ci`, `npm audit`, `npm run lint`, `astro check`, `axe-core`) | Simples, atômico, rollback instantâneo e cadeia de suprimentos verificada ([`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)) |
 
 ---
 

@@ -1,39 +1,41 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "updated": "2026-12-12",
   "repository": "https://github.com/opedropontes/estudemarxismo",
   "design_concept": "Atlas Dialético — Cartografia de Ideias, Grid Editorial Suíço e linguagem visual ISOTYPE (Otto Neurath)",
+  "version_policy": "Docs/POLITICA_VERSOES_SEGURANCA.md",
   "report_path": "C:\\Users\\pspon\\Desktop\\20-Areas\\Dev\\estudemarxismo.com.br\\Docs\\RELATORIO_PESQUISA_ESTUDEMARXISMO.md",
   "key_findings": [
     "Identidade visual autoral aprovada ('Atlas Dialético'): inspirada no nível de acabamento/motion do mosbyfiles.com mas com metáfora própria — Grid Editorial Suíço, 6 pranchas em acordeão espacial com grafo conceitual, régua cronológica, diagramas didáticos ISOTYPE (Otto Neurath), minimapa geométrico e Modo Foco 'Lanterna de Leitura'",
     "Marxists.org (MIA) é a referência primária de acervo: estrutura por autor/tema/período + Encyclopedia of Marxism e seção para estudantes",
     "Zinn Education Project demonstra taxonomia pedagógica eficaz: tema × período × nível de leitura × tipo de material",
     "Jacobin prova que design editorial moderno + identidade distinta funcionam para conteúdo de esquerda sem estereótipos",
-    "Astro 7.x (sem Starlight) + Tailwind CSS 4.x + React Islands (@astrojs/react) + Motion (motion/react) + View Transitions entrega texto longo em HTML estático ultra-leve com interatividade e animações de nível premiável nas ilhas",
-    "Cloudflare Pages (Free Plan) oferece deploy automático via Git com preview de PRs, CDN global, SSL Full Strict, Cache Rules, Brotli e Early Hints com custo zero e sem manutenção de VPS/Nginx (imagens otimizadas no build via Astro Assets, sem depender de Cloudflare Polish)",
+    "Stack estável/LTS validada: Node 26 LTS + Astro 7.4.14 (sem Starlight; 7.5.x em cooldown) + TypeScript 6.0.3 (TS 7 incompatível com tooling) + Tailwind CSS 4.3.5 + React 19.3.1 Islands + Motion 14.14.x (v15 em cooldown de 90 dias) + Astro View Transitions",
+    "Cloudflare Workers (Static Assets) + Workers Builds (wrangler.jsonc) substitui Cloudflare Pages conforme recomendação oficial da Cloudflare para novos projetos, mantendo custo zero, preview por branch, CDN global, SSL Full Strict, Cache Rules, Brotli e Early Hints (imagens via Astro Assets, sem Cloudflare Polish)",
     "SEO acadêmico exige E-E-A-T rigoroso, topic clusters, answer-first content, long-tail keywords, structured data (ScholarlyArticle, Book, Course, FAQPage, BreadcrumbList) e Core Web Vitals elevados",
     "WCAG 2.2 AA/AAA garantido matematicamente: 3 temas class-based (Papel #fffcf9, Arquivo #100f0a, Sépia #fbf5e6), vermelho editorial acessível (#c41e3a / #e85d75 / #a81831), 6 cores de categoria validadas >= AA, corpo 19-21px (Source Serif 4), popovers com IDs únicos e suporte a prefers-reduced-motion",
     "Multilíngue PT-BR/ES/EN via Astro i18n nativo com fallback automático (MVP em PT-BR); Crowdin/Weblate gratuitos para traduções voluntárias futuras",
     "Sustentabilidade: associação civil sem fins lucrativos + OpenCollective para transparência; doações recorrentes + cursos freemium + editais/parcerias; custo de infraestrutura zero"
   ],
   "recommended_stack": {
-    "framework": "Astro 7.x (SSG, Content Collections + Zod, View Transitions, sem Starlight)",
-    "interactive_ui": "React Islands (@astrojs/react) + Motion (motion/react) + @floating-ui/react",
-    "styling": "Tailwind CSS 4.x (@tailwindcss/vite, CSS-first @theme, @custom-variant dark/sepia)",
-    "cms": "Markdown/MDX + Git (GitHub) + PR workflow",
-    "search": "Pagefind (build-time, client-side, multilíngue)",
+    "runtime_and_tooling": "Node 26 LTS (fallback 24 LTS) + TypeScript 6.0.3 + ESLint 10.x + pinagem exata (.npmrc)",
+    "framework": "Astro 7.4.14 (SSG, Content Collections via astro/zod, View Transitions, sem Starlight)",
+    "interactive_ui": "React 19.3.1 Islands (@astrojs/react) + Motion 14.14.0 (motion/react) + @floating-ui/react 0.27.20",
+    "styling": "Tailwind CSS 4.3.5 (@tailwindcss/vite, CSS-first @theme, @custom-variant dark/sepia)",
+    "cms": "Markdown/MDX (@astrojs/mdx 8.1.x) + Git (GitHub) + PR workflow",
+    "search": "Pagefind 1.6.0 (build-time, client-side, multilíngue)",
     "images": "Astro Assets (build-time WebP/AVIF)",
-    "hosting_and_cdn": "Cloudflare Pages + Cloudflare Free Plan (CDN, SSL Strict, Cache Rules, WAF, Brotli, Early Hints)"
+    "hosting_and_cdn": "Cloudflare Workers Static Assets + Workers Builds + Cloudflare Free Plan (CDN, SSL Strict, Cache Rules, WAF, Brotli, Early Hints)"
   },
   "reference_sites": [
-    "Mosby's Files (mosbyfiles.com) — referência visual principal: pastas 3D color-coded, folha de dossiê tátil, abas laterais, media lightbox e motion focado",
+    "Mosby's Files (mosbyfiles.com) — referência de qualidade visual, ritmo e acabamento (adaptado para identidade própria Atlas Dialético)",
     "Marxists Internet Archive (marxists.org) — estrutura de acervo, enciclopédia/glossário, seção de estudantes",
     "Zinn Education Project (zinnedproject.org) — taxonomia pedagógica, materiais didáticos, parcerias",
     "Jacobin (jacobin.com) — design editorial contemporâneo e identidade visual forte",
     "MIT OpenCourseWare (ocw.mit.edu) — transparência e modelo sustentável de educação aberta"
   ],
-  "seo_strategy": "E-E-A-T com autores identificados e revisão por pares; topic clusters por conceito; answer-first content; long-tail keywords; structured data JSON-LD (ScholarlyArticle, Book, Course, FAQPage, BreadcrumbList); Core Web Vitals via Astro + Cloudflare Pages",
-  "accessibility_notes": "WCAG 2.2 AA (AAA no corpo dos 3 temas): HTML semântico, contrastes validados matematicamente (vermelho editorial >= 5.7:1, 6 categorias >= AA), navegação 100% teclado com focus-visible, skip links, lang attributes, abas discretas de TOC/glossário, footnotes popup + .footnotes bidirecionais, IDs únicos por instância, prefers-reduced-motion e validação contínua com axe-core + Lighthouse CI",
+  "seo_strategy": "E-E-A-T com autores identificados e revisão por pares; topic clusters por conceito; answer-first content; long-tail keywords; structured data JSON-LD (ScholarlyArticle, Book, Course, FAQPage, BreadcrumbList); Core Web Vitals via Astro + Cloudflare Workers Static Assets",
+  "accessibility_notes": "WCAG 2.2 AA (AAA no corpo dos 3 temas): HTML semântico, contrastes validados matematicamente (vermelho editorial >= 5.7:1, 6 categorias >= AA), navegação 100% teclado com focus-visible, skip links, lang attributes, minimapa discreto + popovers de glossário/footnotes + .footnotes bidirecionais, IDs únicos por instância, prefers-reduced-motion e validação contínua com axe-core + Lighthouse CI",
   "multilang_approach": "Astro i18n routing nativo (PT-BR padrão no MVP; /es/ e /en/ com fallback automático para PT-BR); Content Collections por locale; Crowdin/Weblate free para colaboração voluntária; hreflang automático",
-  "sustainability_model": "Associação civil sem fins lucrativos (CNPJ) + OpenCollective; receitas: doações recorrentes Pix/OpenCollective, cursos freemium com certificado, grants/editais institucionais e merchandising editorial futuro; hospedagem/CDN custo zero via Cloudflare Pages"
+  "sustainability_model": "Associação civil sem fins lucrativos (CNPJ) + OpenCollective; receitas: doações recorrentes Pix/OpenCollective, cursos freemium com certificado, grants/editais institucionais e merchandising editorial futuro; hospedagem/CDN custo zero via Cloudflare Workers Static Assets"
 }

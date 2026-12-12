@@ -1,8 +1,8 @@
 # Documento de Handoff — estudemarxismo.com.br
 
 **Projeto:** estudemarxismo.com.br — plataforma livre de estudo sobre Marxismo  
-**Versão:** 2.1 (Identidade **Atlas Dialético** Aprovada + Gestão GitHub)  
-**Fase concluída:** Fase 0 (Pesquisa, Auditoria v2.0, Direção Visual **Atlas Dialético** & Setup GitHub)  
+**Versão:** 2.2 (Identidade **Atlas Dialético** + Política LTS/Segurança)  
+**Fase concluída:** Fase 0 (Pesquisa, Auditoria v2.0, Direção Visual **Atlas Dialético**, Política LTS & Setup GitHub)  
 **Próxima fase:** Fase 1 (Fundação Técnica & Design System — ver Milestones/Issues em `opedropontes/estudemarxismo`)  
 **Repositório GitHub:** `https://github.com/opedropontes/estudemarxismo`  
 **Data do documento:** 12/12/2026  
@@ -24,7 +24,7 @@
 ### 1.3 Domínio, Idioma e Hospedagem
 - **Domínio:** `estudemarxismo.com.br` (registrado, DNS Cloudflare).
 - **Idioma:** **PT-BR primeiro** (MVP), com arquitetura preparada para **ES** e **EN** (Astro i18n nativo com fallback).
-- **Hospedagem & CDN:** **Cloudflare Pages** (Free Plan) — deploy automático direto do Git com preview de PRs, CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx.
+- **Hospedagem & CDN:** **Cloudflare Workers (Static Assets)** (Free Plan) — recomendação oficial da Cloudflare para novos projetos (em vez de Cloudflare Pages, mantido apenas para projetos existentes). Deploy automático direto do Git via **Workers Builds** (`wrangler.jsonc` com `"assets": { "directory": "./dist" }`), preview URLs por branch, CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx.
 
 ### 1.4 Identidade Visual & Referências
 - **Conceito Autoral Escolhido — "Atlas Dialético":** Cartografia de Ideias + Grid Editorial Suíço + linguagem visual **ISOTYPE** (Otto Neurath). Home em acordeão espacial de 6 pranchas com grafo interativo de conceitos; leitura longa com régua cronológica no topo, diagramas ISOTYPE animados passo a passo, minimapa geométrico de traços e Modo Foco "Lanterna de Leitura". Mockups em [`Docs/mockups/`](./mockups/).
@@ -37,7 +37,7 @@
 | Fase (Milestone) | Descrição | Status |
 |---|---|---|
 | **Fase 0 — Pesquisa, Design & Governança** | Benchmarks, auditoria v2.0, identidade **Atlas Dialético**, mockups, setup GitHub | ✅ Concluída |
-| **Fase 1 — Fundação Técnica & Design System** | Scaffold Astro 7 + Tailwind 4 + React Islands + Motion, fontes self-hosted, tokens WCAG 2.2, CI e deploy Cloudflare Pages | ⏳ Próxima |
+| **Fase 1 — Fundação Técnica & Design System** | Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 (versões estáveis/LTS conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)), tokens WCAG 2.2, fontes self-hosted, ESLint e deploy Cloudflare Workers Static Assets | ⏳ Próxima |
 | **Fase 2 — Core Visual Atlas Dialético & Leitura** | Home Acordeão + Grafo, Folha de Estudo (3 temas, Modo Foco Lanterna, Glossário/Footnotes, Minimapa, ISOTYPE, Media Lightbox) e Mobile | 📋 Planejada |
 | **Fase 3 — Ferramentas de Estudo, Busca & Conteúdo** | Content Collections (Zod), Pagefind (`⌘K`), Linha do Tempo Dialética, Anotações Offline (IndexedDB) e 10 textos piloto | 📋 Planejada |
 | **Fase 4 — Acessibilidade, SEO, i18n & Beta** | Auditoria WCAG 2.2 AA (`axe-core` + Lighthouse CI), SEO/JSON-LD, estrutura ES/EN, domínio `estudemarxismo.com.br` e sustentabilidade | 📋 Planejada |
@@ -46,27 +46,31 @@
 
 ---
 
-## 2. Stack Técnica Definitiva (v2.0)
+## 2. Stack Técnica Definitiva (v2.2 — Estável/LTS)
 
-| Camada | Tecnologia | Papel |
+> Política completa de versões, cooldowns (7 dias minor/patch, 90 dias major) e pinagem: [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md).
+
+| Camada | Tecnologia & Versão Aprovada | Papel |
 |---|---|---|
-| **Framework Principal** | **Astro 7.x** *(sem Starlight)* | Geração estática (SSG), Content Collections com Zod, View Transitions (`<ClientRouter />`), i18n nativo — texto corrido entregue em HTML puro |
-| **UI Interativa (Islands)** | **React 19** (`@astrojs/react`) | Hidratação seletiva apenas onde há interatividade rica (pastas 3D, gavetas, popovers, anotações, timeline, lightbox, diagramas) |
-| **Estilização** | **Tailwind CSS 4.x** (`@tailwindcss/vite` + `@tailwindcss/typography`) | CSS-first (`@theme`), variantes `@custom-variant dark` e `sepia`, design tokens unificados |
-| **Motion & Transições** | **Motion (`motion/react`)** + **Astro View Transitions** + **CSS 3D / Scroll-Driven** | Física das pastas 3D, transições espaciais pasta → folha, Modo Foco animado, lightbox e diagramas didáticos (com `prefers-reduced-motion`) |
-| **Popovers / Tooltips** | **`@floating-ui/react`** | Posicionamento inteligente para Glossário inline e Notas de Rodapé popup |
+| **Runtime** | **Node.js 26 LTS** (`26.14.0`; fallback `24 LTS`) | Runtime Active LTS (EOL 30/04/2029); `.node-version = 26` |
+| **Framework Principal** | **Astro `7.4.14`** *(pin exato, sem Starlight)* | Geração estática (SSG), Content Collections (`astro/zod`), View Transitions (`<ClientRouter />`), i18n nativo (`7.5.x` em cooldown até 18/12/2026) |
+| **Linguagem / Tipagem** | **TypeScript `6.0.3`** | Compatível com `@astrojs/check` e `typescript-eslint` (TS 7 incompatível) |
+| **UI Interativa (Islands)** | **React `19.3.1`** (`@astrojs/react`) | Hidratação seletiva apenas onde há interatividade rica (acordeão, grafo, popovers, anotações, timeline, lightbox, diagramas) |
+| **Estilização** | **Tailwind CSS `4.3.5`** (`@tailwindcss/vite` + `@tailwindcss/typography 0.5.x`) | CSS-first (`@theme`), variantes `@custom-variant dark` e `sepia`, design tokens unificados |
+| **Motion & Transições** | **Motion `14.14.0`** (`motion/react`) + **Astro View Transitions** | Acordeão espacial, grafo, Modo Foco animado, lightbox e diagramas ISOTYPE (`15.x` proibida até ≥ 04/03/2027) |
+| **Popovers / Tooltips** | **`@floating-ui/react 0.27.20`** *(pin exato)* | Posicionamento inteligente para Glossário inline e Notas de Rodapé popup |
 | **Ícones** | **Lucide** (`lucide-react` / `lucide-astro`) + SVGs editoriais | UI consistente (`2px` stroke) + elementos arquivísticos autorais |
-| **Conteúdo / CMS** | **Markdown / MDX + Git (GitHub)** | Versionamento nativo, PR workflow, validação Zod em build-time |
-| **Busca** | **Pagefind** | Busca full-text multilíngue gerada no build, client-side, zero custo |
+| **Conteúdo / CMS** | **Markdown / MDX (`@astrojs/mdx 8.1.x`) + Git (GitHub)** | Versionamento nativo, PR workflow, validação via `astro/zod` em build-time |
+| **Busca** | **Pagefind `1.6.0`** | Busca full-text multilíngue gerada no build, client-side, zero custo |
 | **Imagens** | **Astro Assets** | Otimização WebP/AVIF em build-time (sem depender de Cloudflare Polish) |
 | **Fontes** | **OFL Self-Hosted (`woff2`)** | `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono` |
 | **Analytics** | **Cloudflare Web Analytics** *(ou Umami futuro)* | Sem cookies, LGPD compliant, custo zero |
-| **Hospedagem & Deploy** | **Cloudflare Pages** | CI/CD automático via Git, PR previews, CDN global, SSL Full Strict, Cache Rules |
-| **Qualidade / CI** | **ESLint (`npm run lint`) + `astro check` + `axe-core` + Lighthouse CI** | Garantia contínua de qualidade de código, tipos, performance e WCAG 2.2 AA |
+| **Hospedagem & Deploy** | **Cloudflare Workers (Static Assets)** + **Workers Builds** | Output estático (`./dist`) via `wrangler.jsonc` (Wrangler `4.x` estável; CLI `cf` beta proibido), preview por branch, CDN global, SSL Full Strict, Cache Rules |
+| **Qualidade / CI** | **ESLint `10.x` (`npm run lint`) + `astro check` + `npm audit` + `axe-core` + Lighthouse CI** | Garantia contínua de qualidade de código, cadeia de suprimentos, performance e WCAG 2.2 AA |
 
 ### Arquitetura de Deploy
 ```text
-GitHub (repo + CI: lint/check/a11y) ──▶ Cloudflare Pages (astro build + pagefind) ──▶ Cloudflare Edge CDN (estudemarxismo.com.br)
+GitHub (repo + CI: lint/check/audit/a11y) ──▶ Workers Builds (astro build + pagefind) ──▶ Cloudflare Workers Static Assets + Edge CDN (estudemarxismo.com.br)
 ```
 
 ---
@@ -82,8 +86,9 @@ GitHub (repo + CI: lint/check/a11y) ──▶ Cloudflare Pages (astro build + pa
    - **Sépia:** fundo `#fbf5e6`, tinta `#2c241b` (14.04:1 AAA), accent `#a81831` (6.80:1 AA).
    - **6 Categorias color-coded** validadas >= AA nos 3 modos (`#b91c2e`, `#1e40af`, `#eab308`/`#925408`, `#0c6b58`, `#581e70`, `#b53a14`).
 5. **Coreografia de Motion para Foco:** transições espaciais de rota (`<ClientRouter />`), Modo Foco animado com opção de destaque de parágrafo ("Lanterna de Leitura"), Glossário e Footnotes em popover sem perda de scroll, e `MediaLightbox` para vídeos/imagens/diagramas.
-6. **Cloudflare Pages em vez de VPS Oracle manual:** custo zero igual, porém com deploy atômico, preview por PR, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado).
+6. **Cloudflare Workers (Static Assets) em vez de Cloudflare Pages ou VPS Oracle manual:** segue a orientação oficial atual da Cloudflare (Workers Static Assets para novos projetos; Pages apenas para manter deploys existentes), mantendo custo zero, deploy atômico, preview por branch, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado).
 7. **Sustentabilidade sem fins lucrativos:** gratuidade radical, zero publicidade, estrutura sugerida de associação civil + OpenCollective (com ressalva jurídica correta de que dedutibilidade fiscal depende de mecanismos legais específicos, não sendo automática).
+8. **Segurança e estabilidade acima de novidade:** adoção exclusiva de versões estáveis/LTS (Node 26 LTS, TypeScript 6.0.3, Motion 14.14.x, Astro 7.4.14), cooldown obrigatório (7 dias minor/patch, 90 dias major), pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`) e verificação contínua da cadeia de suprimentos (ver [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)).
 
 ---
 
@@ -102,25 +107,26 @@ Erros encontrados tanto em testes anteriores quanto na auditoria v2.0 — **não
 | **Divisão por zero na ProgressBar** | Proteger cálculo quando `docHeight <= 0` e calcular progresso relativo ao `<article>`. |
 | **Recursos inexistentes no Cloudflare Free** | Não contar com `Cloudflare Polish` (pago), `Auto Minify` (descontinuado) ou `Page Rules` (usar `Cache Rules` + `Astro Assets`). |
 | **Sobreposição de colagem no mobile (`375px`)** | Manter imagens e cards multimídia no fluxo normal em telas estreitas, nunca sobrepondo parágrafos. |
+| **Versões recentes incompatíveis & Pages legado** | Seguir [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md): manter **TypeScript 6.0.3** (TS 7 quebra `@astrojs/check` e `typescript-eslint`), **Motion 14.14.x** (v15 tem apenas 8 dias), **Astro 7.4.14** (7.5.x em cooldown) e usar **Cloudflare Workers (Static Assets)** em vez de Pages para novos projetos. |
 
 ---
 
 ## 5. Próximos Passos (Fase 3 — Scaffold & MVP)
 
-1. **Aprovação desta documentação v2.0** pelo Pedro.
+1. **Aprovação desta documentação v2.2** e da Política LTS/Segurança pelo Pedro.
 2. **Semana 1 — Fundação & Visual Core:**
-   - Inicializar repositório Astro 7 + Tailwind 4 + `@astrojs/react` + `motion` + `@floating-ui/react` + ESLint (`npm run lint`).
+   - Inicializar repositório Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` + Motion `14.14.0` + TypeScript `6.0.3` + ESLint `10.x` (com `.npmrc` pinado e `.node-version = 26`).
    - Baixar e configurar fontes self-hosted (`Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`).
-   - Implementar `global.css`, `prose.css`, `textures.css` a partir de `design-tokens.json` v2.0.
-   - Construir a **Home (`FolderStack3D.tsx`)** e uma **página de leitura completa (`ReadingLayout.astro`)** com texto piloto real (ex.: introdução à *Mais-Valia* ou *Manifesto Comunista*), testando os 3 temas, abas laterais, Modo Foco, Glossário/Footnotes popup, Media Lightbox e responsividade desktop/mobile.
+   - Implementar `global.css` e `prose.css` a partir de `design-tokens.json` v2.2.
+   - Construir a **Home (`AtlasAccordionHome.tsx`)** e uma **página de leitura completa (`ReadingLayout.astro`)** com texto piloto real (ex.: introdução à *Mais-Valia* ou *Manifesto Comunista*), testando os 3 temas, Modo Foco "Lanterna de Leitura", Glossário/Footnotes popup, diagramas ISOTYPE, Media Lightbox e responsividade desktop/mobile.
 3. **Semana 2 — Conteúdo, Busca & Ferramentas de Estudo:**
-   - Configurar Content Collections (Zod) para `textos`, `cursos`, `glossario`, `analises`.
-   - Integrar Pagefind (`Cmd/Ctrl + K`), anotações offline (IndexedDB + export MD/JSON) e Linha do Tempo interativa.
+   - Configurar Content Collections (`astro/zod`) para `textos`, `cursos`, `glossario`, `analises`.
+   - Integrar Pagefind (`Cmd/Ctrl + K`), anotações offline (IndexedDB + export MD/JSON) e Linha do Tempo Dialética.
    - Publicar 10 textos-piloto + páginas institucionais (`Sobre`, `Apoie`, `Por onde começar`, `Acessibilidade`).
 4. **Semana 3 — Qualidade, SEO & Deploy:**
    - Configurar estrutura i18n (PT-BR ativo, pronto para ES/EN), sitemap, `robots.txt`, JSON-LD e Open Graph.
-   - Rodar auditoria `npm run lint`, `astro check`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI.
-   - Publicar em produção via **Cloudflare Pages** no domínio `estudemarxismo.com.br`.
+   - Rodar auditoria `npm run lint`, `astro check`, `npm audit`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI.
+   - Publicar em produção via **Cloudflare Workers (Static Assets)** no domínio `estudemarxismo.com.br`.
 
 ---
 
@@ -130,9 +136,10 @@ Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\ps
 
 | Artefato | Arquivo | Papel |
 |---|---|---|
+| **Política de Versões & Segurança** | [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Regras de versões estáveis/LTS, cooldowns (7d/90d), pinagem e supply chain |
 | **Tokens Canônicos** | [`Docs/design-tokens.json`](./design-tokens.json) | Fonte única da verdade (3 temas, 6 categorias WCAG AA/AAA, tipografia 19–21px, motion, layout) |
-| **Direção de Design & Motion** | [`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md) | Estética Arquivo Vivo (`mosbyfiles.com`), coreografia de foco, componentes, Tailwind 4 corrigido |
+| **Direção de Design & Motion** | [`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md) | Identidade **Atlas Dialético**, coreografia de foco, componentes, Tailwind 4 corrigido |
 | **Pesquisa de UX** | [`Docs/UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Fundamentos de leitura longa, benchmarks, padrões marxistas de estudo e acessibilidade |
-| **Pesquisa Técnica & Arquitetura** | [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](./RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | IA, stack Astro + React Islands, Cloudflare Pages, SEO acadêmico, i18n e sustentabilidade |
+| **Pesquisa Técnica & Arquitetura** | [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](./RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | IA, stack Astro + React Islands, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
 | **Sumário Estruturado** | [`Docs/report_output.json`](./report_output.json) | Resumo JSON dos achados e stack recomendada |
 | **Mockups Aprovados** | [`Docs/mockups/`](./mockups/) | 5 mockups conceituais do sistema visual **Atlas Dialético** (Desktop Claro/Escuro/Sépia, Timeline ISOTYPE e Mobile) |

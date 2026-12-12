@@ -1,6 +1,6 @@
 {
   "$schema": "https://design-tokens.github.io/schemas/design-tokens.json",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "estudemarxismo",
   "description": "Fonte única da verdade de Design Tokens para estudemarxismo.com.br — identidade visual 'Atlas Dialético' (Grid Editorial Suíço + Cartografia de Ideias + ISOTYPE de Otto Neurath, WCAG 2.2 AA/AAA validado matematicamente).",
   "created": "2026-12-11",
@@ -336,12 +336,13 @@
   },
   "metadata": {
     "project": "estudemarxismo.com.br",
-    "stack": "Astro 7.x + Tailwind CSS 4.x + React Islands (@astrojs/react) + Motion (motion/react)",
-    "deployment": "Cloudflare Pages (Git CI/CD nativo, CDN global, custo zero)",
-    "cms": "Markdown/MDX + Git (GitHub) + Astro Content Collections (Zod)",
-    "search": "Pagefind (build-time, client-side, multilíngue)",
+    "stack": "Astro 7.4.x + Tailwind CSS 4.3.x + React 19.3 Islands + Motion 14 (motion/react) + TypeScript 6.0 + Node 26 LTS",
+    "deployment": "Cloudflare Workers Static Assets (Workers Builds via Git, CDN global, custo zero)",
+    "cms": "Markdown/MDX + Git (GitHub) + Astro Content Collections (astro/zod)",
+    "search": "Pagefind 1.6.0 (build-time, client-side, multilíngue)",
     "analytics": "Cloudflare Web Analytics (ou Umami self-hosted futuro)",
     "accessibilityTarget": "WCAG 2.2 AA",
-    "i18nStrategy": "Subdiretórios Astro i18n (/pt-br/, /es/, /en/) com fallback — MVP PT-BR"
+    "i18nStrategy": "Subdiretórios Astro i18n (/pt-br/, /es/, /en/) com fallback — MVP PT-BR",
+    "versionPolicy": "Docs/POLITICA_VERSOES_SEGURANCA.md"
   }
 }

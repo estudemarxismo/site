@@ -1,0 +1,109 @@
+# Política de Versões Estáveis, LTS e Segurança — estudemarxismo.com.br
+
+**Status:** Definição oficial do projeto  
+**Data de referência da auditoria:** 12/12/2026  
+**Escopo:** Toda a stack de runtime, build, UI, dependências npm, CI/CD e hospedagem do `estudemarxismo.com.br`.
+
+---
+
+## 1. Princípios
+
+1. **Segurança em primeiro lugar:** utilizar exclusivamente versões **estáveis** ou **LTS** (Long-Term Support) com suporte ativo de correções de segurança.
+2. **Compatibilidade acima de novidade:** se uma versão recém-lançada quebrar compatibilidade com ferramentas essenciais, plugins ou `peerDependencies` do ecossistema, adotar a linha estável anterior até que todo o ecossistema esteja maduro e compatível.
+3. **Proibições explícitas:**
+   - É **proibido** instalar pacotes com tags `alpha`, `beta`, `rc`, `canary`, `next`, `insiders`, `experimental` ou sufixos de pré-lançamento.
+   - É **proibido** habilitar flags `experimental` no `astro.config.*`.
+   - É **proibido** utilizar o CLI `cf` (atualmente em beta) — utilizar o **Wrangler 4.x** estável quando necessário.
+
+---
+
+## 2. Regras de Adoção e Cooldown
+
+| Tipo de atualização | Regra obrigatória |
+|---|---|
+| **Novo Major (`X.0.0`)** | Só pode ser adotado após **≥ 90 dias** do lançamento de `X.0.0`, com **≥ 1 patch** publicado (`X.0.1+` ou `X.1.0+`), e somente quando todas as integrações e plugins críticos declararem suporte explícito em `peerDependencies`. |
+| **Minor / Patch** | Cooldown mínimo de **≥ 7 dias** desde a data de publicação no registro npm (`npm view <pkg> time`). |
+| **Exceção de Segurança (CVE)** | Patch que corrija vulnerabilidade (CVE) que afete diretamente o projeto pode furar o cooldown após confirmação do release oficial e revisão do changelog. |
+| **Pacotes `0.x`** | Permitidos **apenas** quando forem a linha estável oficial de projeto maduro (ex.: `@floating-ui/react`, `@tailwindcss/typography`), sempre com **pin exato**. |
+| **Conjuntos acoplados** | `astro` e integrações oficiais (`@astrojs/react`, `@astrojs/mdx`, `@astrojs/sitemap`, `@astrojs/check`) devem ser atualizados em conjunto, respeitando integralmente suas `peerDependencies`. |
+
+---
+
+## 3. Pinagem e Reprodutibilidade
+
+Na criação e manutenção do projeto (Fase 1 / Issue #1):
+
+- **`.npmrc` obrigatório na raiz:**
+  ```ini
+  save-exact=true
+  engine-strict=true
+  ```
+- **`package-lock.json`:** obrigatoriamente versionado no Git.
+- **Instalação em CI:** sempre via `npm ci` (nunca `npm install`).
+- **`.node-version`:** fixado em `26` (Node 26 Active LTS).
+- **`package.json` (`engines.node`):** `"^24.11.0 || ^26.0.0"` (Node 26 LTS como padrão; Node 24 LTS como fallback).
+
+---
+
+## 4. Segurança da Cadeia de Suprimentos (Supply Chain)
+
+- **Dependabot (`.github/dependabot.yml`):**
+  - Ecossistemas configurados: `npm` e `github-actions`, com frequência semanal.
+  - Política de `cooldown` configurada (`default-days: 7`, `semver-major-days: 90`).
+  - Agrupamento de atualizações `minor` e `patch`, ignorando atualizações `major` automáticas.
+- **Verificações obrigatórias no CI (GitHub Actions):**
+  - `npm ci`
+  - `npm audit --audit-level=high`
+  - `npm audit signatures`
+  - `npm run lint` e `npx astro check`
+- **Hardening de Workflows GitHub Actions:**
+  - Todas as Actions pinadas pelo **SHA completo do commit** (nunca apenas `@v4` ou `@main`).
+  - Permissões restritivas por padrão (`permissions: contents: read`).
+- **Segredos e superfície de ataque:**
+  - Nenhum segredo, token ou chave privada no repositório.
+  - Manter o conjunto de dependências enxuto (ex.: usar `astro/zod` nativo em vez de instalar `zod` à parte; não instalar `vite` diretamente).
+
+---
+
+## 5. Baseline de Navegadores e Progressive Enhancement
+
+- **Navegadores suportados:** Safari/iOS `15.4+`, Chrome/Edge `111+`, Firefox `128+`.
+- **Progressive Enhancement:** Astro View Transitions (`<ClientRouter />`) e animações (`motion/react`) devem aprimorar a experiência sem impedir o uso básico.
+- **Leitura essencial sem JS:** o conteúdo principal dos textos, ensaios e verbetes deve ser legível em HTML estático puro mesmo sem JavaScript.
+
+---
+
+## 6. Stack Aprovada em 12/12/2026
+
+> Auditoria verificada no registro npm e políticas oficiais em **12/12/2026**. Pacotes sem versão patch exata confirmada abaixo deverão ter a data de publicação verificada via `npm view <pkg> time` durante o scaffold (Issue #1) para respeitar o cooldown de 7 dias.
+
+| Componente | Versão Aprovada | Mais Recente Disponível | Status / Justificativa |
+|---|---|---|---|
+| **Node.js** | **26 LTS** (`26.14.0` local; fallback `24 LTS`) | `26.14.0` (Active LTS) | Node 26 é **Active LTS** desde 28/10/2026 (EOL 30/04/2029). Node 24 é Maintenance LTS (EOL 30/04/2028). Atende `>=22.23.4` do Astro 7. |
+| **Astro** | **7.4.14** *(pin exato)* | `7.5.1` (11/12/2026) | `7.5.0` (10/12) e `7.5.1` (11/12) ainda estão no cooldown de 7 dias. `7.4.14` (01/12/2026) é estável e madura; subir para `7.5.x` somente após **18/12/2026**. *(Astro 6.4.8 recebe apenas patches de segurança até o Astro 8.)* |
+| **TypeScript** | **6.0.3** | `7.0.2` (08/07/2026) | **TS 7 é incompatível:** `@astrojs/check@0.9.12` exige `^5.0.0 \|\| ^6.0.0` e `typescript-eslint@8.75.0` exige `<6.1.0`. `6.0.3` (16/04/2026) garante compatibilidade total. |
+| **React / React DOM** | **19.3.1** (linha `19.3.x`) | `19.3.1` (14/10/2026) | Linha `19.3` lançada em 09/09/2026 (> 90 dias); `19.3.1` publicada em 14/10/2026 e suportada por `@astrojs/react`. |
+| **Motion (`motion/react`)** | **14.14.0** (linha `14.14.x`) | `15.0.2` (08/12/2026) | **`15.0.0` lançada em 04/12/2026** (major com 8 dias). Linha `14` estável desde 02/10/2026 com peer `react ^18 \|\| ^19`. **Motion 15.x proibida até ≥ 04/03/2027.** |
+| **Tailwind CSS & `@tailwindcss/vite`** | **4.3.5** | `4.3.5` (06/11/2026) | Linha v4 estável desde 21/01/2025; `4.3.5` com > 30 dias desde a publicação e suporte a fallbacks para navegadores da baseline. |
+| **`@tailwindcss/typography`** | **0.5.x** *(confirmar no scaffold via `npm view @tailwindcss/typography time`)* | `0.5.20` | Pacote `0.x` maduro e oficial; usar com pin exato após checar cooldown de 7 dias. |
+| **`@astrojs/react`** | **7.1.10** *(ou última `7.1.x` compatível após checar `time`)* | `7.1.10` (10/12/2026) | Nota: `7.1.10` foi publicada em 10/12/2026; validar no scaffold versão com ≥ 7 dias e compatível com `astro@7.4.14` e `react@19.3.1`. |
+| **`@astrojs/mdx`** | **8.1.x** *(confirmar no scaffold via `npm view @astrojs/mdx@8.1 version peerDependencies`)* | `8.2.0` (10/12/2026) | **`8.2.0` exige `astro ^7.5.0`** (incompatível com `7.4.14`). Usar a última `8.1.x` compatível com `astro@7.4.14` e com ≥ 7 dias. |
+| **`@astrojs/sitemap`** | **3.7.x anterior** *(confirmar no scaffold via `npm view @astrojs/sitemap time`)* | `3.7.8` (11/12/2026) | `3.7.8` foi publicada em 11/12/2026 (< 7 dias). Usar versão `3.7.x` imediatamente anterior com ≥ 7 dias. |
+| **`@astrojs/check`** | **0.9.x** *(confirmar no scaffold via `npm view @astrojs/check time`)* | `0.9.12` | Compatível com `typescript ^5.0.0 \|\| ^6.0.0`. |
+| **ESLint + Ecossistema** | **ESLint 10.x** (≥ 7 dias) + `typescript-eslint` `8.75.x` + `eslint-plugin-astro` `3.2.x` + `eslint-plugin-jsx-a11y` | `eslint 10.17.0` | `eslint-plugin-astro@3.2.3` exige `eslint >= 10.0.0`, `typescript-eslint >= 8.61.0` e `eslint-plugin-jsx-a11y >= 6.10.2`. `typescript-eslint` exige `typescript < 6.1.0`. |
+| **`@floating-ui/react`** | **0.27.20** *(pin exato)* | `0.27.20` (11/07/2026) | Linha `0.x` estável oficial e madura (> 5 meses desde a publicação). |
+| **Pagefind** | **1.6.0** | `1.6.0` (01/11/2026) | Publicada em 01/11/2026 (> 7 dias); indexação estática em build-time sem servidor. |
+| **Zod / Vite** | **Via Astro (`astro/zod`)** / **Transitivo do Astro** | — | Não instalar separadamente para evitar duplicidade e conflitos de versão. |
+| **Hospedagem** | **Cloudflare Workers (Static Assets)** | — | Substitui Cloudflare Pages conforme recomendação oficial da Cloudflare para novos projetos (Pages fica restrito a projetos legados). Output estático (`./dist`) via `wrangler.jsonc`, gratuito e com Workers Builds. |
+| **CLI Cloudflare** | **Wrangler 4.x** (≥ 7 dias; confirmar no scaffold) | `4.173.1` (10/12/2026) | Estável e GA. `4.173.1` é de 10/12/2026; usar patch `4.x` com ≥ 7 dias. **CLI `cf` (beta) é proibido.** |
+
+---
+
+## 7. Calendário de Revisão
+
+- **Mensal:** revisão de PRs do Dependabot (`npm` e `github-actions`) respeitando cooldown de 7 dias para minor/patch e verificação de `npm audit`.
+- **Trimestral:** checagem de datas de LTS/EOL (Node 26 LTS EOL em `30/04/2029`; Node 24 LTS EOL em `30/04/2028`).
+- **Marcos específicos agendados:**
+  - **Após 18/12/2026:** avaliar atualização `astro 7.4.14 → 7.5.x` junto com `@astrojs/mdx 8.2.x` e `@astrojs/sitemap 3.7.8+`.
+  - **A partir de 04/03/2027 (≥ 90 dias do `15.0.0`):** reavaliar adoção do **Motion 15.x** caso haja patches e compatibilidade plena.
+  - **Futuro (condicional):** reavaliar **TypeScript 7.x** apenas quando `@astrojs/check` e `typescript-eslint` declararem suporte oficial em `peerDependencies`.
