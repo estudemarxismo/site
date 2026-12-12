@@ -123,7 +123,35 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
 
 ---
 
-## 8. Calendário de Revisão
+## 8. Privacidade by Design, LGPD, GDPR & Progresso Local de Estudo
+
+> **Regra obrigatória:** O `estudemarxismo.com.br` cumpre integralmente a **LGPD** (Lei nº 13.709/2018) e o **GDPR** (Regulamento UE 2016/679) pelo princípio mais forte possível: **minimização extrema de dados — não coletar dados pessoais que não sejam estritamente necessários.**
+
+### 8.1 Diretrizes Obrigatórias de Privacidade
+- **Sem área de membros, sem login e sem contas de usuário:** o site não mantém cadastro, banco de dados de usuários nem perfis em servidor.
+- **Zero cookies de rastreamento ou publicidade:** proibidos Google Analytics, pixels de redes sociais, scripts de anúncios e qualquer rastreamento entre sites (*cross-site tracking*).
+- **Zero vazamento para CDNs externas:** fontes tipográficas são **100% self-hosted** (`public/fonts/*.woff2`, sem Google Fonts); ícones são bundled em SVG.
+- **Mídia externa sob consentimento (Click-to-Load Facade):** videoaulas hospedadas externamente (ex.: YouTube) **nunca** carregam `<iframe>`, scripts ou cookies automaticamente ao abrir a página. O site exibe uma capa estática local (thumbnail ISOTYPE) e só carrega o player (via `youtube-nocookie.com`) após clique explícito do leitor com aviso transparente.
+- **Métricas agregadas e anônimas:** uso exclusivo de **Cloudflare Web Analytics** (sem cookies, sem fingerprinting e sem armazenamento de dados pessoais).
+- **Transparência:** página dedicada `/privacidade/` em linguagem clara listando exatamente o que é salvo localmente no navegador do leitor.
+
+### 8.2 Arquitetura de Progresso de Estudo Local-First (Sem Login)
+Para oferecer continuidade de estudo sem coletar dados no servidor, todo o progresso e anotações ficam **exclusivamente no navegador do leitor**:
+
+| Armazenamento Local | Dados Salvos | Finalidade |
+|---|---|---|
+| **`localStorage`** | `tema` (`papel` / `escuro` / `sepia`), `tamanhoFonte`, `entrelinha`, `modoFoco`, `lanternaLeitura` e resumo leve da última leitura | Carregamento instantâneo (sem flash visual) das preferências de leitura |
+| **`IndexedDB`** *(com fallback seguro em `localStorage`)* | **Progresso de Estudo** (obras/capítulos iniciados e concluídos, `%` e posição de leitura, trilhas em andamento, lista "Continuar de onde parou") + **Anotações & Grifos** | Suporta grande volume de estudos/notas offline sem travar a interface |
+
+- **Controle total e portabilidade do leitor:**
+  - **Exportar Backup (`.json` / `.md`):** permite ao leitor salvar seu progresso e anotações para levar a outro dispositivo ou importar no Obsidian/Notion.
+  - **Importar Backup (`.json`):** restaura progresso e notas localmente em outro navegador, com validação de schema Zod antes da gravação.
+  - **Limpar Dados Locais:** botão de 1 clique (com confirmação) para apagar integralmente `localStorage` e `IndexedDB` do site.
+- **Cobertura de testes obrigatória:** a camada de persistência local (`localStorage`/`IndexedDB`), o fallback em modo anônimo/storage indisponível e a exportação/importação de backup devem ser 100% cobertos por testes automatizados (`Vitest`).
+
+---
+
+## 9. Calendário de Revisão
 
 - **Mensal:** revisão de PRs do Dependabot (`npm` e `github-actions`) respeitando cooldown de 7 dias para minor/patch e verificação de `npm audit`.
 - **Trimestral:** checagem de datas de LTS/EOL (Node 26 LTS EOL em `30/04/2029`; Node 24 LTS EOL em `30/04/2028`).

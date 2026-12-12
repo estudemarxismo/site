@@ -39,10 +39,11 @@ Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto
 
 ---
 
-## Política de Versões, Testes & Segurança
+## Política de Versões, Testes, Privacidade & Segurança
 
 - **Versões estáveis & LTS:** segurança e compatibilidade acima de novidade — cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI.
 - **Testes obrigatórios pré-commit:** todo código implementado deve possuir testes automatizados (unitários, de componentes e E2E/a11y) e **passar em 100% dos testes, `npm run lint` e `npx astro check` antes de cada commit** (imposto via Husky `pre-commit` e CI).
+- **Privacidade by Design (LGPD & GDPR):** sem área de membros ou login, zero cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade*. O **progresso de estudo** ("Continuar de onde parou", capítulos concluídos) e anotações ficam **100% no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup e limpeza em 1 clique.
 
 Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
 

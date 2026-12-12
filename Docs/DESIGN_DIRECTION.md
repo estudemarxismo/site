@@ -199,11 +199,11 @@ Animações aqui têm função cognitiva e pedagógica: **orientar espacialmente
 2. **Barra de Progresso de Leitura:** `3px` na cor da categoria, com proteção contra páginas curtas (`docHeight <= 0`), atributo `role="progressbar"` e `aria-valuenow`.
 3. **Glossário Contextual (Tooltip + Gaveta):** Sublinhado pontilhado discreto; hover (`180ms`) ou foco abre definição concisa + link para verbete completo; gera **IDs únicos por instância** (ex.: `useId()` no React) para evitar colisão de `id` no DOM quando o termo se repete na página.
 4. **Notas de Rodapé Popup:** Padrão *Standard Ebooks* — clicar/focar na nota abre popover inline sem pular para o fim do artigo, mantendo também a seção semântica `.footnotes` no rodapé com links bidirecionais (`role="doc-footnote"`).
-5. **Anotações & Grifos Offline:** Seleção de texto → barra flutuante (cores de destaque + nota pessoal), persistência local via **IndexedDB** (privado por padrão, zero conta obrigatória) e exportação em **Markdown / JSON** (Obsidian, Notion, Zotero).
+5. **Progresso de Estudo & Anotações 100% Locais (LGPD/GDPR):** sem login ou área de membros — preferências em `localStorage`, progresso de leitura ("Continuar de onde parou", capítulos concluídos, trilhas) e grifos/anotações em **IndexedDB** (com exportação/importação de backup `.json`/`.md` e botão de 1 clique para apagar dados locais).
 6. **Modo Foco (`F`):** Recolhimento animado da interface, controles de tamanho de fonte/entrelinha, opção de "Lanterna de Leitura" (foco no parágrafo ativo) e persistência em `localStorage`.
 7. **Textos Paralelos (Bilíngues):** Alternador de leitura lado a lado ou por parágrafo (`Português / Original`) em obras clássicas selecionadas.
 8. **Busca Global (`Cmd/Ctrl + K`):** Modal alimentado por **Pagefind** (índice estático gerado no build, carregado sob demanda), com filtros por categoria, autor, período, nível e tipo.
-9. **Blocos Multimídia Didáticos (MDX):** `<VideoCard />` (abre lightbox), `<ArchivalFigure />` (imagem com legenda monoespaçada e zoom), `<ConceptDiagram />` (animações interativas passo a passo em React + Motion).
+9. **Blocos Multimídia Didáticos (MDX):** `<VideoCard />` com **click-to-load facade** (carrega `youtube-nocookie.com` somente após clique explícito do leitor, sem vazamento automático de cookies/IP), `<ArchivalFigure />` (imagem com legenda monoespaçada e zoom), `<ConceptDiagram />` (animações interativas passo a passo em React + Motion).
 
 ---
 

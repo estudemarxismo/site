@@ -149,7 +149,7 @@ All top-tier long-form reading platforms converge on the same typographic fundam
 
 ### 4.1 Global Navigation
 
-- **Top bar:** Logo (link to library), Search (cmd+k), Theme toggle, User menu
+- **Top bar:** Logo (link to library), Search (`Cmd/Ctrl+K`), Theme toggle, Local Study Progress button ("Meu Progresso" — no login/account required)
 - **No mega-menu, no dropdowns** — taxonomy lives in *Library* page and *Work TOC*
 - **Breadcrumb:** Only on work pages: `Library › Category › Work › Chapter`
 
@@ -245,7 +245,7 @@ All top-tier long-form reading platforms converge on the same typographic fundam
 | Theme | System | Forced user choice |
 
 **Toggle:** `F` key / button in top bar / double-tap (mobile)
-**Persist:** localStorage + sync to user profile
+**Persist:** `localStorage` only (100% local-first, zero server/account sync — LGPD/GDPR compliant)
 
 ### 5.5 Dark Mode
 
@@ -272,10 +272,10 @@ interface Annotation {
 ```
 
 - **Interaction:** Select text → floating toolbar (Highlight colors + Add note)
-- **Storage:** IndexedDB (offline-first) + sync to backend when online
+- **Storage:** IndexedDB (100% local-first, offline, zero account/backend sync — LGPD/GDPR compliant)
 - **Display:** Inline highlight + margin indicator (click to open note)
-- **Export:** Markdown + JSON (for Obsidian, Notion, Zotero)
-- **Privacy:** Default private; optional public sharing per annotation
+- **Export / Import:** Export Markdown + JSON (for Obsidian, Notion, Zotero or device backup) and Import JSON backup + 1-click "Clear local data"
+- **Privacy:** Strictly private on the reader's own device; never transmitted to any server
 
 ---
 
@@ -425,7 +425,7 @@ interface Annotation {
 ### Phase 3 — Scholar Tools (Week 3–4)
 10. **Glossary tooltip**: Hover/tap, preloaded index, source links
 11. **Popup footnotes**: Standard Ebooks pattern, no scroll jump
-12. **Annotations**: Highlight + notes, IndexedDB + sync, export MD/JSON
+12. **Study Progress & Annotations (Local-First):** Reading progress + highlights + notes in `localStorage`/`IndexedDB` (no login), Export/Import JSON & MD, 1-click clear local data
 13. **Parallel texts**: Language toggle for bilingual editions
 
 ### Phase 4 — Polish & Polish (Week 4–5)
