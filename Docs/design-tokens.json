@@ -1,0 +1,347 @@
+{
+  "$schema": "https://design-tokens.github.io/schemas/design-tokens.json",
+  "version": "2.1.0",
+  "name": "estudemarxismo",
+  "description": "Fonte única da verdade de Design Tokens para estudemarxismo.com.br — identidade visual 'Atlas Dialético' (Grid Editorial Suíço + Cartografia de Ideias + ISOTYPE de Otto Neurath, WCAG 2.2 AA/AAA validado matematicamente).",
+  "created": "2026-12-11",
+  "updated": "2026-12-12",
+  "color": {
+    "themes": {
+      "light": {
+        "name": "Papel",
+        "bg": { "value": "#fffcf9", "type": "color", "description": "Superfície principal de leitura (papel quente off-white)" },
+        "bgElevated": { "value": "#ffffff", "type": "color", "description": "Cards elevados, popovers, modais" },
+        "bgSubtle": { "value": "#f5f0e8", "type": "color", "description": "Superfícies secundárias, abas inativas, callouts" },
+        "deskBg": { "value": "#100f0a", "type": "color", "description": "Mesa arquivística escura na Home/Biblioteca (contraste para pastas 3D)" },
+        "ink": { "value": "#1a1918", "type": "color", "contrastVsBg": "17.17:1 (AAA)", "description": "Texto principal e títulos" },
+        "inkSecondary": { "value": "#3d3a36", "type": "color", "contrastVsBg": "11.06:1 (AAA)", "description": "Subtítulos, leads, resumos" },
+        "inkMuted": { "value": "#5c5751", "type": "color", "contrastVsBg": "6.99:1 (AA)", "description": "Metadados, legendas, notas de rodapé" },
+        "border": { "value": "#e6dfd5", "type": "color", "description": "Divisores finos (hairline), bordas de folha" },
+        "borderStrong": { "value": "#cfc6b8", "type": "color", "description": "Bordas em hover, inputs" },
+        "accent": { "value": "#c41e3a", "type": "color", "contrastVsBg": "5.72:1 (AA)", "contrastWithWhite": "5.84:1 (AA)", "description": "Vermelho editorial primário — links, CTAs, foco" },
+        "accentHover": { "value": "#9b162d", "type": "color", "contrastVsBg": "8.07:1 (AAA)", "contrastWithWhite": "8.25:1 (AAA)", "description": "Hover de links e botões primários" },
+        "accentTextOnFill": { "value": "#ffffff", "type": "color", "description": "Texto sobre botões accent" },
+        "focusRing": { "value": "#c41e3a", "type": "color", "description": "Anel de foco acessível" }
+      },
+      "dark": {
+        "name": "Arquivo",
+        "bg": { "value": "#100f0a", "type": "color", "description": "Superfície principal escura (carvão arquivístico)" },
+        "bgElevated": { "value": "#1a1915", "type": "color", "description": "Cards elevados, popovers, gavetas" },
+        "bgSubtle": { "value": "#25231e", "type": "color", "description": "Superfícies secundárias, inputs, callouts" },
+        "deskBg": { "value": "#0a0907", "type": "color", "description": "Mesa arquivística em modo escuro" },
+        "ink": { "value": "#f5f0eb", "type": "color", "contrastVsBg": "16.94:1 (AAA)", "description": "Texto principal quente (sem ofuscamento branco puro)" },
+        "inkSecondary": { "value": "#d6d0c8", "type": "color", "contrastVsBg": "12.53:1 (AAA)", "description": "Subtítulos, leads, corpo secundário" },
+        "inkMuted": { "value": "#a8a29a", "type": "color", "contrastVsBg": "7.58:1 (AAA)", "contrastVsElevated": "6.95:1 (AA)", "description": "Metadados, legendas, notas" },
+        "border": { "value": "#2f2c26", "type": "color", "description": "Divisores finos" },
+        "borderStrong": { "value": "#47433b", "type": "color", "description": "Bordas em hover, inputs" },
+        "accent": { "value": "#e85d75", "type": "color", "contrastVsBg": "5.71:1 (AA)", "contrastVsElevated": "5.24:1 (AA)", "description": "Vermelho editorial luminoso para fundo escuro" },
+        "accentHover": { "value": "#f27b90", "type": "color", "contrastVsBg": "7.32:1 (AAA)", "description": "Hover de links e botões primários" },
+        "accentTextOnFill": { "value": "#100f0a", "type": "color", "contrastVsAccent": "5.71:1 (AA)", "description": "Texto escuro sobre botão accent no modo escuro" },
+        "focusRing": { "value": "#e85d75", "type": "color", "description": "Anel de foco acessível" }
+      },
+      "sepia": {
+        "name": "Sépia",
+        "bg": { "value": "#fbf5e6", "type": "color", "description": "Papel envelhecido quente para sessões longas noturnas" },
+        "bgElevated": { "value": "#f4ebd6", "type": "color", "description": "Cards elevados, popovers, gavetas" },
+        "bgSubtle": { "value": "#ede1c6", "type": "color", "description": "Superfícies secundárias, callouts" },
+        "deskBg": { "value": "#1c1812", "type": "color", "description": "Mesa arquivística quente" },
+        "ink": { "value": "#2c241b", "type": "color", "contrastVsBg": "14.04:1 (AAA)", "description": "Tinta marrom-grafite de leitura confortável" },
+        "inkSecondary": { "value": "#4a3f33", "type": "color", "contrastVsBg": "9.42:1 (AAA)", "description": "Subtítulos e leads" },
+        "inkMuted": { "value": "#635647", "type": "color", "contrastVsBg": "6.54:1 (AA)", "description": "Metadados e notas" },
+        "border": { "value": "#dfd3ba", "type": "color", "description": "Divisores finos" },
+        "borderStrong": { "value": "#c7b898", "type": "color", "description": "Bordas em hover" },
+        "accent": { "value": "#a81831", "type": "color", "contrastVsBg": "6.80:1 (AA)", "contrastWithWhite": "7.39:1 (AAA)", "description": "Vermelho editorial profundo para contraste sobre sépia" },
+        "accentHover": { "value": "#881226", "type": "color", "description": "Hover de links e botões" },
+        "accentTextOnFill": { "value": "#ffffff", "type": "color", "description": "Texto sobre botões accent" },
+        "focusRing": { "value": "#a81831", "type": "color", "description": "Anel de foco acessível" }
+      }
+    },
+    "semantic": {
+      "light": {
+        "success": { "value": "#15803d", "type": "color", "contrastVsBg": "4.91:1 (AA)" },
+        "warning": { "value": "#a16207", "type": "color", "contrastVsBg": "4.82:1 (AA)" },
+        "error": { "value": "#b91c1c", "type": "color", "contrastVsBg": "6.33:1 (AA)" },
+        "info": { "value": "#1d4ed8", "type": "color", "contrastVsBg": "6.56:1 (AA)" }
+      },
+      "dark": {
+        "success": { "value": "#4ade80", "type": "color", "contrastVsBg": "11.01:1 (AAA)" },
+        "warning": { "value": "#facc15", "type": "color", "contrastVsBg": "12.53:1 (AAA)" },
+        "error": { "value": "#f87171", "type": "color", "contrastVsBg": "6.93:1 (AA)" },
+        "info": { "value": "#60a5fa", "type": "color", "contrastVsBg": "7.54:1 (AAA)" }
+      },
+      "sepia": {
+        "success": { "value": "#166534", "type": "color" },
+        "warning": { "value": "#854d0e", "type": "color" },
+        "error": { "value": "#991b1b", "type": "color" },
+        "info": { "value": "#1e40af", "type": "color" }
+      }
+    },
+    "categories": {
+      "materialismo-historico": {
+        "label": "Materialismo Histórico",
+        "folderBg": { "value": "#b91c2e", "type": "color", "description": "Vermelho Carmesim (pasta 3D e aba)" },
+        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "6.43:1 (AA)" },
+        "lightText": { "value": "#b91c2e", "type": "color", "contrastVsLightBg": "6.29:1 (AA)" },
+        "darkText": { "value": "#f27b90", "type": "color", "contrastVsDarkBg": "7.32:1 (AAA)" },
+        "sepiaText": { "value": "#a81831", "type": "color", "contrastVsSepiaBg": "6.80:1 (AA)" }
+      },
+      "economia-politica": {
+        "label": "Economia Política",
+        "folderBg": { "value": "#1e40af", "type": "color", "description": "Azul Cobalto arquivístico" },
+        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "8.72:1 (AAA)" },
+        "lightText": { "value": "#1e40af", "type": "color", "contrastVsLightBg": "8.53:1 (AAA)" },
+        "darkText": { "value": "#60a5fa", "type": "color", "contrastVsDarkBg": "7.54:1 (AAA)" },
+        "sepiaText": { "value": "#1e40af", "type": "color", "contrastVsSepiaBg": "8.02:1 (AAA)" }
+      },
+      "filosofia-dialetica": {
+        "label": "Filosofia & Dialética",
+        "folderBg": { "value": "#eab308", "type": "color", "description": "Amarelo Ocre vibrante (inspirado nas fichas amarelas do Mosby)" },
+        "folderInk": { "value": "#100f0a", "type": "color", "contrast": "10.00:1 (AAA)" },
+        "lightText": { "value": "#925408", "type": "color", "contrastVsLightBg": "5.88:1 (AA)" },
+        "darkText": { "value": "#facc15", "type": "color", "contrastVsDarkBg": "12.53:1 (AAA)" },
+        "sepiaText": { "value": "#854d0e", "type": "color", "contrastVsSepiaBg": "6.30:1 (AA)" }
+      },
+      "historia-movimentos": {
+        "label": "História & Movimentos",
+        "folderBg": { "value": "#0c6b58", "type": "color", "description": "Verde-Petróleo profundo" },
+        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "6.44:1 (AA)" },
+        "lightText": { "value": "#0c6b58", "type": "color", "contrastVsLightBg": "6.30:1 (AA)" },
+        "darkText": { "value": "#34d399", "type": "color", "contrastVsDarkBg": "9.98:1 (AAA)" },
+        "sepiaText": { "value": "#0c6b58", "type": "color", "contrastVsSepiaBg": "5.92:1 (AA)" }
+      },
+      "teoria-critica": {
+        "label": "Teoria Crítica",
+        "folderBg": { "value": "#581e70", "type": "color", "description": "Ameixa profundo" },
+        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "11.45:1 (AAA)" },
+        "lightText": { "value": "#581e70", "type": "color", "contrastVsLightBg": "11.20:1 (AAA)" },
+        "darkText": { "value": "#c084fc", "type": "color", "contrastVsDarkBg": "7.26:1 (AAA)" },
+        "sepiaText": { "value": "#581e70", "type": "color", "contrastVsSepiaBg": "10.52:1 (AAA)" }
+      },
+      "questao-nacional-colonial": {
+        "label": "Questão Nacional & Colonial",
+        "folderBg": { "value": "#b53a14", "type": "color", "description": "Terracota queimado" },
+        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "5.87:1 (AA)" },
+        "lightText": { "value": "#b53a14", "type": "color", "contrastVsLightBg": "5.74:1 (AA)" },
+        "darkText": { "value": "#fb923c", "type": "color", "contrastVsDarkBg": "8.48:1 (AAA)" },
+        "sepiaText": { "value": "#9a3412", "type": "color", "contrastVsSepiaBg": "6.72:1 (AA)" }
+      }
+    },
+    "focusRing": {
+      "width": { "value": "2px", "type": "dimension" },
+      "offset": { "value": "3px", "type": "dimension" }
+    }
+  },
+  "typography": {
+    "fontFamilies": {
+      "display": {
+        "name": "Fraunces Variable",
+        "fallback": ["Fraunces", "Source Serif 4 Variable", "Georgia", "serif"],
+        "weights": "100-900",
+        "variableAxes": ["wght", "opsz", "SOFT", "WONK"],
+        "source": "self-hosted",
+        "license": "OFL",
+        "role": "Títulos de capa, nomes de obras/autores, capitulares (drop caps)"
+      },
+      "serif": {
+        "name": "Source Serif 4 Variable",
+        "fallback": ["Source Serif 4", "Georgia", "Times New Roman", "serif"],
+        "weights": "200-900",
+        "variableAxes": ["wght", "opsz"],
+        "source": "self-hosted",
+        "license": "OFL",
+        "role": "Texto corrido longo (protagonista), citações, notas extensas"
+      },
+      "sans": {
+        "name": "IBM Plex Sans",
+        "fallback": ["IBM Plex Sans", "system-ui", "-apple-system", "sans-serif"],
+        "weights": "400, 500, 600, 700",
+        "source": "self-hosted",
+        "license": "OFL",
+        "role": "Navegação, botões, abas de pastas, UI limpa"
+      },
+      "mono": {
+        "name": "IBM Plex Mono",
+        "fallback": ["IBM Plex Mono", "ui-monospace", "monospace"],
+        "weights": "400, 500, 600",
+        "source": "self-hosted",
+        "license": "OFL",
+        "role": "Metadados arquivísticos (autor/ano/edição), referências, legendas, progresso, código"
+      }
+    },
+    "fontFeatures": {
+      "body": "\"kern\" 1, \"liga\" 1, \"clig\" 1, \"calt\" 1, \"onum\" 1",
+      "ui": "\"kern\" 1, \"liga\" 1, \"clig\" 1, \"calt\" 1",
+      "mono": "\"zero\" 1, \"tnum\" 1"
+    },
+    "scale": {
+      "overline": { "value": "clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem)", "type": "fontSize", "description": "12-13px — etiquetas de pasta, metadados uppercase" },
+      "caption": { "value": "clamp(0.875rem, 0.84rem + 0.14vw, 0.9375rem)", "type": "fontSize", "description": "14-15px — legendas, timestamps, UI labels" },
+      "body-sm": { "value": "clamp(0.9375rem, 0.90rem + 0.18vw, 1.0625rem)", "type": "fontSize", "description": "15-17px — notas de rodapé, tooltips, TOC" },
+      "body-md": { "value": "clamp(1.0625rem, 1.02rem + 0.20vw, 1.1875rem)", "type": "fontSize", "description": "17-19px — leitura secundária, resumos" },
+      "body-reading": { "value": "clamp(1.1875rem, 1.14rem + 0.24vw, 1.3125rem)", "type": "fontSize", "description": "19-21px — TEXTO PROTAGONISTA DE LEITURA LONGA" },
+      "h4": { "value": "clamp(1.25rem, 1.18rem + 0.35vw, 1.44rem)", "type": "fontSize", "description": "20-23px" },
+      "h3": { "value": "clamp(1.5rem, 1.38rem + 0.55vw, 1.875rem)", "type": "fontSize", "description": "24-30px" },
+      "h2": { "value": "clamp(1.875rem, 1.65rem + 1.0vw, 2.5rem)", "type": "fontSize", "description": "30-40px" },
+      "h1": { "value": "clamp(2.5rem, 2.05rem + 2.0vw, 3.75rem)", "type": "fontSize", "description": "40-60px — título de dossiê / obra" },
+      "display-hero": { "value": "clamp(3rem, 2.2rem + 3.8vw, 5.5rem)", "type": "fontSize", "description": "48-88px — capa principal arquivística" }
+    },
+    "leading": {
+      "tight": { "value": "1.05", "type": "lineHeight", "description": "Display hero e títulos de capa" },
+      "snug": { "value": "1.25", "type": "lineHeight", "description": "Subtítulos (h2, h3) e pull quotes" },
+      "normal": { "value": "1.5", "type": "lineHeight", "description": "UI, captions, metadados, listas curtas" },
+      "reading": { "value": "1.65", "type": "lineHeight", "description": "Texto corrido longo (Source Serif 4 a 19-21px)" },
+      "loose": { "value": "1.8", "type": "lineHeight", "description": "Blockquotes, citações clássicas, modo foco expandido" }
+    },
+    "measure": {
+      "mobile": { "value": "100%", "type": "dimension", "description": "Mobile <=640px (padding horizontal 1.25rem)" },
+      "tablet": { "value": "38rem", "type": "dimension", "description": "608px (~62-66 chars)" },
+      "reading": { "value": "42.5rem", "type": "dimension", "description": "680px (~68-72 chars a 21px — ótimo para sessões longas)" },
+      "wide": { "value": "45rem", "type": "dimension", "description": "720px (máximo absoluto para prosa)" }
+    }
+  },
+  "spacing": {
+    "baseUnit": "0.25rem",
+    "scale": {
+      "1": { "value": "0.25rem", "type": "dimension" },
+      "2": { "value": "0.5rem", "type": "dimension" },
+      "3": { "value": "0.75rem", "type": "dimension" },
+      "4": { "value": "1rem", "type": "dimension" },
+      "5": { "value": "1.25rem", "type": "dimension" },
+      "6": { "value": "1.5rem", "type": "dimension" },
+      "8": { "value": "2rem", "type": "dimension" },
+      "10": { "value": "2.5rem", "type": "dimension" },
+      "12": { "value": "3rem", "type": "dimension" },
+      "16": { "value": "4rem", "type": "dimension" },
+      "20": { "value": "5rem", "type": "dimension" },
+      "24": { "value": "6rem", "type": "dimension" }
+    },
+    "paragraphGap": { "value": "1.35em", "type": "dimension", "description": "Ritmo vertical confortável entre parágrafos" }
+  },
+  "shadows": {
+    "accordionPanel": { "value": "0 4px 20px rgb(0 0 0 / 0.16)", "type": "shadow", "description": "Elevação sutil das pranchas no acordeão espacial" },
+    "card": { "value": "0 4px 16px rgb(0 0 0 / 0.08)", "type": "shadow", "description": "Elevação de cards de estudo e vídeo sobre o grid suíço" },
+    "popover": { "value": "0 10px 30px rgb(0 0 0 / 0.16)", "type": "shadow", "description": "Popovers de glossário crítico e notas de rodapé" },
+    "modal": { "value": "0 20px 50px rgb(0 0 0 / 0.35)", "type": "shadow", "description": "Lightbox de videoaula/diagrama e modal de busca" }
+  },
+  "borderRadius": {
+    "none": { "value": "0", "type": "dimension", "description": "Pranchas do grid suíço e divisores arquitetônicos" },
+    "sm": { "value": "0.25rem", "type": "dimension", "description": "4px — tags, badges e nós ISOTYPE" },
+    "md": { "value": "0.375rem", "type": "dimension", "description": "6px — botões, inputs, pills de filtro" },
+    "lg": { "value": "0.5rem", "type": "dimension", "description": "8px — cards de estudo, popovers de glossário" },
+    "xl": { "value": "0.75rem", "type": "dimension", "description": "12px — modais, barra flutuante de foco, bottom sheet" },
+    "full": { "value": "9999px", "type": "dimension", "description": "Indicadores de marco cronológico, pontos ativos do minimapa" }
+  },
+  "motion": {
+    "durations": {
+      "micro": { "value": "140ms", "type": "duration", "description": "Hover de links, estados de foco, nós do grafo" },
+      "ui": { "value": "240ms", "type": "duration", "description": "Popovers de glossário/notas, troca de tema, Modo Foco Lanterna de Leitura" },
+      "accordion": { "value": "460ms", "type": "duration", "description": "Expansão/retração das pranchas do Acordeão Espacial Suíço" },
+      "spatial": { "value": "520ms", "type": "duration", "description": "Transições de rota (View Transitions), abertura de bottom sheet e etapas ISOTYPE" }
+    },
+    "easings": {
+      "swissOut": { "value": "cubic-bezier(0.22, 1, 0.36, 1)", "type": "easing", "description": "Curva principal precisa e calma para acordeão, ISOTYPE e Modo Foco" },
+      "spatialOut": { "value": "cubic-bezier(0.33, 1, 0.68, 1)", "type": "easing", "description": "Transições de página e abertura de painéis" },
+      "uiStandard": { "value": "cubic-bezier(0.4, 0, 0.2, 1)", "type": "easing", "description": "Modais, trocas de estado e temas" }
+    },
+    "reducedMotion": {
+      "respectPrefersReducedMotion": true,
+      "fallbackDuration": "0.01ms",
+      "disableSpatialTransforms": true,
+      "keepFocusRings": true
+    }
+  },
+  "zIndex": {
+    "base": { "value": "0", "type": "number" },
+    "accordion": { "value": "10", "type": "number" },
+    "sticky": { "value": "20", "type": "number" },
+    "minimap": { "value": "25", "type": "number" },
+    "popover": { "value": "30", "type": "number" },
+    "drawer": { "value": "40", "type": "number" },
+    "modal": { "value": "50", "type": "number" },
+    "toast": { "value": "60", "type": "number" }
+  },
+  "breakpoints": {
+    "xs": { "value": "480px", "type": "dimension" },
+    "sm": { "value": "640px", "type": "dimension" },
+    "md": { "value": "768px", "type": "dimension" },
+    "lg": { "value": "1024px", "type": "dimension" },
+    "xl": { "value": "1280px", "type": "dimension" },
+    "2xl": { "value": "1440px", "type": "dimension" }
+  },
+  "layout": {
+    "headerHeight": {
+      "default": { "value": "3.75rem", "type": "dimension", "description": "60px" },
+      "mobile": { "value": "3.25rem", "type": "dimension", "description": "52px" }
+    },
+    "atlasPlate": {
+      "timelineRulerHeight": { "value": "2.5rem", "type": "dimension", "description": "40px — régua cronológica fina no topo da leitura" },
+      "proseMaxWidth": { "value": "42.5rem", "type": "dimension", "description": "680px (coluna de texto puro)" },
+      "sideRailWidth": { "value": "17rem", "type": "dimension", "description": "272px — coluna lateral limpa para popover de glossário e card de videoaula sob demanda" },
+      "minimapWidth": { "value": "2rem", "type": "dimension", "description": "32px — minimapa geométrico de traços na borda direita" }
+    },
+    "progressBar": {
+      "heightDesktop": { "value": "3px", "type": "dimension" },
+      "heightMobile": { "value": "3px", "type": "dimension" }
+    }
+  },
+  "components": {
+    "button": {
+      "sizes": {
+        "sm": { "padding": "0.375rem 0.75rem", "fontSize": "caption", "gap": "0.375rem", "radius": "md" },
+        "md": { "padding": "0.5rem 1rem", "fontSize": "caption", "gap": "0.5rem", "radius": "md" },
+        "lg": { "padding": "0.75rem 1.5rem", "fontSize": "body-sm", "gap": "0.625rem", "radius": "lg" }
+      }
+    },
+    "popover": {
+      "maxWidth": "22rem",
+      "padding": "1rem",
+      "radius": "lg",
+      "delayOpen": "180ms",
+      "delayClose": "100ms"
+    },
+    "modal": {
+      "overlayBg": "rgb(16 15 10 / 0.82)",
+      "radius": "xl",
+      "maxWidth": "52rem",
+      "padding": "1.5rem"
+    }
+  },
+  "accessibility": {
+    "target": "WCAG 2.2 AA (AAA no texto principal dos 3 temas)",
+    "contrastRatios": {
+      "bodyTextMin": "7:1 (AAA)",
+      "normalTextMin": "4.5:1 (AA)",
+      "uiComponentsMin": "3:1 (AA)"
+    },
+    "languageSupport": ["pt-BR", "es", "en"],
+    "rtlSupport": false
+  },
+  "performance": {
+    "fonts": {
+      "format": "woff2",
+      "display": "swap",
+      "subsetting": "latin + latin-ext",
+      "preload": ["Source Serif 4 Variable", "Fraunces Variable", "IBM Plex Sans 400", "IBM Plex Mono 400"]
+    },
+    "images": {
+      "optimization": "Astro Assets (build-time WebP/AVIF)",
+      "lazyLoading": true,
+      "heroPriority": "high"
+    },
+    "js": {
+      "strategy": "Astro Islands (@astrojs/react) + View Transitions",
+      "islands": ["AtlasAccordionHome", "ConceptGraph", "SectionMinimap", "GlossaryPopover", "FootnotePopover", "FocusModeController", "IsotypeDiagram", "AnnotationLayer", "MediaLightbox", "SearchModal", "DialecticalTimeline", "ThemeToggle"],
+      "hydration": ["client:visible", "client:idle", "client:load (apenas interações above-the-fold)"]
+    }
+  },
+  "metadata": {
+    "project": "estudemarxismo.com.br",
+    "stack": "Astro 7.x + Tailwind CSS 4.x + React Islands (@astrojs/react) + Motion (motion/react)",
+    "deployment": "Cloudflare Pages (Git CI/CD nativo, CDN global, custo zero)",
+    "cms": "Markdown/MDX + Git (GitHub) + Astro Content Collections (Zod)",
+    "search": "Pagefind (build-time, client-side, multilíngue)",
+    "analytics": "Cloudflare Web Analytics (ou Umami self-hosted futuro)",
+    "accessibilityTarget": "WCAG 2.2 AA",
+    "i18nStrategy": "Subdiretórios Astro i18n (/pt-br/, /es/, /en/) com fallback — MVP PT-BR"
+  }
+}

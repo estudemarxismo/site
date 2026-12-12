@@ -1,0 +1,70 @@
+# estudemarxismo.com.br — Atlas Dialético
+
+Plataforma educacional **livre, aberta e sem fins lucrativos** dedicada ao estudo profundo do Marxismo — construída com o texto longo como protagonista, design editorial contemporâneo (**Atlas Dialético**) e animações projetadas para **foco, concentração e didática visual**.
+
+---
+
+## Conceito Visual: Atlas Dialético
+
+Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto Neurath**, economista marxista e pioneiro do design de informação), no rigor do **grid editorial suíço** e no nível de acabamento/motion de referências como `mosbyfiles.com` — mas com identidade 100% autoral:
+
+- **Home & Biblioteca em Acordeão Espacial:** 6 pranchas verticais color-coded (horizontalmente empilhadas no mobile) que se expandem revelando um **grafo interativo de conceitos** e obras por nível (`Iniciante`, `Intermediário`, `Avançado`).
+- **Folha de Leitura Longa (19–21px, 680px measure):** `Source Serif 4 Variable` + `Fraunces Variable` + `IBM Plex Sans` + `IBM Plex Mono`, com **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`).
+- **Ferramentas & Motion para Foco:** régua cronológica minimalista no topo, minimapa geométrico de traços puros na borda direita, **Modo Foco ("Lanterna de Leitura")**, Glossário e Notas de Rodapé em popover sem perda de scroll, **diagramas ISOTYPE animados passo a passo**, videoaulas em lightbox e anotações offline (IndexedDB).
+- **Linha do Tempo Dialética:** duas trilhas sincronizadas (`Marcos Teóricos` × `Marcos Históricos`) com explorador visual ISOTYPE.
+
+### Prévia dos Conceitos Aprovados
+
+| Home Escura & Grafo Conceitual | Leitura Longa (Sépia + Foco + Glossário) |
+|---|---|
+| ![Home Modo Escuro](Docs/mockups/02-home-modo-escuro-grafo.jpg) | ![Leitura Sépia](Docs/mockups/03-leitura-sepia-foco-glossario.jpg) |
+
+| Linha do Tempo & Explorador ISOTYPE | Mobile Responsivo (3 telas) |
+|---|---|
+| ![Linha do Tempo ISOTYPE](Docs/mockups/04-linha-do-tempo-isotype.jpg) | ![Mobile Responsivo](Docs/mockups/05-mobile-responsivo.jpg) |
+
+---
+
+## Stack Técnica Definitiva
+
+- **Framework:** Astro 7.x (SSG, Content Collections + Zod, View Transitions `<ClientRouter />`, i18n nativo — sem Starlight)
+- **Interatividade & Motion:** React 19 Islands (`@astrojs/react`) + Motion (`motion/react`) + `@floating-ui/react`
+- **Estilos:** Tailwind CSS 4.x (`@tailwindcss/vite`, `@custom-variant dark/sepia`, `@tailwindcss/typography`)
+- **Conteúdo & Busca:** Markdown / MDX + Git (PR workflow) + Pagefind (build-time, multilíngue)
+- **Mídia & Fontes:** Astro Assets (WebP/AVIF no build) + fontes OFL self-hosted (`woff2`)
+- **Hospedagem & CDN:** Cloudflare Pages (deploy automático via Git, PR previews, Cache Rules, custo zero)
+- **Qualidade:** ESLint (`npm run lint`), `astro check`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI
+
+---
+
+## Documentação Centralizada (`Docs/`)
+
+| Documento | Descrição |
+|---|---|
+| [`Docs/DESIGN_DIRECTION.md`](Docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.1): paleta WCAG validada, tipografia, layouts, coreografia de motion e regras técnicas |
+| [`Docs/design-tokens.json`](Docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia 19–21px, motion, layout) |
+| [`Docs/UX-RESEARCH-REPORT.md`](Docs/UX-RESEARCH-REPORT.md) | Pesquisa de UX para leitura longa (30min–2h+), benchmarks e padrões de estudo marxista |
+| [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | Arquitetura de informação, stack, Cloudflare Pages, SEO acadêmico, i18n e sustentabilidade |
+| [`Docs/HANDOFF.md`](Docs/HANDOFF.md) | Resumo executivo, decisões consolidadas, lições aprendidas e plano de implementação |
+| [`Docs/report_output.json`](Docs/report_output.json) | Sumário estruturado (JSON) da pesquisa e stack recomendada |
+| [`Docs/mockups/`](Docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
+
+---
+
+## Gestão de Fases & Tarefas (GitHub Milestones & Issues)
+
+O planejamento executivo do projeto é gerenciado diretamente neste repositório via **Milestones** (Fases) e **Issues** (Etapas/Tarefas):
+
+- **Fase 0 — Pesquisa, Design & Governança** *(Concluída)*
+- **Fase 1 — Fundação Técnica & Design System** *(Scaffold Astro 7 + Tailwind 4 + React Islands + Tokens + Fontes + CI/Deploy)*
+- **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Home Acordeão + Grafo, Folha de Estudo, 3 Temas, Modo Foco, Glossário/Footnotes, Diagramas ISOTYPE, Mobile)*
+- **Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca** *(Content Collections, Pagefind, Linha do Tempo Dialética, Anotações Offline, 10 Textos Piloto)*
+- **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(WCAG 2.2 AA, JSON-LD, estrutura ES/EN, domínio em produção, sustentabilidade)*
+
+Consulte as abas **Milestones** e **Issues** deste repositório para acompanhar o andamento detalhado de cada etapa.
+
+---
+
+## Licença
+
+Conteúdo educacional planejado sob **CC BY-NC-SA 4.0** (gratuidade radical, sem publicidade).
