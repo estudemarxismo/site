@@ -2,15 +2,23 @@
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import BacklinksSection from '../components/BacklinksSection.astro';
 import { ChronoRuler } from '../components/islands/ChronoRuler';
 import { ReadingActions } from '../components/islands/ReadingActions';
 import { SectionMinimap } from '../components/islands/SectionMinimap';
 import { FocusModeController } from '../components/islands/FocusModeController';
 import { ReadingPopovers } from '../components/islands/ReadingPopovers';
 import type { ReadingHeading } from '../lib/reading';
+import type { BacklinkItem } from '../lib/content-graph';
 
 interface ChapterLink {
   label: string;
+  title: string;
+  href: string;
+}
+
+interface RelatedChip {
+  slug: string;
   title: string;
   href: string;
 }
@@ -28,12 +36,16 @@ interface Props {
   token: 'materialismo' | 'economia' | 'filosofia' | 'historia' | 'teoria' | 'nacional';
   headings: readonly ReadingHeading[];
   translator?: string;
+  transcribers?: string;
   sourceName: string;
-  sourceUrl: string;
+  sourceUrl?: string;
   license?: string;
   licenseUrl?: string;
   prevChapter?: ChapterLink;
   nextChapter?: ChapterLink;
+  prerequisites?: readonly RelatedChip[];
+  keyConcepts?: readonly RelatedChip[];
+  backlinks?: readonly BacklinkItem[];
 }
 
 const {
@@ -49,16 +61,20 @@ const {
   token,
   headings,
   translator,
+  transcribers,
   sourceName,
   sourceUrl,
   license = 'CC BY-SA 4.0',
   licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br',
   prevChapter,
   nextChapter,
+  prerequisites = [],
+  keyConcepts = [],
+  backlinks = [],
 } = Astro.props;
 
 const accentText = `var(--cat-${token}-text)`;
-const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo';
+const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') || 'estudo';
 ---
 
 <BaseLayout title={`${title} — Estude Marxismo`} description={description}>
@@ -100,7 +116,7 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
           <span aria-hidden="true">·</span>
           <span>{readingTime}</span>
           <span aria-hidden="true">·</span>
-          <span class="rounded-sm border border-[var(--color-border-strong)] px-2 py-0.5 uppercase">
+          <span class="rounded-sm border border-[color:var(--color-border-strong)] px-2 py-0.5 uppercase">
             {level}
           </span>
         </div>
@@ -112,6 +128,44 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
           year={year}
           translator={translator}
         />
+
+        {
+          (prerequisites.length > 0 || keyConcepts.length > 0) && (
+            <div class="no-print mt-5 flex flex-col gap-2.5 border-t border-[color:var(--color-border)] pt-4 text-xs">
+              {prerequisites.length > 0 && (
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
+                    Pré-requisitos:
+                  </span>
+                  {prerequisites.map((item) => (
+                    <a
+                      href={item.href}
+                      class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-2 py-0.5 font-medium text-[var(--color-ink-secondary)] transition-colors hover:border-[color:var(--color-accent)] hover:text-[var(--color-accent)]"
+                    >
+                      {item.title}
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {keyConcepts.length > 0 && (
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
+                    Conceitos-chave:
+                  </span>
+                  {keyConcepts.map((item) => (
+                    <a
+                      href={item.href}
+                      class="rounded-sm bg-[color:var(--color-bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-accent)]"
+                    >
+                      {item.title}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        }
       </header>
 
       <!-- Prosa protagonista 100% HTML estático (zero JS no corpo do texto) -->
@@ -122,17 +176,20 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
       <!-- Apoio visual/multimídia opcional (diagramas ISOTYPE, videoaulas click-to-load, podcasts) -->
       <slot name="study-media" />
 
+      <!-- Backlinks automáticos gerados em build-time pelo Grafo de Conhecimento -->
+      <BacklinksSection backlinks={backlinks} />
+
       <!-- Navegação de capítulo anterior / próximo -->
       {
         (prevChapter || nextChapter) && (
           <nav
             aria-label="Navegação entre capítulos"
-            class="no-print mt-16 grid gap-px border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] sm:grid-cols-2"
+            class="no-print mt-16 grid gap-px border border-[color:var(--color-border-strong)] bg-[color:var(--color-border-strong)] sm:grid-cols-2"
           >
             {prevChapter ? (
               <a
                 href={prevChapter.href}
-                class="group flex flex-col gap-1 bg-[var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+                class="group flex flex-col gap-1 bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:bg-[color:var(--color-bg-subtle)]"
               >
                 <span class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
                   ← {prevChapter.label}
@@ -142,13 +199,13 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
                 </span>
               </a>
             ) : (
-              <div class="hidden bg-[var(--color-bg-elevated)] sm:block" aria-hidden="true" />
+              <div class="hidden bg-[color:var(--color-bg-elevated)] sm:block" aria-hidden="true" />
             )}
 
             {nextChapter ? (
               <a
                 href={nextChapter.href}
-                class="group flex flex-col gap-1 bg-[var(--color-bg-elevated)] p-5 text-right transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+                class="group flex flex-col gap-1 bg-[color:var(--color-bg-elevated)] p-5 text-right transition-colors duration-[var(--duration-micro)] hover:bg-[color:var(--color-bg-subtle)]"
               >
                 <span class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
                   {nextChapter.label} →
@@ -158,7 +215,7 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
                 </span>
               </a>
             ) : (
-              <div class="hidden bg-[var(--color-bg-elevated)] sm:block" aria-hidden="true" />
+              <div class="hidden bg-[color:var(--color-bg-elevated)] sm:block" aria-hidden="true" />
             )}
           </nav>
         )
@@ -167,7 +224,7 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
       <!-- Bloco automático de créditos e procedência (MIA / licença — preservado na impressão) -->
       <section
         aria-label="Créditos, fonte e licença"
-        class="provenance-block mt-12 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] p-5 text-sm text-[var(--color-ink-secondary)]"
+        class="provenance-block mt-12 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-5 text-sm text-[var(--color-ink-secondary)]"
       >
         <p class="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--color-ink-muted)]">
           Procedência &amp; Licença
@@ -176,13 +233,19 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
           <div>
             <dt class="inline font-semibold text-[var(--color-ink)]">Fonte:</dt>{' '}
             <dd class="inline">
-              <a
-                href={sourceUrl}
-                rel="noopener noreferrer"
-                class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
-              >
-                {sourceName}
-              </a>
+              {
+                sourceUrl ? (
+                  <a
+                    href={sourceUrl}
+                    rel="noopener noreferrer"
+                    class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+                  >
+                    {sourceName}
+                  </a>
+                ) : (
+                  sourceName
+                )
+              }
             </dd>
           </div>
           {
@@ -190,6 +253,14 @@ const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo'
               <div>
                 <dt class="inline font-semibold text-[var(--color-ink)]">Tradução / Edição:</dt>{' '}
                 <dd class="inline">{translator}</dd>
+              </div>
+            )
+          }
+          {
+            transcribers && (
+              <div>
+                <dt class="inline font-semibold text-[var(--color-ink)]">Transcrição MIA:</dt>{' '}
+                <dd class="inline">{transcribers}</dd>
               </div>
             )
           }

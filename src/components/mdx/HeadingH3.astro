@@ -1,0 +1,26 @@
+---
+interface Props {
+  id?: string;
+  class?: string;
+}
+
+const { id, class: className, ...rest } = Astro.props;
+const rendered = await Astro.slots.render('default');
+const plainLabel = rendered.replace(/<[^>]+>/g, '').trim();
+---
+
+<h3 id={id} class={className} {...rest}>
+  <slot />
+  {
+    id && (
+      <a
+        href={`#${id}`}
+        class="heading-anchor"
+        data-tooltip="Copiar link desta subseção"
+        aria-label={`Copiar link direto para a subseção ${plainLabel}`}
+      >
+        #
+      </a>
+    )
+  }
+</h3>

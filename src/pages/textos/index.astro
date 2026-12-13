@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CatalogSubnav from '../../components/CatalogSubnav.astro';
+import { getCatalogWorks, getContentBundle } from '../../lib/content-store';
+
+const [works, bundle] = await Promise.all([getCatalogWorks(), getContentBundle()]);
+---
+
+<BaseLayout
+  title="Acervo de Textos — Estude Marxismo"
+  description="Explore o acervo de textos clássicos e guias de estudo por autor, tema ou período histórico."
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Acervo de Textos', href: '/textos/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Acervo Tipado · {works.length} obras · {bundle.glossario.length} verbetes ·{' '}
+        {bundle.trilhas.length} trilhas
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Acervo de Textos &amp; Guias
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Textos clássicos curados a partir do Marxists Internet Archive e guias introdutórios
+        conectados por pré-requisitos, conceitos-chave e backlinks automáticos.
+      </p>
+    </header>
+
+    <CatalogSubnav currentPath="/textos/" />
+
+    <section aria-labelledby="titulo-obras" class="mt-10">
+      <h2 id="titulo-obras" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+        Obras publicadas
+      </h2>
+
+      <ul
+        class="mt-6 grid gap-px border border-[color:var(--color-border-strong)] bg-[color:var(--color-border-strong)] md:grid-cols-2"
+      >
+        {
+          works.map((work) => (
+            <li class="bg-[color:var(--color-bg-elevated)]">
+              <a
+                href={work.href}
+                class="group flex h-full flex-col justify-between gap-4 p-6 transition-colors duration-[var(--duration-micro)] hover:bg-[color:var(--color-bg-subtle)]"
+              >
+                <div>
+                  <p
+                    class="font-mono text-xs font-medium tracking-[0.12em] uppercase"
+                    style={`color: var(--cat-${work.categoryMeta.token}-text)`}
+                  >
+                    {work.categoryMeta.number} // {work.categoryMeta.title} · {work.year}
+                  </p>
+                  <h3 class="mt-2 font-display text-2xl leading-snug font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                    {work.title}
+                  </h3>
+                  <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+                    {work.summary}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--color-ink-muted)]">
+                  <span class="font-medium text-[var(--color-ink-secondary)]">{work.author}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{work.readingTimeMin} min</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{work.levelLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{work.kindLabel}</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,39 @@
+{
+  "titulo": "Estudo em Pílulas",
+  "resumo": "Leituras curtas e conceitos-chave organizados em blocos de até 15 minutos por dia, ideal para estudar no transporte ou nos intervalos da rotina.",
+  "perfil": "pouco-tempo",
+  "ritmo_sugerido": "15 min/dia",
+  "tempo_total_min": 180,
+  "idioma": "pt-br",
+  "categoria_principal": "economia-politica",
+  "pre_requisitos": [],
+  "etapas": [
+    {
+      "ordem": 1,
+      "titulo": "O que é uma mercadoria?",
+      "ref": "mercadoria",
+      "tempo_min": 3,
+      "objetivo": "Fixar a unidade contraditória entre valor de uso e valor de troca."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Como ler O Capital sem travar",
+      "ref": "como-ler-o-capital",
+      "tempo_min": 8,
+      "objetivo": "Conhecer a ordem dialética da obra em menos de 10 minutos."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Salário, Preço e Lucro em dose única",
+      "ref": "salario-preco-e-lucro",
+      "tempo_min": 15,
+      "objetivo": "Dominar o núcleo da teoria do valor-trabalho e da mais-valia."
+    }
+  ],
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

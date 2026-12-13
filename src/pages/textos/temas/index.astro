@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CatalogSubnav from '../../../components/CatalogSubnav.astro';
+import { getWorksByTheme } from '../../../lib/content-store';
+
+const groups = await getWorksByTheme();
+---
+
+<BaseLayout
+  title="Textos por Tema — Estude Marxismo"
+  description="Explore os textos e guias organizados nas 6 seções temáticas do acervo."
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Textos', href: '/textos/' },
+        { label: 'Por Tema', href: '/textos/temas/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Índice Multi-Eixo · 6 Seções Temáticas
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Textos por Tema
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Organização do acervo segundo as 6 grandes seções de estudo do marxismo.
+      </p>
+    </header>
+
+    <CatalogSubnav currentPath="/textos/temas/" />
+
+    <div class="mt-10 space-y-10">
+      {
+        groups.map((group) => (
+          <section
+            id={group.meta.slug}
+            aria-labelledby={`tema-${group.meta.slug}`}
+            class="scroll-mt-28 border-t-2 pt-6"
+            style={`border-color: var(--cat-${group.meta.token}-text)`}
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p
+                  class="font-mono text-xs font-semibold tracking-[0.14em] uppercase"
+                  style={`color: var(--cat-${group.meta.token}-text)`}
+                >
+                  {group.meta.number} // {group.meta.shortTitle}
+                </p>
+                <h2
+                  id={`tema-${group.meta.slug}`}
+                  class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
+                >
+                  {group.meta.title}
+                </h2>
+              </div>
+              <p class="font-mono text-xs text-[var(--color-ink-muted)]">
+                {group.works.length} {group.works.length === 1 ? 'obra' : 'obras'} ·{' '}
+                {group.glossaryCount} {group.glossaryCount === 1 ? 'verbete' : 'verbetes'}
+              </p>
+            </div>
+            <p class="mt-2 max-w-2xl font-serif text-base text-[var(--color-ink-secondary)]">
+              {group.meta.description}
+            </p>
+
+            {group.works.length > 0 ? (
+              <ul class="mt-5 grid gap-3 md:grid-cols-2">
+                {group.works.map((work) => (
+                  <li>
+                    <a
+                      href={work.href}
+                      class="group flex h-full flex-col justify-between gap-3 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)]"
+                    >
+                      <div>
+                        <p class="font-mono text-[11px] text-[var(--color-ink-muted)]">
+                          {work.author} · {work.year}
+                        </p>
+                        <h3 class="mt-1 font-display text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                          {work.title}
+                        </h3>
+                        <p class="mt-1.5 font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                          {work.summary}
+                        </p>
+                      </div>
+                      <p class="font-mono text-xs text-[var(--color-ink-muted)]">
+                        {work.readingTimeMin} min · {work.levelLabel} · {work.kindLabel}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-4 rounded-sm border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-4 py-3 font-mono text-xs text-[var(--color-ink-muted)]">
+                Novos textos clássicos desta seção entram no acervo na próxima etapa de curadoria.
+                {group.glossaryCount > 0 && (
+                  <>
+                    {' '}
+                    <a
+                      href="/glossario/"
+                      class="text-[var(--color-accent)] underline underline-offset-2"
+                    >
+                      Explorar verbetes no glossário →
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

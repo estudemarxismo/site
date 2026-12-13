@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+---
+
+<BaseLayout
+  title="Cursos e Trilhas de Estudo — Estude Marxismo"
+  description="Redirecionamento para as Trilhas de Estudo do Estude Marxismo."
+>
+  <Fragment slot="head">
+    <link rel="canonical" href="https://estudemarxismo.com.br/trilhas/" />
+    <meta http-equiv="refresh" content="0;url=/trilhas/" />
+  </Fragment>
+
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+      Alias de rota
+    </p>
+    <h1 class="mt-3 font-display text-4xl font-semibold text-[var(--color-ink)]">
+      Trilhas de Estudo
+    </h1>
+    <p class="mt-4 font-serif text-lg text-[var(--color-ink-secondary)]">
+      Nossos percursos estruturados estão organizados em <strong>Trilhas de Estudo</strong>. Caso
+      o redirecionamento automático não aconteça, clique abaixo.
+    </p>
+    <a
+      href="/trilhas/"
+      class="mt-8 inline-flex min-h-11 items-center justify-center rounded-md bg-[color:var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-ink)] hover:bg-[color:var(--color-accent-hover)]"
+    >
+      Ir para Trilhas de Estudo →
+    </a>
+  </main>
+  <SiteFooter />
+</BaseLayout>

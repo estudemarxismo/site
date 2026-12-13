@@ -1,0 +1,16 @@
+---
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+---
+
+<li id={`nota-${n}`} {...({ role: 'doc-footnote' } as Record<string, string>)}>
+  <slot />{' '}
+  <a
+    href={`#ref-${n}`}
+    data-tooltip={`Voltar ao ponto da nota ${n} no texto`}
+    aria-label={`Voltar ao ponto da nota ${n} no texto`}>↩</a
+  >
+</li>

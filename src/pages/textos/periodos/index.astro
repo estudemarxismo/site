@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CatalogSubnav from '../../../components/CatalogSubnav.astro';
+import { getWorksByPeriod } from '../../../lib/content-store';
+
+const groups = await getWorksByPeriod();
+---
+
+<BaseLayout
+  title="Textos por Período Histórico — Estude Marxismo"
+  description="Explore os textos clássicos e guias de estudo organizados em ordem cronológica."
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Textos', href: '/textos/' },
+        { label: 'Por Período', href: '/textos/periodos/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Índice Multi-Eixo · Recorte Cronológico
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Textos por Período Histórico
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Acompanhe o desenvolvimento histórico da crítica marxista desde 1848 até os debates
+        contemporâneos.
+      </p>
+    </header>
+
+    <CatalogSubnav currentPath="/textos/periodos/" />
+
+    <div class="mt-10 space-y-10">
+      {
+        groups.map((group) => (
+          <section
+            id={`periodo-${group.period.id}`}
+            aria-labelledby={`titulo-periodo-${group.period.id}`}
+            class="scroll-mt-28 border-t border-[color:var(--color-border-strong)] pt-6"
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p class="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
+                  {group.period.range}
+                </p>
+                <h2
+                  id={`titulo-periodo-${group.period.id}`}
+                  class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
+                >
+                  {group.period.label}
+                </h2>
+              </div>
+              <span class="font-mono text-xs text-[var(--color-ink-muted)]">
+                {group.works.length} {group.works.length === 1 ? 'obra' : 'obras'}
+              </span>
+            </div>
+
+            <ol class="mt-5 space-y-3">
+              {group.works.map((work) => (
+                <li>
+                  <a
+                    href={work.href}
+                    class="group grid gap-4 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)] sm:grid-cols-[5rem_1fr]"
+                  >
+                    <span class="font-mono text-lg font-semibold text-[var(--color-accent)]">
+                      {work.year}
+                    </span>
+                    <div>
+                      <p
+                        class="font-mono text-[11px] font-medium tracking-[0.12em] uppercase"
+                        style={`color: var(--cat-${work.categoryMeta.token}-text)`}
+                      >
+                        {work.categoryMeta.title} · {work.kindLabel}
+                      </p>
+                      <h3 class="mt-1 font-display text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                        {work.title}
+                      </h3>
+                      <p class="mt-1.5 font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                        {work.summary}
+                      </p>
+                      <p class="mt-2 font-mono text-xs text-[var(--color-ink-muted)]">
+                        {work.author} · {work.readingTimeMin} min · {work.levelLabel}
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

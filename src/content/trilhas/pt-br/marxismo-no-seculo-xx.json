@@ -1,0 +1,32 @@
+{
+  "titulo": "Marxismo no Século XX",
+  "resumo": "Percurso avançado investigando os desdobramentos do fetichismo, da crítica da ideologia, da hegemonia e da questão colonial a partir da crítica da economia política.",
+  "perfil": "avancado",
+  "ritmo_sugerido": "45 min/dia",
+  "tempo_total_min": 3600,
+  "idioma": "pt-br",
+  "categoria_principal": "teoria-critica",
+  "pre_requisitos": ["guia-o-capital"],
+  "etapas": [
+    {
+      "ordem": 1,
+      "titulo": "Raízes da reificação: Capítulo I de O Capital",
+      "ref": "o-capital-a-mercadoria",
+      "tempo_min": 18,
+      "objetivo": "Religar o debate sobre reificação e cultura ao fetichismo da mercadoria."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Verbete crítico: Fetichismo da mercadoria",
+      "ref": "fetichismo",
+      "tempo_min": 4,
+      "objetivo": "Consolidar o conceito-ponte entre economia política e teoria crítica."
+    }
+  ],
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

@@ -1,0 +1,170 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import HeadingH2 from '../../components/mdx/HeadingH2.astro';
+import HeadingH3 from '../../components/mdx/HeadingH3.astro';
+import ExternalResourcesBlock from '../../components/ExternalResourcesBlock.astro';
+import { IsotypeDiagram } from '../../components/islands/IsotypeDiagram';
+import { VideoCard } from '../../components/islands/VideoCard';
+import { getBacklinksForSlug } from '../../lib/content-graph';
+import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
+import { getContentBundle } from '../../lib/content-store';
+import type { ReadingHeading } from '../../lib/reading';
+
+export async function getStaticPaths() {
+  const { textos } = await getContentBundle();
+  return textos.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'textos'>;
+}
+
+const { entry } = Astro.props;
+const { graph } = await getContentBundle();
+const nodeBySlug = new Map(graph.nodes.map((n) => [n.slug, n]));
+
+const { Content, headings: mdxHeadings } = await render(entry);
+
+const hasStudyMedia =
+  entry.data.diagramas.length > 0 ||
+  Boolean(entry.data.video) ||
+  entry.data.recursos_externos.length > 0;
+
+const headings: ReadingHeading[] = mdxHeadings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({
+    id: h.slug,
+    text: h.text,
+    depth: h.depth as 2 | 3,
+  }));
+
+if (hasStudyMedia) {
+  headings.push({
+    id: 'diagramas-e-apoio-multimidia',
+    text: 'Diagramas didáticos & apoio multimídia',
+    depth: 2,
+  });
+  for (const diag of entry.data.diagramas) {
+    headings.push({ id: diag.id, text: diag.titulo, depth: 3 });
+  }
+  if (entry.data.video) {
+    headings.push({ id: entry.data.video.id, text: 'Videoaula complementar', depth: 3 });
+  }
+  if (entry.data.recursos_externos.length > 0) {
+    headings.push({
+      id: 'recursos-externos',
+      text: 'Podcasts, aulas e referências externas',
+      depth: 3,
+    });
+  }
+}
+
+const category = CATEGORY_META[entry.data.categoria_principal];
+const backlinks = getBacklinksForSlug(graph, entry.id);
+
+const prerequisites = entry.data.pre_requisitos
+  .map((slug) => nodeBySlug.get(slug))
+  .filter((n): n is NonNullable<typeof n> => Boolean(n))
+  .map((n) => ({ slug: n.slug, title: n.title, href: n.href }));
+
+const keyConcepts = entry.data.conceitos_chave
+  .map((slug) => nodeBySlug.get(slug))
+  .filter((n): n is NonNullable<typeof n> => Boolean(n))
+  .map((n) => ({ slug: n.slug, title: n.title, href: n.href }));
+
+const prevNode = prerequisites[0];
+const nextNode = entry.data.proximo_topico ? nodeBySlug.get(entry.data.proximo_topico) : undefined;
+
+const prevChapter = prevNode
+  ? { label: 'Pré-requisito', title: prevNode.title, href: prevNode.href }
+  : { label: 'Voltar ao acervo', title: 'Início — Seções de Estudo', href: '/' };
+
+const nextChapter = nextNode
+  ? { label: 'Próxima leitura', title: nextNode.title, href: nextNode.href }
+  : { label: 'Próxima leitura', title: 'Trilhas de Estudo', href: '/trilhas/' };
+
+const licenseUrl =
+  entry.data.licenca === 'Dominio Publico'
+    ? 'https://creativecommons.org/publicdomain/mark/1.0/deed.pt-br'
+    : 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br';
+---
+
+<ReadingLayout
+  title={entry.data.titulo}
+  shortTitle={entry.data.titulo_curto ?? entry.data.titulo}
+  description={entry.data.resumo}
+  author={entry.data.autor}
+  year={entry.data.ano}
+  readingTime={`${entry.data.tempo_leitura_min} min de leitura`}
+  level={LEVEL_LABELS[entry.data.nivel_leitura]}
+  sectionNumber={category.number}
+  sectionTitle={category.title}
+  token={category.token}
+  headings={headings}
+  translator={entry.data.tradutores.length > 0 ? entry.data.tradutores.join('; ') : undefined}
+  transcribers={
+    entry.data.transcritores_mia.length > 0 ? entry.data.transcritores_mia.join('; ') : undefined
+  }
+  sourceName={entry.data.fonte_nome}
+  sourceUrl={entry.data.fonte_url}
+  license={entry.data.licenca}
+  licenseUrl={licenseUrl}
+  prerequisites={prerequisites}
+  keyConcepts={keyConcepts}
+  backlinks={backlinks}
+  prevChapter={prevChapter}
+  nextChapter={nextChapter}
+>
+  <Content components={{ h2: HeadingH2, h3: HeadingH3 }} />
+
+  {
+    hasStudyMedia && (
+      <div slot="study-media" class="mt-12 print:mt-0 print:break-before-page">
+        <h2
+          id="diagramas-e-apoio-multimidia"
+          class="scroll-mt-32 font-display text-2xl font-semibold text-[var(--color-ink)]"
+        >
+          Diagramas didáticos <span class="no-print">&amp; apoio multimídia</span>
+          <a
+            href="#diagramas-e-apoio-multimidia"
+            class="heading-anchor no-print ml-1.5 font-mono text-sm font-medium text-[var(--color-ink-muted)] opacity-50 transition-opacity hover:text-[var(--color-accent)] hover:opacity-100"
+            data-tooltip="Copiar link desta seção"
+            aria-label="Copiar link direto para a seção Diagramas didáticos e apoio multimídia"
+          >
+            #
+          </a>
+        </h2>
+        <p class="no-print mt-1 font-sans text-sm text-[var(--color-ink-secondary)]">
+          Explore os esquemas passo a passo ou carregue a videoaula complementar sob demanda.
+        </p>
+
+        {entry.data.diagramas.map((diag) => (
+          <IsotypeDiagram client:visible id={diag.id} diagram={diag.tipo} />
+        ))}
+
+        {entry.data.video && (
+          <VideoCard
+            client:visible
+            id={entry.data.video.id}
+            youtubeId={entry.data.video.youtubeId}
+            title={entry.data.video.titulo}
+            speaker={entry.data.video.palestrante}
+            duration={entry.data.video.duracao}
+            summary={entry.data.video.resumo}
+          />
+        )}
+
+        {entry.data.recursos_externos.length > 0 && (
+          <ExternalResourcesBlock
+            id="recursos-externos"
+            resources={entry.data.recursos_externos}
+          />
+        )}
+      </div>
+    )
+  }
+</ReadingLayout>

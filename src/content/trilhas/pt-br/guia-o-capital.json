@@ -1,0 +1,39 @@
+{
+  "titulo": "Guia para O Capital",
+  "resumo": "Acompanhamento estruturado do Livro I de O Capital, conectando a exposição de Marx aos diagramas ISOTYPE e ao glossário crítico.",
+  "perfil": "intermediario",
+  "ritmo_sugerido": "30 min/dia · conclua em 4 semanas",
+  "tempo_total_min": 2400,
+  "idioma": "pt-br",
+  "categoria_principal": "economia-politica",
+  "pre_requisitos": ["primeiros-passos"],
+  "etapas": [
+    {
+      "ordem": 1,
+      "titulo": "Roteiro metodológico de leitura",
+      "ref": "como-ler-o-capital",
+      "tempo_min": 8,
+      "objetivo": "Compreender por que Marx inicia a crítica pela forma mercadoria."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Ponte preparatória: Salário, Preço e Lucro",
+      "ref": "salario-preco-e-lucro",
+      "tempo_min": 15,
+      "objetivo": "Revisar força de trabalho, valor e jornada antes da Seção I."
+    },
+    {
+      "ordem": 3,
+      "titulo": "O Capital, Livro I — Capítulo I: A Mercadoria",
+      "ref": "o-capital-a-mercadoria",
+      "tempo_min": 18,
+      "objetivo": "Aprofundar valor de uso, valor de troca, duplo caráter do trabalho e fetichismo."
+    }
+  ],
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

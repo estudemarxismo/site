@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CatalogSubnav from '../../components/CatalogSubnav.astro';
+import { CATEGORY_META, PROFILE_LABELS } from '../../lib/content-schemas';
+import { getContentBundle } from '../../lib/content-store';
+
+const { trilhas, graph } = await getContentBundle();
+const nodeBySlug = new Map(graph.nodes.map((n) => [n.slug, n]));
+
+function formatTotalDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return `≈ ${hours} h no total`;
+}
+---
+
+<BaseLayout
+  title="Trilhas de Estudo — Estude Marxismo"
+  description="Percursos estruturados por perfil e disponibilidade de tempo para estudar Marxismo com clareza."
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Trilhas de Estudo', href: '/trilhas/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Percursos Estruturados · {trilhas.length} trilhas
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Trilhas de Estudo
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Escolha um roteiro conforme sua familiaridade prévia e o tempo disponível no seu dia. Todas
+        as etapas apontam diretamente para os textos e verbetes do acervo.
+      </p>
+    </header>
+
+    <CatalogSubnav currentPath="/trilhas/" />
+
+    <section
+      id="diagnostico"
+      aria-labelledby="titulo-diagnostico"
+      class="mt-8 scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-6"
+    >
+      <p class="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
+        Por onde começar?
+      </p>
+      <h2
+        id="titulo-diagnostico"
+        class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
+      >
+        Escolha rápida pelo seu perfil atual
+      </h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          trilhas.map((trilha) => (
+            <li>
+              <a
+                href={`#${trilha.id}`}
+                class="flex h-full flex-col justify-between gap-2 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-4 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)]"
+              >
+                <span class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">
+                  {PROFILE_LABELS[trilha.data.perfil]}
+                </span>
+                <span class="font-display text-lg font-semibold text-[var(--color-ink)]">
+                  {trilha.data.titulo}
+                </span>
+                <span class="font-mono text-xs text-[var(--color-accent)]">
+                  {trilha.data.ritmo_sugerido} →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="mt-12 space-y-10">
+      {
+        trilhas.map((trilha) => {
+          const cat = CATEGORY_META[trilha.data.categoria_principal];
+          const sortedSteps = [...trilha.data.etapas].sort((a, b) => a.ordem - b.ordem);
+          const prereqs = trilha.data.pre_requisitos
+            .map((slug) => nodeBySlug.get(slug))
+            .filter((n): n is NonNullable<typeof n> => Boolean(n));
+
+          return (
+            <section
+              id={trilha.id}
+              aria-labelledby={`trilha-${trilha.id}`}
+              class="scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6 lg:p-8"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[color:var(--color-border)] pb-5">
+                <div class="max-w-2xl">
+                  <p
+                    class="font-mono text-xs font-semibold tracking-[0.14em] uppercase"
+                    style={`color: var(--cat-${cat.token}-text)`}
+                  >
+                    {PROFILE_LABELS[trilha.data.perfil]} · {cat.title}
+                  </p>
+                  <h2
+                    id={`trilha-${trilha.id}`}
+                    class="mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]"
+                  >
+                    {trilha.data.titulo}
+                  </h2>
+                  <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+                    {trilha.data.resumo}
+                  </p>
+                </div>
+
+                <dl class="flex flex-wrap gap-4 font-mono text-xs">
+                  <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
+                    <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Ritmo</dt>
+                    <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                      {trilha.data.ritmo_sugerido}
+                    </dd>
+                  </div>
+                  <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
+                    <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Carga total</dt>
+                    <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                      {formatTotalDuration(trilha.data.tempo_total_min)}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {prereqs.length > 0 && (
+                <p class="mt-4 font-mono text-xs text-[var(--color-ink-muted)]">
+                  Pré-requisitos recomendados:{' '}
+                  {prereqs.map((pre, idx) => (
+                    <>
+                      {idx > 0 && ', '}
+                      <a
+                        href={pre.href}
+                        class="font-semibold text-[var(--color-accent)] underline underline-offset-2"
+                      >
+                        {pre.title}
+                      </a>
+                    </>
+                  ))}
+                </p>
+              )}
+
+              <ol class="mt-6 space-y-3">
+                {sortedSteps.map((etapa) => {
+                  const target = nodeBySlug.get(etapa.ref);
+                  return (
+                    <li>
+                      <a
+                        href={target?.href ?? '/textos/'}
+                        class="group grid gap-3 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg)] p-4 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)] sm:grid-cols-[3.5rem_1fr_auto] sm:items-center"
+                      >
+                        <span class="font-mono text-sm font-semibold text-[var(--color-accent)]">
+                          {String(etapa.ordem).padStart(2, '0')}
+                        </span>
+                        <div>
+                          <h3 class="font-display text-lg font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                            {etapa.titulo}
+                          </h3>
+                          <p class="mt-0.5 font-serif text-sm text-[var(--color-ink-secondary)]">
+                            {etapa.objetivo}
+                          </p>
+                        </div>
+                        <span class="font-mono text-xs text-[var(--color-ink-muted)]">
+                          {etapa.tempo_min} min →
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })
+      }
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

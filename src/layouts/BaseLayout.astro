@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import BackToTop from '../components/BackToTop.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -82,5 +83,6 @@ const {
   </head>
   <body class="min-h-screen antialiased">
     <slot />
+    <BackToTop />
   </body>
 </html>

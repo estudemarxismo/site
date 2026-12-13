@@ -1,0 +1,39 @@
+{
+  "titulo": "Primeiros Passos",
+  "resumo": "Roteiro introdutório pensado para quem nunca leu Marx: começa pela concepção materialista da história e constrói gradualmente a base econômica até a mais-valia.",
+  "perfil": "total-iniciante",
+  "ritmo_sugerido": "20 min/dia · conclua em 14 dias",
+  "tempo_total_min": 360,
+  "idioma": "pt-br",
+  "categoria_principal": "materialismo-historico",
+  "pre_requisitos": [],
+  "etapas": [
+    {
+      "ordem": 1,
+      "titulo": "História, classes e capitalismo",
+      "ref": "manifesto-do-partido-comunista",
+      "tempo_min": 14,
+      "objetivo": "Compreender como Marx e Engels explicam a luta de classes e o surgimento da sociedade burguesa."
+    },
+    {
+      "ordem": 2,
+      "titulo": "Salários, valor e exploração",
+      "ref": "salario-preco-e-lucro",
+      "tempo_min": 15,
+      "objetivo": "Entender a diferença entre trabalho e força de trabalho e como nasce a mais-valia."
+    },
+    {
+      "ordem": 3,
+      "titulo": "Preparação metodológica para O Capital",
+      "ref": "como-ler-o-capital",
+      "tempo_min": 8,
+      "objetivo": "Organizar hábitos de leitura e vocabulário antes de enfrentar o Capítulo I."
+    }
+  ],
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

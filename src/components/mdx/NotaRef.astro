@@ -1,0 +1,15 @@
+---
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+---
+
+<sup id={`ref-${n}`}
+  ><a
+    href={`#nota-${n}`}
+    {...({ role: 'doc-noteref' } as Record<string, string>)}
+    data-tooltip={`Abrir nota de rodapé ${n}`}>[{n}]</a
+  ></sup
+>

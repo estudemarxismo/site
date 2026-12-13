@@ -1,0 +1,84 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import HeadingH2 from '../../components/mdx/HeadingH2.astro';
+import HeadingH3 from '../../components/mdx/HeadingH3.astro';
+import { getBacklinksForSlug } from '../../lib/content-graph';
+import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
+import { getContentBundle } from '../../lib/content-store';
+import type { ReadingHeading } from '../../lib/reading';
+
+export async function getStaticPaths() {
+  const { analises } = await getContentBundle();
+  return analises.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'analises'>;
+}
+
+const { entry } = Astro.props;
+const { graph } = await getContentBundle();
+const nodeBySlug = new Map(graph.nodes.map((n) => [n.slug, n]));
+
+const { Content, headings: mdxHeadings } = await render(entry);
+
+const headings: ReadingHeading[] = mdxHeadings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({
+    id: h.slug,
+    text: h.text,
+    depth: h.depth as 2 | 3,
+  }));
+
+const category = CATEGORY_META[entry.data.categoria_principal];
+const backlinks = getBacklinksForSlug(graph, entry.id);
+
+const prerequisites = entry.data.pre_requisitos
+  .map((slug) => nodeBySlug.get(slug))
+  .filter((n): n is NonNullable<typeof n> => Boolean(n))
+  .map((n) => ({ slug: n.slug, title: n.title, href: n.href }));
+
+const keyConcepts = entry.data.conceitos_chave
+  .map((slug) => nodeBySlug.get(slug))
+  .filter((n): n is NonNullable<typeof n> => Boolean(n))
+  .map((n) => ({ slug: n.slug, title: n.title, href: n.href }));
+
+const prevNode = prerequisites[0];
+const nextNode = entry.data.proximo_topico ? nodeBySlug.get(entry.data.proximo_topico) : undefined;
+---
+
+<ReadingLayout
+  title={entry.data.titulo}
+  shortTitle={entry.data.titulo_curto ?? entry.data.titulo}
+  description={entry.data.resumo}
+  author={entry.data.autor}
+  year={entry.data.ano}
+  readingTime={`${entry.data.tempo_leitura_min} min de leitura`}
+  level={LEVEL_LABELS[entry.data.nivel_leitura]}
+  sectionNumber={category.number}
+  sectionTitle={category.title}
+  token={category.token}
+  headings={headings}
+  sourceName={entry.data.fonte_nome}
+  sourceUrl={entry.data.fonte_url}
+  license={entry.data.licenca}
+  prerequisites={prerequisites}
+  keyConcepts={keyConcepts}
+  backlinks={backlinks}
+  prevChapter={
+    prevNode
+      ? { label: 'Pré-requisito', title: prevNode.title, href: prevNode.href }
+      : { label: 'Voltar ao acervo', title: 'Todos os textos', href: '/textos/' }
+  }
+  nextChapter={
+    nextNode
+      ? { label: 'Próxima leitura', title: nextNode.title, href: nextNode.href }
+      : { label: 'Explorar trilhas', title: 'Trilhas de Estudo', href: '/trilhas/' }
+  }
+>
+  <Content components={{ h2: HeadingH2, h3: HeadingH3 }} />
+</ReadingLayout>

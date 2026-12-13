@@ -1,0 +1,182 @@
+---
+import { BACK_TO_TOP_THRESHOLD_PX } from '../lib/back-to-top';
+---
+
+<div
+  class="back-to-top-sentinel"
+  data-back-to-top-sentinel
+  aria-hidden="true"
+  style={`height: ${BACK_TO_TOP_THRESHOLD_PX}px;`}
+>
+</div>
+
+<button
+  type="button"
+  data-back-to-top
+  data-testid="back-to-top"
+  data-visible="false"
+  aria-label="Voltar ao topo da página"
+  aria-hidden="true"
+  tabindex="-1"
+  data-tooltip="Voltar ao topo"
+  data-tooltip-pos="left"
+  class="back-to-top no-print fixed right-4 bottom-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)]/95 text-[var(--color-ink)] shadow-[var(--shadow-card)] backdrop-blur-xs hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-accent)] hover:text-[var(--color-accent-ink)]"
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="h-4 w-4"
+  >
+    <path d="M12 19V5"></path>
+    <path d="m5 12 7-7 7 7"></path>
+  </svg>
+</button>
+
+<style>
+  .back-to-top-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .back-to-top {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-ui) var(--ease-swiss-out),
+      transform var(--duration-ui) var(--ease-swiss-out),
+      visibility var(--duration-ui) var(--ease-swiss-out),
+      background-color var(--duration-micro) var(--ease-ui-standard),
+      border-color var(--duration-micro) var(--ease-ui-standard),
+      color var(--duration-micro) var(--ease-ui-standard);
+  }
+
+  .back-to-top[data-visible='true'] {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* No Modo Foco, mantém presença discreta até hover/foco */
+  :global(html.focus-mode) .back-to-top[data-visible='true'] {
+    opacity: 0.55;
+  }
+
+  :global(html.focus-mode) .back-to-top[data-visible='true']:hover,
+  :global(html.focus-mode) .back-to-top[data-visible='true']:focus-visible {
+    opacity: 1;
+  }
+
+  /* Evita qualquer sobreposição com a barra mobile de leitura (< 768px) */
+  @media (max-width: 767px) {
+    :global(body:has([data-testid='mobile-reading-bar']:not([aria-hidden='true']))) .back-to-top {
+      bottom: 5rem;
+    }
+  }
+
+  /* Evita aproximação com a barra flutuante central em tablets estreitos (768px–1023px) */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    :global(body:has([data-testid='focus-toolbar']:not([aria-hidden='true']))) .back-to-top {
+      bottom: 4.75rem;
+    }
+  }
+
+  /* Empilha limpo acima do botão de restaurar barra quando a barra está oculta sempre */
+  :global(body:has([data-testid='restore-focus-toolbar'])) .back-to-top {
+    bottom: 4.5rem;
+  }
+</style>
+
+<script>
+  import {
+    BACK_TO_TOP_THRESHOLD_PX,
+    resolveScrollTopBehavior,
+    shouldShowBackToTop,
+  } from '../lib/back-to-top';
+
+  declare global {
+    interface Window {
+      __estudeBackToTopCleanup?: () => void;
+    }
+  }
+
+  function initBackToTop() {
+    window.__estudeBackToTopCleanup?.();
+
+    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    const sentinel = document.querySelector<HTMLElement>('[data-back-to-top-sentinel]');
+    if (!button || !sentinel) return;
+
+    const setVisible = (visible: boolean) => {
+      const wasVisible = button.dataset.visible === 'true';
+      if (wasVisible === visible) return;
+
+      button.dataset.visible = visible ? 'true' : 'false';
+      button.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      button.tabIndex = visible ? 0 : -1;
+
+      if (!visible && document.activeElement === button) {
+        const main = document.getElementById('conteudo');
+        if (main) {
+          if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+          main.focus({ preventScroll: true });
+        } else {
+          button.blur();
+        }
+      }
+    };
+
+    const syncFromScrollY = () => {
+      setVisible(shouldShowBackToTop(window.scrollY, BACK_TO_TOP_THRESHOLD_PX));
+    };
+
+    syncFromScrollY();
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          setVisible(!entry.isIntersecting && window.scrollY > 0);
+        },
+        { threshold: 0 },
+      );
+      observer.observe(sentinel);
+    }
+
+    const onScroll = () => syncFromScrollY();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const onClick = () => {
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: 0,
+        behavior: resolveScrollTopBehavior(prefersReduced),
+      });
+    };
+    button.addEventListener('click', onClick);
+
+    window.__estudeBackToTopCleanup = () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      button.removeEventListener('click', onClick);
+    };
+  }
+
+  initBackToTop();
+  document.addEventListener('astro:page-load', initBackToTop);
+</script>
