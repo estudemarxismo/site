@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant sepia (&:where(.sepia, .sepia *));
+
+:root {
+  --color-bg: #faf6ef;
+  --color-bg-elevated: #fdfbf7;
+  --color-bg-subtle: #f2ebe0;
+  --color-ink: #1a1918;
+  --color-ink-secondary: #3d3a36;
+  --color-ink-muted: #5c5751;
+  --color-border: #e6dfd5;
+  --color-accent: #c41e3a;
+  --color-accent-ink: #faf6ef;
+}
+
+.dark {
+  --color-bg: #100f0a;
+  --color-bg-elevated: #1a1915;
+  --color-bg-subtle: #25231e;
+  --color-ink: #f5f0eb;
+  --color-ink-secondary: #d6d0c8;
+  --color-ink-muted: #a8a29a;
+  --color-border: #2f2c26;
+  --color-accent: #e85d75;
+  --color-accent-ink: #100f0a;
+}
+
+.sepia {
+  --color-bg: #fbf5e6;
+  --color-bg-elevated: #f4ebd6;
+  --color-bg-subtle: #ede1c6;
+  --color-ink: #2c241b;
+  --color-ink-secondary: #4a3f33;
+  --color-ink-muted: #635647;
+  --color-border: #dfd3ba;
+  --color-accent: #a81831;
+  --color-accent-ink: #faf6ef;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}

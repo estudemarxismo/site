@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HealthBadge } from '../components/islands/HealthBadge';
+---
+
+<BaseLayout title="Estude Marxismo — Plataforma Livre de Estudo">
+  <main class="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-16">
+    <p class="font-mono text-xs tracking-widest uppercase text-[var(--color-accent)]">
+      estudemarxismo.com.br · Fundação Técnica (Fase 1)
+    </p>
+    <h1 class="text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
+      Estude Marxismo
+    </h1>
+    <p class="text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+      Plataforma livre, gratuita e sem fins lucrativos para o estudo rigoroso do Marxismo em língua
+      portuguesa.
+    </p>
+    <div>
+      <HealthBadge client:load label="Astro 7.4 LTS · Tailwind 4.3 · React 19.3 · Zero #ffffff" />
+    </div>
+  </main>
+</BaseLayout>
