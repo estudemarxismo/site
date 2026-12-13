@@ -20,6 +20,68 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+
+    <!-- Preload das 4 fontes OFL self-hosted (subset latin) -->
+    <link
+      rel="preload"
+      href="/fonts/source-serif-4-latin-normal-400-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-normal-400-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-normal-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-mono-latin-normal-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Script crítico inline anti-FOUC (sem flash de tema errado e compatível com View Transitions) -->
+    <script is:inline>
+      (() => {
+        const KEY = 'estudemarxismo:theme';
+        const applySavedTheme = () => {
+          let theme = null;
+          try {
+            const stored = window.localStorage.getItem(KEY);
+            if (stored === 'papel' || stored === 'dark' || stored === 'sepia') {
+              theme = stored;
+            }
+          } catch {
+            // localStorage indisponível (ex.: navegação restrita)
+          }
+          if (!theme) {
+            theme =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'papel';
+          }
+          const root = document.documentElement;
+          root.classList.remove('dark', 'sepia');
+          if (theme === 'dark') root.classList.add('dark');
+          if (theme === 'sepia') root.classList.add('sepia');
+          root.dataset.theme = theme;
+        };
+        applySavedTheme();
+        document.addEventListener('astro:after-swap', applySavedTheme);
+      })();
+    </script>
+
     <ClientRouter />
   </head>
   <body class="min-h-screen antialiased">

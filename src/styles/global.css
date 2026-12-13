@@ -1,46 +1,214 @@
 @import "tailwindcss";
+@import "./fonts.css";
+@import "./prose.css";
 @plugin "@tailwindcss/typography";
 
+/* Variantes class-based no Tailwind 4 (sem dupla inversão de cores) */
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant sepia (&:where(.sepia, .sepia *));
 
+/* ==========================================================================
+   Design Tokens v2.2.1 — Atlas Dialético (Zero branco puro #ffffff)
+   WCAG 2.2 AA/AAA validado matematicamente nos 3 temas e 6 categorias
+   ========================================================================== */
 :root {
+  /* Tema 1: Papel (Light) */
   --color-bg: #faf6ef;
   --color-bg-elevated: #fdfbf7;
   --color-bg-subtle: #f2ebe0;
+  --color-desk-bg: #100f0a;
   --color-ink: #1a1918;
   --color-ink-secondary: #3d3a36;
   --color-ink-muted: #5c5751;
   --color-border: #e6dfd5;
+  --color-border-strong: #cfc6b8;
   --color-accent: #c41e3a;
+  --color-accent-hover: #9b162d;
   --color-accent-ink: #faf6ef;
+  --color-focus: #c41e3a;
+
+  /* Cores semânticas (Light) */
+  --color-success: #15803d;
+  --color-warning: #a16207;
+  --color-error: #b91c1c;
+  --color-info: #1d4ed8;
+
+  /* 6 Categorias Editoriais (fundo de prancha + tinta sobre prancha) */
+  --cat-materialismo-bg: #b91c2e;
+  --cat-materialismo-ink: #faf6ef;
+  --cat-materialismo-text: #b91c2e;
+
+  --cat-economia-bg: #1e40af;
+  --cat-economia-ink: #faf6ef;
+  --cat-economia-text: #1e40af;
+
+  --cat-filosofia-bg: #eab308;
+  --cat-filosofia-ink: #100f0a;
+  --cat-filosofia-text: #925408;
+
+  --cat-historia-bg: #0c6b58;
+  --cat-historia-ink: #faf6ef;
+  --cat-historia-text: #0c6b58;
+
+  --cat-teoria-bg: #581e70;
+  --cat-teoria-ink: #faf6ef;
+  --cat-teoria-text: #581e70;
+
+  --cat-nacional-bg: #b53a14;
+  --cat-nacional-ink: #faf6ef;
+  --cat-nacional-text: #b53a14;
+
+  /* Motion */
+  --duration-micro: 140ms;
+  --duration-ui: 240ms;
+  --duration-accordion: 460ms;
+  --duration-spatial: 520ms;
+  --ease-swiss-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spatial-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-ui-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --header-height: 3.75rem;
+  --header-height-mobile: 3.25rem;
+  --ruler-height: 2.5rem;
+  --prose-max-width: 42.5rem;
+  --side-rail-width: 17rem;
+  --minimap-width: 2rem;
+
+  /* Sombras */
+  --shadow-accordion: 0 4px 20px rgb(0 0 0 / 0.16);
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-popover: 0 10px 30px rgb(0 0 0 / 0.16);
+  --shadow-modal: 0 20px 50px rgb(0 0 0 / 0.35);
 }
 
+/* Tema 2: Arquivo (Dark) */
 .dark {
   --color-bg: #100f0a;
   --color-bg-elevated: #1a1915;
   --color-bg-subtle: #25231e;
+  --color-desk-bg: #0a0907;
   --color-ink: #f5f0eb;
   --color-ink-secondary: #d6d0c8;
   --color-ink-muted: #a8a29a;
   --color-border: #2f2c26;
+  --color-border-strong: #47433b;
   --color-accent: #e85d75;
+  --color-accent-hover: #f27b90;
   --color-accent-ink: #100f0a;
+  --color-focus: #e85d75;
+
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
+
+  --cat-materialismo-text: #f27b90;
+  --cat-economia-text: #60a5fa;
+  --cat-filosofia-text: #facc15;
+  --cat-historia-text: #34d399;
+  --cat-teoria-text: #c084fc;
+  --cat-nacional-text: #fb923c;
 }
 
+/* Tema 3: Sépia (Leitura Prolongada Quente) */
 .sepia {
   --color-bg: #fbf5e6;
   --color-bg-elevated: #f4ebd6;
   --color-bg-subtle: #ede1c6;
+  --color-desk-bg: #1c1812;
   --color-ink: #2c241b;
   --color-ink-secondary: #4a3f33;
   --color-ink-muted: #635647;
   --color-border: #dfd3ba;
+  --color-border-strong: #c7b898;
   --color-accent: #a81831;
+  --color-accent-hover: #881226;
   --color-accent-ink: #faf6ef;
+  --color-focus: #a81831;
+
+  --color-success: #166534;
+  --color-warning: #854d0e;
+  --color-error: #991b1b;
+  --color-info: #1e40af;
+
+  --cat-materialismo-text: #a81831;
+  --cat-economia-text: #1e40af;
+  --cat-filosofia-text: #854d0e;
+  --cat-historia-text: #0c6b58;
+  --cat-teoria-text: #581e70;
+  --cat-nacional-text: #9a3412;
+}
+
+@theme inline {
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-surface: var(--color-bg);
+  --color-surface-elevated: var(--color-bg-elevated);
+  --color-surface-subtle: var(--color-bg-subtle);
+  --color-desk: var(--color-desk-bg);
+  --color-ink: var(--color-ink);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-ink: var(--color-accent-ink);
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-ink);
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "calt" 1;
+  transition: background-color var(--duration-ui) var(--ease-ui-standard),
+    color var(--duration-ui) var(--ease-ui-standard);
+}
+
+/* Foco acessível WCAG 2.2 */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Respeito estrito a prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Estilo limpo de impressão editorial */
+@media print {
+  body {
+    background: #faf6ef !important;
+    color: #1a1918 !important;
+  }
+
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+  }
 }
