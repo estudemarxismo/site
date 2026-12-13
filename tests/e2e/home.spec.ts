@@ -13,8 +13,8 @@ test.describe('Home — Acordeão Espacial', () => {
     await page.goto('/');
     const acc = page.getByTestId('atlas-accordion');
     await expect(acc.getByRole('button', { expanded: true })).toHaveCount(1);
-    await acc.getByRole('button', { name: /Materialismo Histórico/ }).click();
-    await expect(acc.getByRole('button', { name: /Materialismo Histórico/ })).toHaveAttribute(
+    await acc.getByRole('button', { name: /Economia Política/ }).click();
+    await expect(acc.getByRole('button', { name: /Economia Política/ })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -41,6 +41,110 @@ test.describe('Home — Acordeão Espacial', () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow).toBe(false);
+  });
+
+  test('fecha a seção aberta ao clicar nela novamente (desktop)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const acc = page.getByTestId('atlas-accordion');
+    await acc.getByRole('button', { name: /Materialismo Histórico/ }).click();
+    await expect(acc.getByRole('button', { expanded: true })).toHaveCount(0);
+  });
+
+  test('mobile: cadeia de conceitos em coluna com setas para baixo', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Materialismo Histórico/ }).click();
+    const chips = page.locator('#panel-materialismo-historico [data-chip]');
+    await expect(chips).toHaveCount(5);
+    const xs = new Set<number>();
+    for (let i = 0; i < 5; i++) xs.add(Math.round((await chips.nth(i).boundingBox())!.x));
+    expect(xs.size).toBe(1);
+    const w = (await chips.nth(1).boundingBox())!.width;
+    const panelW = (await page.locator('#panel-materialismo-historico').boundingBox())!.width;
+    expect(w).toBeGreaterThan(panelW * 0.7);
+  });
+
+  test('hover do conceito mantém o texto legível (cor diferente do fundo)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const chip = page.locator('#panel-materialismo-historico [data-chip]').first();
+    await chip.hover();
+    await page.waitForTimeout(400);
+    const [bg, fg] = await chip.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.color];
+    });
+    expect(bg).not.toBe(fg);
+  });
+
+  test('todas fechadas: rótulos ampliados', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Materialismo Histórico/ }).click();
+    await page.waitForTimeout(700);
+    const size = await page
+      .getByRole('button', { name: /Materialismo Histórico/ })
+      .locator('span[aria-hidden="true"]')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThanOrEqual(24);
+  });
+
+  test('desktop → mobile não deixa espaço vazio entre as seções', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(800);
+    const buttons = page.getByTestId('atlas-accordion').getByRole('button');
+    const a = (await buttons.nth(4).boundingBox())!;
+    const b = (await buttons.nth(5).boundingBox())!;
+    expect(b.y - (a.y + a.height)).toBeLessThan(8);
+  });
+
+  test('rodapé presente com links institucionais e licença', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: 'Privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade/',
+    );
+    await expect(footer.getByRole('link', { name: 'CC BY-SA 4.0' })).toBeVisible();
+  });
+
+  test('lembra a última seção visitada após recarregar; padrão é a primeira', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: /Materialismo Histórico/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await page.getByRole('button', { name: /Questão Nacional/ }).click();
+    await page.reload();
+    await expect(page.getByRole('button', { name: /Questão Nacional/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  test('mobile: botões de conceito já vêm com tom suave da cor da seção', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const chip = page.locator('#panel-materialismo-historico [data-chip]').first();
+    const [bg, border] = await chip.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.borderTopColor];
+    });
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(border).not.toBe('rgb(26, 25, 24)');
+  });
+
+  test('sem erros de console na hidratação', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto('/');
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
   });
 
   test('navegação por teclado entre seções', async ({ page }) => {

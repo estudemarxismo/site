@@ -1,0 +1,83 @@
+---
+import BrandLogo from './BrandLogo.astro';
+
+const year = new Date().getFullYear();
+
+const groups = [
+  {
+    title: 'Estudar',
+    links: [
+      { label: 'Início', href: '/' },
+      { label: 'Trilhas de estudo', href: '/trilhas/' },
+      { label: 'Mapa do Conhecimento', href: '/mapa-do-conhecimento/' },
+      { label: 'Linha do Tempo', href: '/linha-do-tempo/' },
+    ],
+  },
+  {
+    title: 'Projeto',
+    links: [
+      { label: 'Sobre', href: '/sobre/' },
+      { label: 'Apoie', href: '/apoie/' },
+      { label: 'Perguntas frequentes', href: '/estudantes/faq/' },
+      { label: 'Privacidade', href: '/privacidade/' },
+    ],
+  },
+];
+---
+
+<footer class="mt-24 border-t border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)]">
+  <div class="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
+    <div class="max-w-md">
+      <a href="/" aria-label="Estude Marxismo — Início"><BrandLogo variant="horizontal" /></a>
+      <p class="mt-4 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+        Plataforma livre, gratuita e sem fins lucrativos para o estudo do Marxismo em língua
+        portuguesa.
+      </p>
+    </div>
+
+    {
+      groups.map((group) => (
+        <nav aria-label={group.title}>
+          <h2 class="font-mono text-xs tracking-[0.14em] uppercase text-[var(--color-ink-muted)]">
+            {group.title}
+          </h2>
+          <ul class="mt-4 space-y-1">
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-flex min-h-9 items-center text-sm text-[var(--color-ink-secondary)] underline-offset-4 transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-accent)] hover:underline"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+
+  <div class="border-t border-[var(--color-border-strong)]">
+    <div
+      class="mx-auto flex max-w-[90rem] flex-col gap-2 px-4 py-5 text-xs text-[var(--color-ink-muted)] lg:flex-row lg:justify-between lg:px-8"
+    >
+      <p>
+        © {year} Estude Marxismo. Textos curados a partir do
+        <a
+          href="https://www.marxists.org/"
+          rel="noopener noreferrer"
+          class="underline underline-offset-2 hover:text-[var(--color-accent)]"
+          >Marxists Internet Archive</a
+        >
+        sob licença
+        <a
+          href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br"
+          rel="noopener noreferrer"
+          class="underline underline-offset-2 hover:text-[var(--color-accent)]">CC BY-SA 4.0</a
+        >.
+      </p>
+      <p>Sem cookies de rastreamento · Seu progresso fica apenas no seu navegador.</p>
+    </div>
+  </div>
+</footer>

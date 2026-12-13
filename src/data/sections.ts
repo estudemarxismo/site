@@ -203,4 +203,4 @@ export const SECTIONS: readonly Section[] = [
   },
 ] as const;
 
-export const DEFAULT_SECTION_ID = 'economia-politica';
+export const DEFAULT_SECTION_ID = 'materialismo-historico';

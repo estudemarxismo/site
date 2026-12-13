@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SECTIONS, DEFAULT_SECTION_ID, type Section } from '../../data/sections';
 import { ConceptGraph } from './ConceptGraph';
+import { readLastSection, saveLastSection } from '../../lib/last-section';
 
 const EASE_SWISS_OUT = [0.22, 1, 0.36, 1] as const;
 const DESKTOP_QUERY = '(min-width: 1024px)';
@@ -25,12 +33,30 @@ interface Props {
 }
 
 export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SECTION_ID }: Props) {
-  const [activeId, setActiveId] = useState<string>(defaultId);
+  const [activeId, setActiveId] = useState<string | null>(defaultId);
   const isDesktop = useIsDesktop();
   const reduced = useReducedMotion();
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const duration = reduced ? 0 : 0.46;
+  const [instant, setInstant] = useState(false);
+
+  // Restaura a última seção visitada (somente no cliente, após a hidratação, para evitar mismatch com o SSR).
+  useEffect(() => {
+    const saved = readLastSection(sections.map((s) => s.id));
+    if (saved && saved !== defaultId) {
+      setInstant(true);
+      setActiveId(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!instant) return;
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
+    return () => cancelAnimationFrame(raf);
+  }, [instant]);
+
+  const noneOpen = activeId === null;
+  const duration = reduced || instant ? 0 : 0.46;
   const transition = { duration, ease: EASE_SWISS_OUT };
 
   const focusAt = useCallback((index: number) => {
@@ -65,14 +91,15 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
 
         return (
           <motion.section
-            key={section.id}
+            // Remonta ao cruzar o breakpoint para não herdar estilos animados do outro modo
+            key={`${section.id}-${isDesktop ? 'd' : 'm'}`}
             data-active={active}
             aria-label={`Seção ${section.number}: ${section.title}`}
             className="flex min-h-14 min-w-0 flex-col overflow-hidden bg-[var(--color-bg-elevated)] lg:flex-row"
             initial={false}
             animate={
               isDesktop
-                ? { flexGrow: active ? 1 : 0, flexBasis: '4.5rem' }
+                ? { flexGrow: active || noneOpen ? 1 : 0, flexBasis: '4.5rem' }
                 : { flexGrow: 0, flexBasis: 'auto' }
             }
             transition={transition}
@@ -86,13 +113,22 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                 type="button"
                 aria-expanded={active}
                 aria-controls={panelId}
-                onClick={() => setActiveId(section.id)}
+                onClick={() => {
+                  setActiveId(active ? null : section.id);
+                  if (!active) saveLastSection(section.id);
+                }}
                 onKeyDown={(e) => onKeyDown(e, index)}
-                className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 text-left font-mono text-xs font-medium tracking-[0.14em] uppercase transition-[filter] duration-[var(--duration-micro)] hover:brightness-110 lg:h-full lg:w-[4.5rem] lg:shrink-0 lg:flex-col lg:justify-between lg:px-0 lg:py-5 lg:text-center"
+                className={`flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 text-left font-mono text-xs font-medium tracking-[0.14em] uppercase transition-[filter] duration-[var(--duration-micro)] hover:brightness-110 lg:h-full lg:shrink-0 lg:transition-[width] lg:duration-[460ms] lg:ease-[var(--ease-swiss-out)] ${active ? 'lg:w-[4.5rem]' : noneOpen ? 'lg:w-full' : 'lg:w-[4.5rem]'} lg:flex-col lg:justify-between lg:px-0 lg:py-5 lg:text-center`}
                 style={{ backgroundColor: bg, color: ink }}
               >
-                <span className="text-base font-semibold">{section.number}</span>
-                <span className="flex-1 lg:flex-none lg:[writing-mode:vertical-rl] lg:rotate-180">
+                <span
+                  className={`text-base font-semibold ${noneOpen ? 'lg:text-5xl' : ''}`}
+                >
+                  {section.number}
+                </span>
+                <span
+                  className={`flex-1 lg:flex-none lg:[writing-mode:vertical-rl] lg:rotate-180 ${noneOpen ? 'lg:text-3xl lg:tracking-[0.2em]' : ''}`}
+                >
                   <span aria-hidden="true">{section.shortTitle}</span>
                   <span className="sr-only">{section.title}</span>
                 </span>
@@ -129,17 +165,24 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                   </p>
                 </header>
 
-                <ConceptGraph concepts={section.concepts} accentVar={textVar} />
+                <ConceptGraph concepts={section.concepts} accentVar={textVar} token={section.token} />
 
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {section.entries.map((entry) => (
                     <li key={entry.title}>
                       <a
                         href={entry.href}
-                        className="block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+                        style={{ '--hov': `var(${textVar})` } as CSSProperties}
+                        className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
                       >
-                        <span className="block font-display text-lg leading-tight text-[var(--color-ink)]">
+                        <span className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]">
                           {entry.title}
+                          <span
+                            aria-hidden="true"
+                            className="translate-x-[-4px] text-[color:var(--hov)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                          >
+                            →
+                          </span>
                         </span>
                         <span className="mt-1 block font-mono text-xs text-[var(--color-ink-muted)]">
                           {entry.meta}

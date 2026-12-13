@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { AtlasAccordionHome } from '../components/islands/AtlasAccordionHome';
 import { TRACKS } from '../data/tracks';
 import { START_CTA } from '../data/navigation';
@@ -52,13 +53,22 @@ import { START_CTA } from '../data/navigation';
             <li class="bg-[var(--color-bg-elevated)]">
               <a
                 href={`/trilhas/#${track.slug}`}
-                class="flex h-full min-h-32 flex-col justify-between gap-6 p-5 transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+                class="group relative flex h-full min-h-32 flex-col justify-between gap-6 overflow-hidden p-5 transition-[background-color,transform,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:z-10 hover:-translate-y-1 hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:bg-[var(--color-bg-subtle)]"
               >
+                <span
+                  aria-hidden="true"
+                  class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-[var(--color-accent)] transition-transform duration-[var(--duration-accordion)] ease-[var(--ease-swiss-out)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                ></span>
+                <span
+                  aria-hidden="true"
+                  class="absolute top-4 right-5 translate-x-[-6px] text-[var(--color-accent)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                  >→</span
+                >
                 <span class="font-mono text-xs tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
                   {track.audience}
                 </span>
                 <span>
-                  <span class="block font-display text-xl leading-tight text-[var(--color-ink)]">
+                  <span class="block font-display text-xl leading-tight text-[var(--color-ink)] transition-colors duration-[var(--duration-ui)] group-hover:text-[var(--color-accent)]">
                     {track.title}
                   </span>
                   <span class="mt-1 block text-sm text-[var(--color-ink-secondary)]">
@@ -72,4 +82,5 @@ import { START_CTA } from '../data/navigation';
       </ul>
     </section>
   </main>
+  <SiteFooter />
 </BaseLayout>
