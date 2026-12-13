@@ -53,7 +53,7 @@ test('maintenance page renders cleanly with noindex and zero critical/serious a1
 test('404 page renders editorial fallback with link back to home', async ({ page }) => {
   await page.goto('/404');
   await expect(
-    page.getByRole('heading', { name: 'Este verbete não está nesta prancha' }),
+    page.getByRole('heading', { name: 'Este conteúdo não foi encontrado no nosso acervo' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /Voltar ao Início/i })).toHaveAttribute('href', '/');
 });
