@@ -42,4 +42,21 @@ describe('Design System CSS & self-hosted fonts integrity', () => {
     const layout = fs.readFileSync(path.resolve('src/layouts/BaseLayout.astro'), 'utf-8');
     expect(layout).toContain('href="/favicon.svg"');
   });
+
+  it('includes all 5 official brand SVGs (symbol, 2B horizontal, 3A stacked) without pure white', () => {
+    const expected = [
+      'logo-simbolo.svg',
+      'logo-horizontal-negativa.svg',
+      'logo-horizontal-positiva.svg',
+      'logo-empilhada-negativa.svg',
+      'logo-empilhada-positiva.svg',
+    ];
+    for (const file of expected) {
+      const fullPath = path.resolve('public/brand', file);
+      expect(fs.existsSync(fullPath), `Missing brand asset: ${file}`).toBe(true);
+      const svg = fs.readFileSync(fullPath, 'utf-8');
+      expect(svg).toContain('<svg');
+      expect(svg.toLowerCase()).not.toContain('#ffffff');
+    }
+  });
 });

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 56" role="img" aria-label="Estude Marxismo">
+  <g transform="translate(2 4) scale(0.9)">
+    <path fill="#1a1918" d="M10 12h18v7H17v9.5h11v7H17V45h19v7H10V12z" />
+    <path fill="#c41e3a" d="M22 12h32v40h-7V19h-8.5v22h-7V19H22v-7z" />
+  </g>
+  <text x="64" y="38" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="25" font-weight="700" letter-spacing="2">
+    <tspan fill="#1a1918">ESTUDE </tspan>
+    <tspan fill="#c41e3a">MARXISMO</tspan>
+  </text>
+</svg>

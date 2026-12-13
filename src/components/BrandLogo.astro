@@ -1,0 +1,42 @@
+---
+interface Props {
+  variant?: 'horizontal' | 'stacked' | 'symbol';
+  class?: string;
+}
+
+const { variant = 'horizontal', class: className = '' } = Astro.props;
+---
+
+<span class={`inline-flex items-center gap-3 select-none ${className}`}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="8 10 48 44"
+    class={variant === 'stacked' ? 'h-10 w-10 shrink-0' : 'h-7 w-7 shrink-0'}
+    aria-hidden="true"
+  >
+    <path fill="var(--color-ink)" d="M10 12h18v7H17v9.5h11v7H17V45h19v7H10V12z" />
+    <path fill="var(--color-accent)" d="M22 12h32v40h-7V19h-8.5v22h-7V19H22v-7z" />
+  </svg>
+
+  {
+    variant === 'horizontal' && (
+      <span class="font-sans text-lg font-bold tracking-[0.08em] uppercase leading-none">
+        <span class="text-[var(--color-ink)]">ESTUDE</span>{' '}
+        <span class="text-[var(--color-accent)]">MARXISMO</span>
+      </span>
+    )
+  }
+
+  {
+    variant === 'stacked' && (
+      <span class="flex flex-col leading-none">
+        <span class="font-mono text-[11px] font-semibold tracking-[0.28em] uppercase text-[var(--color-ink)]">
+          ESTUDE
+        </span>
+        <span class="mt-0.5 font-sans text-2xl font-bold tracking-[0.06em] uppercase text-[var(--color-accent)]">
+          MARXISMO
+        </span>
+      </span>
+    )
+  }
+</span>
