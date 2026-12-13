@@ -8,7 +8,7 @@
   - [`Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](HANDOFF_FASE_1_FUNDACAO_TECNICA.md)
   - [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
 - **Issues concluídas:** `#4` (Done), `#5` (Done), `#6` (Done), `#7` (Done), `#8` (Done), `#9` (Done)
-- **Commits de referência:** `9f25f0c`, `098dc4b`, `2a5a104`, `956b8e5`, `4f2a6e2`, `44b96f1`, `96e853c`
+- **Commits de referência:** `9f25f0c`, `098dc4b`, `2a5a104`, `956b8e5`, `4f2a6e2`, `44b96f1`, `96e853c`, `af33409`
 
 ---
 
@@ -42,11 +42,12 @@
 - View Transitions (`<ClientRouter fallback="swap" />`) com `transition:name` entre card da Home e título da leitura, `transition:persist` + `transition:animate="none"` no cabeçalho e `html.sepia { filter: none !important; }` eliminando qualquer flash entre páginas.
 - Barra inferior mobile discreta (`Sumário · Glossário · Tema · Foco · Ocultar`) em `< 768px` com Bottom Sheet de Glossário da página, e matriz responsiva validada em `375px`, `768px`, `1024px` e `1440px`.
 
-### Estado Atual da Suíte de Qualidade (Commit `96e853c`)
+### Estado Atual da Suíte de Qualidade e CI (Commit `af33409`)
 - **`npm run lint`:** 0 erros, 0 avisos
 - **`npx astro check`:** 0 erros, 0 avisos, 0 hints (58 arquivos)
 - **`npm test` (Vitest):** **65/65 testes passando** (13 arquivos)
 - **`npm run test:e2e` (Playwright + axe-core):** **53/53 testes passando** (8 arquivos, 0 violações `critical`/`serious` nos 3 temas e 4 viewports)
+- **GitHub Actions CI (`ubuntu-latest`):** **100% verde** ([run `49145429753`](https://github.com/opedropontes/estudemarxismo/actions/runs/49145429753), `2m08s`, 0 avisos) — `Checkout` SHA-256, `Setup Node 26 LTS`, `npm ci`, `npm audit --audit-level=high`, `npm audit signatures`, `lint`, `astro check`, `vitest`, `build` e `playwright`.
 
 ---
 
@@ -85,6 +86,11 @@
    - O Firefox ignora `orphans`/`widows` e `break-after: avoid` entre elementos irmãos, deixando subtítulos órfãos no fim da página. Solução universal sem custo editorial no MDX: agrupar dinamicamente `h2`/`h3` + 1º `<p>` dentro de `.print-heading-group { break-inside: avoid; }` no `beforeprint` e restaurar o DOM no `afterprint`.
 9. **Astro Dev Toolbar bloqueando cliques no centro inferior em `npm run dev`:**
    - A área invisível de hover do `<astro-dev-toolbar>` (`z-index: 999999`) no centro inferior interceptava cliques na barra flutuante em `375px` e `768px`. Desativar `devToolbar: { enabled: false }` em [`astro.config.mjs`](../../astro.config.mjs) elimina o problema.
+10. **GitHub Actions em repositórios Git SHA-256 (`actions/checkout@v4` → `v7.0.1`) e depreciação do Node 20:**
+    - **Sintoma:** todas as 16 execuções iniciais do workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) falharam no Step 2 (`Checkout repository`) com `fatal: couldn't find remote ref <hash-64-chars>` (`exit code 128`), fazendo com que todos os testes do CI fossem pulados (`skipped`), além de emitir aviso de depreciação de ações baseadas em `node20`.
+    - **Causa raiz:** o repositório utiliza o formato moderno **Git SHA-256** (`extensions.objectformat=sha256`, hashes de 64 caracteres). A versão `actions/checkout@v4` não detecta SHA-256, executa `git init` puro (criando um repositório local SHA-1) e falha ao fazer `fetch` de um commit SHA-256; tanto `checkout@v4` quanto `setup-node@v4` ainda rodavam em `node20`.
+    - **Solução definitiva (commit `af33409`):** atualizar os pins por SHA completo em [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) para **`actions/checkout@v7.0.1`** (`3d3c42e5aac5ba805825da76410c181273ba90b1`, que detecta SHA-256 nativamente e executa `git init --object-format=sha256`) e **`actions/setup-node@v7.2.0`** (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`), ambos em `node24` e aderentes aos cooldowns da política (`≥ 90d` major / `≥ 7d` minor-patch).
+    - **Prática permanente:** verificar o status do GitHub Actions após cada push na `main` (e manter todas as Actions pinadas em versões `node24+` compatíveis com SHA-256).
 
 ---
 
