@@ -152,7 +152,36 @@ Para oferecer continuidade de estudo sem coletar dados no servidor, todo o progr
 
 ---
 
-## 9. Calendário de Revisão
+## 9. Curadoria Editorial, Direitos Autorais & Uso do `marxists.org` (MIA)
+
+> **Licença padrão do conteúdo autoral do site:** **Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (`CC BY-SA 4.0`)** — escolhida por ser 100% compatível com o material de voluntários do **Marxists Internet Archive (`marxists.org`)** e da Wikipédia (sem a cláusula `NC`, que entraria em conflito com o *ShareAlike* de `CC BY-SA`).
+
+### 9.1 Regras de Triagem para Importação do `marxists.org` (MIA)
+A importação em bloco/cega é **proibida**. Todo documento precisa passar por triagem individual antes de entrar em `src/content/`:
+
+| Categoria no MIA | Ação Permitida | Requisitos Obrigatórios |
+|---|---|---|
+| **1. Domínio Público** *(obra original e tradução em domínio público)* | ✅ **Importar** | Creditar o **Marxists Internet Archive**, incluir `fonte_url` exata e listar transcritores/revisores informados na página. |
+| **2. Material de Voluntários do MIA (`CC BY-SA`)** *(traduções originais de voluntários, introduções, notas)* | ✅ **Importar** | Atribuição completa (autor, tradutor/voluntário, MIA + `fonte_url`) e manutenção sob licença compatível **`CC BY-SA 4.0`**. |
+| **3. Copyright de Terceiros** *(editoras, herdeiros ou autorizações exclusivas para o MIA)* | ❌ **Não copiar** | Publicar **guia de estudo/resumo autoral** no `estudemarxismo.com.br` com link externo para leitura no `marxists.org` ou na editora. |
+
+### 9.2 Cuidado Específico com Traduções no Brasil (LDA — Lei nº 9.610/1998)
+- No Brasil, a tradução possui **direito autoral próprio** (domínio público apenas em 1º de janeiro do ano seguinte aos **70 anos da morte do tradutor**).
+- Mesmo quando o autor original (ex.: Marx, Engels, Lênin, Rosa Luxemburgo) está em domínio público, é obrigatório verificar no cabeçalho/rodapé do texto no `marxists.org/portugues/` se a tradução é livre (`CC BY-SA` de voluntários ou domínio público) antes de importar.
+
+### 9.3 Atribuição Obrigatória no Frontmatter (`astro/zod`) & Imagens
+- Todo arquivo de texto/verbete deve declarar e validar em build-time:
+  - `licenca`: `"Dominio Publico"` | `"CC BY-SA 4.0"`
+  - `fonte_nome`: ex. `"Marxists Internet Archive (MIA)"` (ou `"Autoral — Estude Marxismo"`)
+  - `fonte_url`: URL direta da página de origem (quando importado)
+  - `tradutores` e `transcritores_mia`: créditos nominais quando aplicável
+  - `revisao_direitos_autorais`: `true` (confirmação obrigatória de triagem antes da publicação)
+- **Bloco automático de procedência:** o `ReadingLayout.astro` renderiza no rodapé de cada texto os créditos de fonte, tradução, transcrição e licença diretamente a partir do frontmatter.
+- **Imagens:** não importar imagens sem procedência verificada do MIA; priorizar ilustrações autorais em **SVG ISOTYPE** ou arquivos confirmados em Domínio Público / Wikimedia Commons com atribuição.
+
+---
+
+## 10. Calendário de Revisão
 
 - **Mensal:** revisão de PRs do Dependabot (`npm` e `github-actions`) respeitando cooldown de 7 dias para minor/patch e verificação de `npm audit`.
 - **Trimestral:** checagem de datas de LTS/EOL (Node 26 LTS EOL em `30/04/2029`; Node 24 LTS EOL em `30/04/2028`).

@@ -139,7 +139,11 @@ sumario: "Resumo de 2-3 frases para SEO e preview"
 toc: true
 capitulos: 33
 status: "publicado"  # rascunho | revisao | publicado | arquivado
-licenca: "CC BY-NC-SA 4.0"
+licenca: "CC BY-SA 4.0"  # "Dominio Publico" | "CC BY-SA 4.0"
+fonte_nome: "Marxists Internet Archive (MIA)"
+fonte_url: "https://www.marxists.org/portugues/marx/1867/ocapital-v1/index.htm"
+transcritores_mia: ["Voluntários MIA"]
+revisao_direitos_autorais: true
 ```
 
 ---

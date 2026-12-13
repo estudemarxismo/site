@@ -82,4 +82,4 @@ Consulte as abas **Milestones** e **Issues** deste repositório para acompanhar 
 
 ## Licença
 
-Conteúdo educacional planejado sob **CC BY-NC-SA 4.0** (gratuidade radical, sem publicidade).
+Conteúdo educacional autoral sob **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR)** (compatível com o *ShareAlike* do **Marxists Internet Archive**; textos importados mantêm sua licença de origem — `Domínio Público` ou `CC BY-SA` — com atribuição explícita conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md), Seção 9). Gratuidade radical, sem publicidade.
