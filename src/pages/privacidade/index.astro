@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { LocalDataPanel } from '../../components/islands/LocalDataPanel';
+---
+
+<BaseLayout
+  title="Privacidade & Meu Progresso — Estude Marxismo"
+  description="Zero cadastro, zero cookies de rastreamento e painel completo do seu progresso, grifos e backups no navegador."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Privacidade & Meu Progresso', href: '/privacidade/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Privacidade by Design · LGPD &amp; GDPR
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Privacidade &amp; Meu Progresso
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        O <strong>Estude Marxismo</strong> não exige cadastro, não usa cookies de rastreamento, não
+        carrega scripts de publicidade e não envia seu histórico de estudo para servidores externos.
+        Todo o seu progresso, grifos e anotações ficam salvos exclusivamente no seu próprio
+        navegador.
+      </p>
+    </header>
+
+    <section
+      aria-labelledby="titulo-compromissos"
+      class="mt-8 grid gap-4 border-y border-[var(--color-border-strong)] py-6 sm:grid-cols-3"
+    >
+      <h2 id="titulo-compromissos" class="sr-only">Compromissos de privacidade</h2>
+      <div>
+        <p class="font-mono text-xs font-semibold uppercase text-[var(--color-ink)]">
+          1. Zero contas e zero tracking
+        </p>
+        <p class="mt-1 font-sans text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          Estude anonimamente sem informar e-mail, nome ou senha. Nenhum pixel de terceiros ou
+          analytics invasivo é executado.
+        </p>
+      </div>
+      <div>
+        <p class="font-mono text-xs font-semibold uppercase text-[var(--color-ink)]">
+          2. Mídia sob seu comando
+        </p>
+        <p class="mt-1 font-sans text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          Fontes são hospedadas localmente (OFL) e videoaulas só carregam via{' '}
+          <code>youtube-nocookie.com</code> após seu clique explícito.
+        </p>
+      </div>
+      <div>
+        <p class="font-mono text-xs font-semibold uppercase text-[var(--color-ink)]">
+          3. Controle e portabilidade total
+        </p>
+        <p class="mt-1 font-sans text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+          Exporte seu progresso e anotações em <code>.json</code> ou <code>.md</code> quando quiser
+          e apague tudo com um clique.
+        </p>
+      </div>
+    </section>
+
+    <div class="mt-10">
+      <LocalDataPanel client:load />
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

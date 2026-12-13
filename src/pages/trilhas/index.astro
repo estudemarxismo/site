@@ -4,6 +4,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CatalogSubnav from '../../components/CatalogSubnav.astro';
+import { TrackProgressBar } from '../../components/islands/TrackProgressBar';
 import { CATEGORY_META, PROFILE_LABELS, type PerfilTrilha } from '../../lib/content-schemas';
 import { getContentBundle } from '../../lib/content-store';
 
@@ -169,6 +170,15 @@ function formatTotalDuration(minutes: number): string {
                 </p>
               )}
 
+              <div data-pagefind-ignore="all">
+                <TrackProgressBar
+                  client:load
+                  trackId={trilha.id}
+                  stepRefs={sortedSteps.map((e) => e.ref)}
+                  token={cat.token}
+                />
+              </div>
+
               <ol class="mt-6 space-y-3">
                 {sortedSteps.map((etapa) => {
                   const target = nodeBySlug.get(etapa.ref);
@@ -176,15 +186,24 @@ function formatTotalDuration(minutes: number): string {
                     <li>
                       <a
                         href={target?.href ?? '/textos/'}
+                        data-track-step-ref={etapa.ref}
                         class="group grid gap-3 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg)] p-4 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)] sm:grid-cols-[3.5rem_1fr_auto] sm:items-center"
                       >
                         <span class="font-mono text-sm font-semibold text-[var(--color-accent)]">
                           {String(etapa.ordem).padStart(2, '0')}
                         </span>
                         <div>
-                          <h3 class="font-display text-lg font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
-                            {etapa.titulo}
-                          </h3>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-display text-lg font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                              {etapa.titulo}
+                            </h3>
+                            <span
+                              data-step-done-badge
+                              class="hidden rounded-sm border border-[var(--color-success)] bg-[var(--color-bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--color-success)]"
+                            >
+                              Concluído ✓
+                            </span>
+                          </div>
                           <p class="mt-0.5 font-serif text-sm text-[var(--color-ink-secondary)]">
                             {etapa.objetivo}
                           </p>

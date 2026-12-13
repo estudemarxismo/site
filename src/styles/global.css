@@ -58,6 +58,16 @@
   --cat-nacional-ink: #faf6ef;
   --cat-nacional-text: #b53a14;
 
+  /* Cores sutis acessíveis para grifos offline (Papel) */
+  --hl-ouro-bg: rgb(234 179 8 / 0.28);
+  --hl-ouro-swatch: #ca8a04;
+  --hl-carmesim-bg: rgb(196 30 58 / 0.16);
+  --hl-carmesim-swatch: #c41e3a;
+  --hl-azul-bg: rgb(30 64 175 / 0.14);
+  --hl-azul-swatch: #1e40af;
+  --hl-verde-bg: rgb(12 107 88 / 0.16);
+  --hl-verde-swatch: #0c6b58;
+
   /* Motion */
   --duration-micro: 140ms;
   --duration-ui: 240ms;
@@ -109,6 +119,16 @@
   --cat-historia-text: #34d399;
   --cat-teoria-text: #c084fc;
   --cat-nacional-text: #fb923c;
+
+  /* Grifos offline (Arquivo Escuro — contraste AAA preservado com texto marfim) */
+  --hl-ouro-bg: rgb(250 204 21 / 0.24);
+  --hl-ouro-swatch: #facc15;
+  --hl-carmesim-bg: rgb(232 93 117 / 0.28);
+  --hl-carmesim-swatch: #e85d75;
+  --hl-azul-bg: rgb(96 165 250 / 0.24);
+  --hl-azul-swatch: #60a5fa;
+  --hl-verde-bg: rgb(52 211 153 / 0.22);
+  --hl-verde-swatch: #34d399;
 }
 
 /* Tema 3: Sépia (Leitura Prolongada Quente)
@@ -144,6 +164,16 @@ html.sepia {
   --cat-historia-text: #0c6b58;
   --cat-teoria-text: #581e70;
   --cat-nacional-text: #9a3412;
+
+  /* Grifos offline (Sépia) */
+  --hl-ouro-bg: rgb(202 138 4 / 0.24);
+  --hl-ouro-swatch: #a16207;
+  --hl-carmesim-bg: rgb(168 24 49 / 0.16);
+  --hl-carmesim-swatch: #a81831;
+  --hl-azul-bg: rgb(30 64 175 / 0.14);
+  --hl-azul-swatch: #1e40af;
+  --hl-verde-bg: rgb(12 107 88 / 0.16);
+  --hl-verde-swatch: #0c6b58;
 }
 
 @theme inline {
@@ -303,6 +333,102 @@ dialog::backdrop {
 
   .timeline-scroller.more-end {
     --fade-end: var(--fade-size);
+  }
+
+  /* Grifos pessoais offline no corpo de leitura */
+  mark.study-highlight {
+    color: inherit;
+    padding: 0.05em 0.16em;
+    border-radius: 0.125rem;
+    cursor: pointer;
+    transition: box-shadow var(--duration-micro) ease-out;
+  }
+
+  mark.study-highlight[data-hl-color='ouro'] {
+    background-color: var(--hl-ouro-bg);
+  }
+
+  mark.study-highlight[data-hl-color='carmesim'] {
+    background-color: var(--hl-carmesim-bg);
+  }
+
+  mark.study-highlight[data-hl-color='azul'] {
+    background-color: var(--hl-azul-bg);
+  }
+
+  mark.study-highlight[data-hl-color='verde'] {
+    background-color: var(--hl-verde-bg);
+  }
+
+  mark.study-highlight[data-pulse='true'] {
+    box-shadow: 0 0 0 3px var(--color-focus);
+  }
+
+  /* Textos Paralelos (Português / Original) */
+  .parallel-original {
+    display: none;
+  }
+
+  .parallel-original-meta {
+    margin: 0 0 0.45rem !important;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .parallel-original-body {
+    margin: 0 !important;
+    font-family: var(--font-serif);
+    font-size: 0.94em;
+    line-height: 1.65;
+    font-style: italic;
+    color: var(--color-ink-secondary);
+  }
+
+  article[data-parallel-mode='stacked'] .parallel-original,
+  article[data-parallel-mode='side-by-side'] .parallel-original {
+    display: block;
+    margin-top: 0.75rem;
+    margin-bottom: 1.35em;
+    border-left: 3px solid var(--color-border-strong);
+    background-color: color-mix(in srgb, var(--color-bg-subtle) 75%, transparent);
+    padding: 0.85rem 1rem;
+    border-radius: 0.125rem;
+  }
+
+  @media (min-width: 1024px) {
+    article[data-parallel-mode='side-by-side'] {
+      max-width: 64rem;
+    }
+
+    article[data-parallel-mode='side-by-side'] .reading-prose {
+      max-width: 100%;
+    }
+
+    article[data-parallel-mode='side-by-side'] .reading-prose > :not(.parallel-passage) {
+      max-width: var(--prose-max-width);
+    }
+
+    article[data-parallel-mode='side-by-side'] .parallel-passage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+      margin-bottom: 1.35em;
+    }
+
+    article[data-parallel-mode='side-by-side'] .parallel-pt > p:last-child {
+      margin-bottom: 0;
+    }
+
+    article[data-parallel-mode='side-by-side'] .parallel-original {
+      margin-top: 0;
+      margin-bottom: 0;
+      height: 100%;
+    }
   }
 
   @supports (mask: linear-gradient(black, black) no-clip subtract) {

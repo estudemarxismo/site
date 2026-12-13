@@ -198,13 +198,15 @@ header[data-site-header],
 
 /* Modo Foco "Lanterna de Leitura" (parágrafo ativo em contraste pleno; vizinhos em 0.45) */
 .focus-lantern-active .reading-prose > p,
-.focus-lantern-active .reading-prose > blockquote {
+.focus-lantern-active .reading-prose > blockquote,
+.focus-lantern-active .reading-prose > .parallel-passage {
   opacity: 0.45;
   transition: opacity var(--duration-ui) var(--ease-swiss-out);
 }
 
 .focus-lantern-active .reading-prose > .is-focused-block,
 .focus-lantern-active .reading-prose > p:hover,
-.focus-lantern-active .reading-prose > blockquote:hover {
+.focus-lantern-active .reading-prose > blockquote:hover,
+.focus-lantern-active .reading-prose > .parallel-passage:hover {
   opacity: 1;
 }

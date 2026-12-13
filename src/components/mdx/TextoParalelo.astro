@@ -1,0 +1,28 @@
+---
+interface Props {
+  idiomaOriginal: string;
+  langOriginal?: string;
+  original: string;
+  referencia?: string;
+}
+
+const { idiomaOriginal, langOriginal = 'de', original, referencia } = Astro.props;
+---
+
+<div class="parallel-passage" data-parallel-passage>
+  <div class="parallel-pt">
+    <slot />
+  </div>
+  <aside
+    class="parallel-original"
+    data-parallel-original
+    data-pagefind-ignore="all"
+    lang={langOriginal}
+    aria-label={`Texto original em ${idiomaOriginal}`}
+  >
+    <p class="parallel-original-meta" lang="pt-BR">
+      Original · {idiomaOriginal}{referencia ? ` · ${referencia}` : ''}
+    </p>
+    <p class="parallel-original-body">{original}</p>
+  </aside>
+</div>
