@@ -13,7 +13,7 @@ test('home renders cleanly with zero 404 fonts and zero critical/serious a11y vi
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Estude Marxismo' })).toBeVisible();
-  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal', exact: true })).toBeVisible();
   expect(failedFontRequests).toEqual([]);
 
   const axePage = page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'];

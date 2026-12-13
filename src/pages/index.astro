@@ -1,22 +1,75 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { HealthBadge } from '../components/islands/HealthBadge';
+import SiteHeader from '../components/SiteHeader.astro';
+import { AtlasAccordionHome } from '../components/islands/AtlasAccordionHome';
+import { TRACKS } from '../data/tracks';
+import { START_CTA } from '../data/navigation';
 ---
 
 <BaseLayout title="Estude Marxismo — Plataforma Livre de Estudo">
-  <main class="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-16">
-    <p class="font-mono text-xs tracking-widest uppercase text-[var(--color-accent)]">
-      estudemarxismo.com.br · Fundação Técnica (Fase 1)
-    </p>
-    <h1 class="font-display text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
-      Estude Marxismo
-    </h1>
-    <p class="reading-prose text-[var(--color-ink-secondary)]">
-      Plataforma livre, gratuita e sem fins lucrativos para o estudo rigoroso do Marxismo em língua
-      portuguesa.
-    </p>
-    <div>
-      <HealthBadge client:load label="Astro 7.4 LTS · Tailwind 4.3 · React 19.3 · Zero #ffffff" />
-    </div>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pb-20 lg:px-8">
+    <section class="grid gap-8 py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-16">
+      <div>
+        <p class="font-mono text-xs tracking-[0.18em] uppercase text-[var(--color-accent)]">
+          1848 — 2026 · Plataforma livre, gratuita e sem fins lucrativos
+        </p>
+        <h1
+          class="mt-4 max-w-4xl font-display text-5xl leading-[1.02] font-semibold tracking-tight text-[var(--color-ink)] sm:text-6xl lg:text-7xl"
+        >
+          Estude Marxismo
+        </h1>
+        <p class="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-[var(--color-ink-secondary)]">
+          Um acervo para estudar com calma e rigor: textos clássicos, conceitos conectados entre si
+          e trilhas para cada ritmo de estudo.
+        </p>
+      </div>
+      <a
+        href={START_CTA.href}
+        class="inline-flex h-12 items-center justify-center rounded-md bg-[var(--color-accent)] px-6 text-base font-semibold text-[var(--color-accent-ink)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-accent-hover)]"
+      >
+        {START_CTA.label}
+      </a>
+    </section>
+
+    <section aria-labelledby="titulo-secoes">
+      <h2 id="titulo-secoes" class="sr-only">Seções do acervo</h2>
+      <AtlasAccordionHome client:load />
+    </section>
+
+    <section aria-labelledby="titulo-trilhas" class="mt-16">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 id="titulo-trilhas" class="font-display text-3xl font-semibold text-[var(--color-ink)]">
+          Trilhas de estudo
+        </h2>
+        <a href="/trilhas/" class="text-sm font-medium text-[var(--color-accent)] hover:underline">
+          Ver todas
+        </a>
+      </div>
+      <ul class="mt-6 grid gap-px border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] sm:grid-cols-2 lg:grid-cols-4">
+        {
+          TRACKS.map((track) => (
+            <li class="bg-[var(--color-bg-elevated)]">
+              <a
+                href={`/trilhas/#${track.slug}`}
+                class="flex h-full min-h-32 flex-col justify-between gap-6 p-5 transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+              >
+                <span class="font-mono text-xs tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+                  {track.audience}
+                </span>
+                <span>
+                  <span class="block font-display text-xl leading-tight text-[var(--color-ink)]">
+                    {track.title}
+                  </span>
+                  <span class="mt-1 block text-sm text-[var(--color-ink-secondary)]">
+                    {track.duration}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </main>
 </BaseLayout>

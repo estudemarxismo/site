@@ -1,0 +1,84 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { ThemeToggle } from './islands/ThemeToggle';
+import { SearchTrigger } from './islands/SearchTrigger';
+import { NAV_ITEMS, START_CTA, isCurrent } from '../data/navigation';
+
+const pathname = Astro.url.pathname;
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-[var(--color-border-strong)] bg-[var(--color-bg)]"
+  data-site-header
+>
+  <a
+    href="#conteudo"
+    class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-[var(--color-ink)] focus:px-3 focus:py-2 focus:text-[var(--color-bg)]"
+  >
+    Pular para o conteúdo
+  </a>
+  <div
+    class="mx-auto flex h-[var(--header-height-mobile)] max-w-[90rem] items-center justify-between gap-4 px-4 lg:h-[var(--header-height)] lg:px-8"
+  >
+    <a href="/" aria-label="Estude Marxismo — Início" class="shrink-0">
+      <BrandLogo variant="horizontal" class="max-sm:[&>span:last-child]:hidden" />
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-6">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
+                class="border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="hidden md:block"><SearchTrigger client:load /></div>
+      <ThemeToggle client:load />
+      <a
+        href={START_CTA.href}
+        class="hidden h-9 items-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-ink)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-accent-hover)] xl:inline-flex"
+      >
+        {START_CTA.label}
+      </a>
+      <details class="relative lg:hidden">
+        <summary
+          class="flex h-9 cursor-pointer list-none items-center rounded-md border border-[var(--color-border-strong)] px-3 text-sm font-medium"
+          aria-label="Abrir menu de navegação"
+        >
+          Menu
+        </summary>
+        <nav
+          aria-label="Principal (mobile)"
+          class="absolute right-0 mt-2 w-64 border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-2 shadow-[var(--shadow-popover)]"
+        >
+          <ul>
+            {
+              [...NAV_ITEMS, START_CTA].map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
+                    class="flex min-h-11 items-center px-3 text-sm font-medium aria-[current=page]:text-[var(--color-accent)]"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
