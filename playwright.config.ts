@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://127.0.0.1:4321',
     trace: 'on-first-retry',
   },
   projects: [
@@ -17,8 +17,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4321',
-    url: 'http://localhost:4321',
+    command: 'npx astro preview --host 127.0.0.1 --port 4321',
+    port: 4321,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
