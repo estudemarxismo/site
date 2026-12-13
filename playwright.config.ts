@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const externalBaseUrl = process.env.PLAYWRIGHT_BASE_URL;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -7,7 +9,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4322',
+    baseURL: externalBaseUrl ?? 'http://127.0.0.1:4322',
     trace: 'on-first-retry',
   },
   projects: [
@@ -16,10 +18,14 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'npx astro preview --host 127.0.0.1 --port 4322',
-    port: 4322,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  ...(externalBaseUrl
+    ? {}
+    : {
+        webServer: {
+          command: 'node scripts/serve-dist.mjs',
+          port: 4322,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30_000,
+        },
+      }),
 });

@@ -67,6 +67,16 @@ const pathname = Astro.url.pathname;
           class="absolute right-0 mt-2 w-64 border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-2 shadow-[var(--shadow-popover)]"
         >
           <ul>
+            <li class="md:hidden">
+              <button
+                type="button"
+                data-mobile-search-trigger
+                class="flex min-h-11 w-full cursor-pointer items-center justify-between px-3 text-left text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+              >
+                <span>Buscar no acervo</span>
+                <span class="font-mono text-xs text-[var(--color-ink-muted)]">⌘K</span>
+              </button>
+            </li>
             {
               [...NAV_ITEMS, START_CTA].map((item) => (
                 <li>
@@ -102,6 +112,14 @@ const pathname = Astro.url.pathname;
       const target = event.target;
       document.querySelectorAll('details[data-mobile-menu][open]').forEach((menu) => {
         if (target instanceof Node && menu.contains(target)) {
+          if (
+            target instanceof Element &&
+            target.closest('[data-mobile-search-trigger]')
+          ) {
+            menu.removeAttribute('open');
+            window.dispatchEvent(new CustomEvent('estude:open-search'));
+            return;
+          }
           if (target instanceof Element && target.closest('a[href]')) {
             menu.removeAttribute('open');
           }

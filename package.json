@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
@@ -49,6 +49,7 @@
     "globals": "17.15.0",
     "husky": "9.1.7",
     "jsdom": "31.0.1",
+    "pagefind": "1.6.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"

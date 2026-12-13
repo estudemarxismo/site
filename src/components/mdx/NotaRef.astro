@@ -6,7 +6,7 @@ interface Props {
 const { n } = Astro.props;
 ---
 
-<sup id={`ref-${n}`}
+<sup id={`ref-${n}`} data-pagefind-ignore="all"
   ><a
     href={`#nota-${n}`}
     {...({ role: 'doc-noteref' } as Record<string, string>)}

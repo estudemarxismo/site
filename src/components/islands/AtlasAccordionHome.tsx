@@ -6,26 +6,9 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { SECTIONS, DEFAULT_SECTION_ID, type Section } from '../../data/sections';
 import { ConceptGraph } from './ConceptGraph';
 import { readLastSection, saveLastSection } from '../../lib/last-section';
-
-const EASE_SWISS_OUT = [0.22, 1, 0.36, 1] as const;
-const DESKTOP_QUERY = '(min-width: 1024px)';
-
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState(false);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia(DESKTOP_QUERY);
-    const update = () => setIsDesktop(mql.matches);
-    update();
-    mql.addEventListener('change', update);
-    return () => mql.removeEventListener('change', update);
-  }, []);
-  return isDesktop;
-}
 
 interface Props {
   sections?: readonly Section[];
@@ -34,10 +17,7 @@ interface Props {
 
 export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SECTION_ID }: Props) {
   const [activeId, setActiveId] = useState<string | null>(defaultId);
-  const isDesktop = useIsDesktop();
-  const reduced = useReducedMotion();
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
-
   const [instant, setInstant] = useState(false);
 
   // Restaura a última seção visitada (somente no cliente, após a hidratação, para evitar mismatch com o SSR).
@@ -47,7 +27,7 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
       setInstant(true);
       setActiveId(saved);
     }
-  }, []);
+  }, [sections, defaultId]);
 
   useEffect(() => {
     if (!instant) return;
@@ -56,8 +36,6 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
   }, [instant]);
 
   const noneOpen = activeId === null;
-  const duration = reduced || instant ? 0 : 0.46;
-  const transition = { duration, ease: EASE_SWISS_OUT };
 
   const focusAt = useCallback((index: number) => {
     buttons.current[index]?.focus();
@@ -80,6 +58,9 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
     <div
       className="flex flex-col gap-px border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] lg:h-[34rem] lg:flex-row"
       data-testid="atlas-accordion"
+      data-atlas-accordion
+      data-none-open={noneOpen}
+      data-instant={instant}
     >
       {sections.map((section, index) => {
         const active = section.id === activeId;
@@ -90,19 +71,11 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
         const textVar = `--cat-${section.token}-text`;
 
         return (
-          <motion.section
-            // Remonta ao cruzar o breakpoint para não herdar estilos animados do outro modo
-            key={`${section.id}-${isDesktop ? 'd' : 'm'}`}
+          <section
+            key={section.id}
             data-active={active}
             aria-label={`Seção ${section.number}: ${section.title}`}
-            className="flex min-h-14 min-w-0 flex-col overflow-hidden bg-[var(--color-bg-elevated)] lg:flex-row"
-            initial={false}
-            animate={
-              isDesktop
-                ? { flexGrow: active || noneOpen ? 1 : 0, flexBasis: '4.5rem' }
-                : { flexGrow: 0, flexBasis: 'auto' }
-            }
-            transition={transition}
+            className="atlas-section flex min-h-14 min-w-0 flex-col overflow-hidden bg-[var(--color-bg-elevated)] lg:flex-row"
           >
             <h2 className="m-0 flex lg:contents">
               <button
@@ -121,9 +94,7 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                 className={`flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 text-left font-mono text-xs font-medium tracking-[0.14em] uppercase transition-[filter] duration-[var(--duration-micro)] hover:brightness-110 lg:h-full lg:shrink-0 lg:transition-[width] lg:duration-[460ms] lg:ease-[var(--ease-swiss-out)] ${active ? 'lg:w-[4.5rem]' : noneOpen ? 'lg:w-full' : 'lg:w-[4.5rem]'} lg:flex-col lg:justify-between lg:px-0 lg:py-5 lg:text-center`}
                 style={{ backgroundColor: bg, color: ink }}
               >
-                <span
-                  className={`text-base font-semibold ${noneOpen ? 'lg:text-5xl' : ''}`}
-                >
+                <span className={`text-base font-semibold ${noneOpen ? 'lg:text-5xl' : ''}`}>
                   {section.number}
                 </span>
                 <span
@@ -138,71 +109,70 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
               </button>
             </h2>
 
-            <motion.div
+            <div
               id={panelId}
               role="region"
               aria-labelledby={buttonId}
               inert={!active}
-              initial={false}
-              animate={
-                isDesktop
-                  ? { opacity: active ? 1 : 0, height: '100%' }
-                  : { opacity: active ? 1 : 0, height: active ? 'auto' : 0 }
-              }
-              transition={transition}
-              className="min-w-0 overflow-hidden lg:flex-1"
+              className="atlas-panel min-w-0 overflow-hidden"
             >
-              <div className="flex flex-col gap-6 p-5 sm:p-7 lg:min-w-[34rem] lg:p-8">
-                <header>
-                  <p
-                    className="font-mono text-xs tracking-[0.14em] uppercase"
-                    style={{ color: `var(${textVar})` }}
-                  >
-                    {section.number} // {section.title}
-                  </p>
-                  <p className="mt-2 max-w-xl font-serif text-lg leading-snug text-[var(--color-ink-secondary)]">
-                    {section.summary}
-                  </p>
-                </header>
+              <div className="atlas-panel-inner">
+                <div className="flex flex-col gap-6 p-5 sm:p-7 lg:min-w-[34rem] lg:p-8">
+                  <header>
+                    <p
+                      className="font-mono text-xs tracking-[0.14em] uppercase"
+                      style={{ color: `var(${textVar})` }}
+                    >
+                      {section.number} // {section.title}
+                    </p>
+                    <p className="mt-2 max-w-xl font-serif text-lg leading-snug text-[var(--color-ink-secondary)]">
+                      {section.summary}
+                    </p>
+                  </header>
 
-                <ConceptGraph concepts={section.concepts} accentVar={textVar} token={section.token} />
+                  <ConceptGraph
+                    concepts={section.concepts}
+                    accentVar={textVar}
+                    token={section.token}
+                  />
 
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {section.entries.map((entry) => (
-                    <li key={entry.title}>
-                      <a
-                        href={entry.href}
-                        style={{ '--hov': `var(${textVar})` } as CSSProperties}
-                        className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
-                      >
-                        <span
-                          style={
-                            entry.href.startsWith('/estudo/')
-                              ? ({
-                                  viewTransitionName: `study-title-${entry.href.replace(/^\/estudo\/|\/$/g, '')}`,
-                                } as CSSProperties)
-                              : undefined
-                          }
-                          className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]"
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {section.entries.map((entry) => (
+                      <li key={entry.title}>
+                        <a
+                          href={entry.href}
+                          style={{ '--hov': `var(${textVar})` } as CSSProperties}
+                          className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
                         >
-                          {entry.title}
                           <span
-                            aria-hidden="true"
-                            className="translate-x-[-4px] text-[color:var(--hov)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                            style={
+                              entry.href.startsWith('/estudo/')
+                                ? ({
+                                    viewTransitionName: `study-title-${entry.href.replace(/^\/estudo\/|\/$/g, '')}`,
+                                  } as CSSProperties)
+                                : undefined
+                            }
+                            className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]"
                           >
-                            →
+                            {entry.title}
+                            <span
+                              aria-hidden="true"
+                              className="translate-x-[-4px] text-[color:var(--hov)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                            >
+                              →
+                            </span>
                           </span>
-                        </span>
-                        <span className="mt-1 block font-mono text-xs text-[var(--color-ink-muted)]">
-                          {entry.meta}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                          <span className="mt-1 block font-mono text-xs text-[var(--color-ink-muted)]">
+                            {entry.meta}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </motion.div>
-          </motion.section>
+            </div>
+          </section>
         );
       })}
     </div>

@@ -184,4 +184,28 @@ test.describe('Home — Acordeão Espacial', () => {
     await page.getByRole('button', { name: /Teoria Crítica/ }).click();
     await expect(page.getByRole('link', { name: 'Hegemonia' })).toBeVisible({ timeout: 500 });
   });
+
+  test('primeiro paint SSR sem JavaScript já abre a seção 01 na largura completa no desktop', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      javaScriptEnabled: false,
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto('/');
+      const widths = await page
+        .locator('[data-testid="atlas-accordion"] > section')
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+
+      expect(widths).toHaveLength(6);
+      expect(widths[0]).toBeGreaterThan(700);
+      for (const collapsedWidth of widths.slice(1)) {
+        expect(collapsedWidth).toBeLessThanOrEqual(80);
+      }
+    } finally {
+      await context.close();
+    }
+  });
 });

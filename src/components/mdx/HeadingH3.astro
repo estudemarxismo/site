@@ -15,6 +15,7 @@ const plainLabel = rendered.replace(/<[^>]+>/g, '').trim();
     id && (
       <a
         href={`#${id}`}
+        data-pagefind-ignore="all"
         class="heading-anchor"
         data-tooltip="Copiar link desta subseção"
         aria-label={`Copiar link direto para a subseção ${plainLabel}`}

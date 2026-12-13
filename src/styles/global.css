@@ -188,6 +188,84 @@ body {
   outline-offset: 3px;
 }
 
+/* Contenção de rolagem em <dialog> modais nativos (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: color-mix(in srgb, var(--color-desk-bg) 62%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+/* Destaque tipográfico de termos encontrados na busca global */
+[data-search-excerpt] mark {
+  background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--color-ink);
+  font-weight: 600;
+  padding-inline: 0.15rem;
+  border-radius: 0.125rem;
+}
+
+/* Acordeão Espacial da Home — 100% SSR-safe (zero inline flex-basis/flex-grow em JS) */
+@layer components {
+  .atlas-section {
+    flex-grow: 0;
+    flex-basis: auto;
+  }
+
+  .atlas-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--duration-accordion) var(--ease-swiss-out),
+      opacity var(--duration-accordion) var(--ease-swiss-out);
+  }
+
+  .atlas-section[data-active='true'] > .atlas-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .atlas-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .atlas-section {
+      flex-basis: 4.5rem;
+      flex-grow: 0;
+      transition: flex-grow var(--duration-accordion) var(--ease-swiss-out);
+    }
+
+    .atlas-section[data-active='true'],
+    [data-atlas-accordion][data-none-open='true'] > .atlas-section {
+      flex-grow: 1;
+    }
+
+    .atlas-panel {
+      display: block;
+      flex: 1 1 0%;
+      height: 100%;
+      grid-template-rows: none;
+      transition: opacity var(--duration-accordion) var(--ease-swiss-out);
+    }
+
+    .atlas-panel-inner {
+      height: 100%;
+    }
+  }
+
+  [data-atlas-accordion][data-instant='true'] .atlas-section,
+  [data-atlas-accordion][data-instant='true'] .atlas-panel {
+    transition-duration: 0ms !important;
+  }
+}
+
 /* Tooltips editoriais instantâneos (hover + foco por teclado, zero #ffffff) */
 @layer base {
   [data-tooltip] {

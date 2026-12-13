@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import BackToTop from '../components/BackToTop.astro';
+import { SearchModal } from '../components/islands/SearchModal';
 import '../styles/global.css';
 
 interface Props {
@@ -83,6 +84,7 @@ const {
   </head>
   <body class="min-h-screen antialiased">
     <slot />
+    <SearchModal client:load transition:persist="search-modal" />
     <BackToTop />
   </body>
 </html>

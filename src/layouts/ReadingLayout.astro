@@ -34,6 +34,7 @@ interface Props {
   sectionNumber: string;
   sectionTitle: string;
   token: 'materialismo' | 'economia' | 'filosofia' | 'historia' | 'teoria' | 'nacional';
+  contentType?: 'Texto' | 'Análise';
   headings: readonly ReadingHeading[];
   translator?: string;
   transcribers?: string;
@@ -59,6 +60,7 @@ const {
   sectionNumber,
   sectionTitle,
   token,
+  contentType = 'Texto',
   headings,
   translator,
   transcribers,
@@ -92,10 +94,17 @@ const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') 
   <SectionMinimap client:load headings={headings} token={token} />
 
   <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-28 lg:px-8 lg:pt-14">
-    <article id="texto-estudo" class="mx-auto max-w-[var(--prose-max-width)]">
+    <article
+      id="texto-estudo"
+      data-pagefind-body
+      data-pagefind-filter={`tipo:${contentType}`}
+      data-pagefind-meta={`tipo:${contentType}, categoria:${sectionTitle}, nivel:${level}, autor:${author}, ano:${year}, tempo:${readingTime}`}
+      class="mx-auto max-w-[var(--prose-max-width)]"
+    >
       <!-- Cabeçalho editorial da leitura -->
       <header class="pb-6">
         <p
+          data-pagefind-filter={`categoria:${sectionTitle}`}
           class="font-mono text-xs font-medium tracking-[0.14em] uppercase"
           style={`color: ${accentText}`}
         >
@@ -103,6 +112,7 @@ const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') 
         </p>
 
         <h1
+          data-pagefind-meta="title"
           transition:name={`study-title-${studySlug}`}
           class="mt-3 font-display text-3xl leading-[1.12] font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl lg:text-5xl"
         >
@@ -112,26 +122,37 @@ const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') 
         <div
           class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-[var(--color-ink-muted)]"
         >
-          <span class="font-medium text-[var(--color-ink-secondary)]">{author}</span>
+          <span
+            data-pagefind-filter={`autor:${author}`}
+            class="font-medium text-[var(--color-ink-secondary)]">{author}</span
+          >
           <span aria-hidden="true">·</span>
           <span>{readingTime}</span>
           <span aria-hidden="true">·</span>
-          <span class="rounded-sm border border-[color:var(--color-border-strong)] px-2 py-0.5 uppercase">
+          <span
+            data-pagefind-filter={`nivel:${level}`}
+            class="rounded-sm border border-[color:var(--color-border-strong)] px-2 py-0.5 uppercase"
+          >
             {level}
           </span>
         </div>
 
-        <ReadingActions
-          client:load
-          author={author}
-          title={title}
-          year={year}
-          translator={translator}
-        />
+        <div data-pagefind-ignore="all">
+          <ReadingActions
+            client:load
+            author={author}
+            title={title}
+            year={year}
+            translator={translator}
+          />
+        </div>
 
         {
           (prerequisites.length > 0 || keyConcepts.length > 0) && (
-            <div class="no-print mt-5 flex flex-col gap-2.5 border-t border-[color:var(--color-border)] pt-4 text-xs">
+            <div
+              data-pagefind-ignore="all"
+              class="no-print mt-5 flex flex-col gap-2.5 border-t border-[color:var(--color-border)] pt-4 text-xs"
+            >
               {prerequisites.length > 0 && (
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
@@ -174,15 +195,20 @@ const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') 
       </div>
 
       <!-- Apoio visual/multimídia opcional (diagramas ISOTYPE, videoaulas click-to-load, podcasts) -->
-      <slot name="study-media" />
+      <div data-pagefind-ignore="all">
+        <slot name="study-media" />
+      </div>
 
       <!-- Backlinks automáticos gerados em build-time pelo Grafo de Conhecimento -->
-      <BacklinksSection backlinks={backlinks} />
+      <div data-pagefind-ignore="all">
+        <BacklinksSection backlinks={backlinks} />
+      </div>
 
       <!-- Navegação de capítulo anterior / próximo -->
       {
         (prevChapter || nextChapter) && (
           <nav
+            data-pagefind-ignore="all"
             aria-label="Navegação entre capítulos"
             class="no-print mt-16 grid gap-px border border-[color:var(--color-border-strong)] bg-[color:var(--color-border-strong)] sm:grid-cols-2"
           >
@@ -223,6 +249,7 @@ const studySlug = Astro.url.pathname.replace(/^\/(estudo|analises)\/|\/$/g, '') 
 
       <!-- Bloco automático de créditos e procedência (MIA / licença — preservado na impressão) -->
       <section
+        data-pagefind-ignore="all"
         aria-label="Créditos, fonte e licença"
         class="provenance-block mt-12 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-5 text-sm text-[var(--color-ink-secondary)]"
       >

@@ -77,12 +77,21 @@ const letters = [...new Set(glossario.map((g) => g.data.termo.charAt(0).toUpperC
       }
     </nav>
 
-    <div class="mt-8 space-y-6">
+    <div
+      data-pagefind-body
+      data-pagefind-filter="tipo:Glossário"
+      data-pagefind-meta="title:Glossário Crítico, tipo:Glossário, autor:Equipe Estude Marxismo"
+      class="mt-8 space-y-6"
+    >
+      <span class="sr-only" data-pagefind-filter="autor:Equipe Estude Marxismo">
+        Equipe Estude Marxismo
+      </span>
       {
         renderedEntries.map(({ entry, Content, backlinks, category, related }) => (
           <article
             id={entry.id}
             aria-labelledby={`verbete-${entry.id}`}
+            data-pagefind-filter={`categoria:${category.title}`}
             class="scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6"
           >
             <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -95,12 +104,15 @@ const letters = [...new Set(glossario.map((g) => g.data.termo.charAt(0).toUpperC
                 </p>
                 <h2
                   id={`verbete-${entry.id}`}
-                  class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
+                  class="scroll-mt-28 mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
                 >
                   {entry.data.termo}
                 </h2>
               </div>
-              <span class="rounded-sm border border-[color:var(--color-border-strong)] px-2 py-0.5 font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">
+              <span
+                data-pagefind-filter={`nivel:${LEVEL_LABELS[entry.data.nivel_leitura]}`}
+                class="rounded-sm border border-[color:var(--color-border-strong)] px-2 py-0.5 font-mono text-[11px] uppercase text-[var(--color-ink-muted)]"
+              >
                 {LEVEL_LABELS[entry.data.nivel_leitura]}
               </span>
             </div>
@@ -114,7 +126,10 @@ const letters = [...new Set(glossario.map((g) => g.data.termo.charAt(0).toUpperC
             </div>
 
             {related.length > 0 && (
-              <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-[color:var(--color-border)] pt-4 text-xs">
+              <div
+                data-pagefind-ignore="all"
+                class="mt-5 flex flex-wrap items-center gap-2 border-t border-[color:var(--color-border)] pt-4 text-xs"
+              >
                 <span class="font-mono tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
                   Veja também:
                 </span>
@@ -131,6 +146,7 @@ const letters = [...new Set(glossario.map((g) => g.data.termo.charAt(0).toUpperC
 
             {backlinks.length > 0 && (
               <div
+                data-pagefind-ignore="all"
                 data-testid="glossary-backlinks"
                 class="mt-4 border-t border-[color:var(--color-border)] pt-4"
               >

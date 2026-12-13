@@ -10,6 +10,7 @@ const { n } = Astro.props;
   <slot />{' '}
   <a
     href={`#ref-${n}`}
+    data-pagefind-ignore="all"
     data-tooltip={`Voltar ao ponto da nota ${n} no texto`}
     aria-label={`Voltar ao ponto da nota ${n} no texto`}>↩</a
   >
