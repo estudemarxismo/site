@@ -23,16 +23,33 @@ const {
     <title>{title}</title>
     <slot name="head" />
 
-    <!-- Script crítico inline anti-FOUC (sem flash de tema errado e compatível com View Transitions) -->
+    <!-- Script crítico inline anti-FOUC (tema + tipografia de leitura, compatível com View Transitions) -->
     <script is:inline>
       (() => {
-        const KEY = 'estudemarxismo:theme';
-        const applySavedTheme = () => {
+        const THEME_KEY = 'estudemarxismo:theme';
+        const PREFS_KEY = 'estudemarxismo:reading-prefs';
+        const applySavedPreferences = () => {
+          const root = document.documentElement;
           let theme = null;
           try {
-            const stored = window.localStorage.getItem(KEY);
+            const stored = window.localStorage.getItem(THEME_KEY);
             if (stored === 'papel' || stored === 'dark' || stored === 'sepia') {
               theme = stored;
+            }
+            const rawPrefs = window.localStorage.getItem(PREFS_KEY);
+            if (rawPrefs) {
+              const prefs = JSON.parse(rawPrefs);
+              if (prefs && (prefs.fontSize === 19 || prefs.fontSize === 21 || prefs.fontSize === 23)) {
+                root.style.setProperty('--reading-font-size', `${prefs.fontSize}px`);
+                root.dataset.fontSize = String(prefs.fontSize);
+              }
+              if (prefs && (prefs.lineHeight === 'normal' || prefs.lineHeight === 'relaxed')) {
+                root.style.setProperty(
+                  '--reading-line-height',
+                  prefs.lineHeight === 'relaxed' ? '1.85' : '1.65',
+                );
+                root.dataset.lineHeight = prefs.lineHeight;
+              }
             }
           } catch {
             // localStorage indisponível (ex.: navegação restrita)
@@ -43,14 +60,13 @@ const {
                 ? 'dark'
                 : 'papel';
           }
-          const root = document.documentElement;
           root.classList.remove('dark', 'sepia');
           if (theme === 'dark') root.classList.add('dark');
           if (theme === 'sepia') root.classList.add('sepia');
           root.dataset.theme = theme;
         };
-        applySavedTheme();
-        document.addEventListener('astro:after-swap', applySavedTheme);
+        applySavedPreferences();
+        document.addEventListener('astro:after-swap', applySavedPreferences);
       })();
     </script>
 

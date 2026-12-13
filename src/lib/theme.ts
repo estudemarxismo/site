@@ -1,6 +1,7 @@
 export type ThemeMode = 'papel' | 'dark' | 'sepia';
 
 export const THEME_STORAGE_KEY = 'estudemarxismo:theme';
+export const THEME_CHANGED_EVENT = 'estude:theme-changed';
 export const VALID_THEMES: readonly ThemeMode[] = ['papel', 'dark', 'sepia'] as const;
 
 export function isValidTheme(value: unknown): value is ThemeMode {
@@ -25,6 +26,9 @@ export function applyThemeToDocument(theme: ThemeMode, root: HTMLElement = docum
     root.classList.add('sepia');
   }
   root.dataset.theme = theme;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ThemeMode>(THEME_CHANGED_EVENT, { detail: theme }));
+  }
 }
 
 export function saveThemePreference(theme: ThemeMode, storage?: Pick<Storage, 'setItem'>): boolean {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  THEME_CHANGED_EVENT,
   applyThemeToDocument,
   readThemePreference,
   resolveInitialTheme,
@@ -26,6 +27,12 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setTheme(currentTheme());
+    const onThemeChanged = (e: Event) => {
+      const next = (e as CustomEvent<ThemeMode>).detail;
+      if (next) setTheme(next);
+    };
+    window.addEventListener(THEME_CHANGED_EVENT, onThemeChanged);
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, onThemeChanged);
   }, []);
 
   const choose = (value: ThemeMode) => {

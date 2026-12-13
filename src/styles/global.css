@@ -183,8 +183,10 @@ body {
 }
 
 /* Tooltips editoriais instantâneos (hover + foco por teclado, zero #ffffff) */
-[data-tooltip] {
-  position: relative;
+@layer base {
+  [data-tooltip] {
+    position: relative;
+  }
 }
 
 [data-tooltip]::after {

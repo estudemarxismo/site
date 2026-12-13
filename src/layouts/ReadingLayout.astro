@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { ChronoRuler } from '../components/islands/ChronoRuler';
 import { ReadingActions } from '../components/islands/ReadingActions';
 import { SectionMinimap } from '../components/islands/SectionMinimap';
+import { FocusModeController } from '../components/islands/FocusModeController';
 import type { ReadingHeading } from '../lib/reading';
 
 interface ChapterLink {
@@ -72,7 +73,7 @@ const accentText = `var(--cat-${token}-text)`;
 
   <SectionMinimap client:load headings={headings} token={token} />
 
-  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8 lg:pt-14">
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-28 lg:px-8 lg:pt-14">
     <article id="texto-estudo" class="mx-auto max-w-[var(--prose-max-width)]">
       <!-- Cabeçalho editorial da leitura -->
       <header class="pb-6">
@@ -203,6 +204,8 @@ const accentText = `var(--cat-${token}-text)`;
       </section>
     </article>
   </main>
+
+  <FocusModeController client:load />
 
   <SiteFooter />
 </BaseLayout>

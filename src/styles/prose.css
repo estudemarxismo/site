@@ -4,14 +4,16 @@
    ========================================================================== */
 .reading-prose {
   font-family: var(--font-serif);
-  font-size: clamp(1.1875rem, 1.14rem + 0.24vw, 1.3125rem);
-  line-height: 1.65;
+  font-size: var(--reading-font-size, clamp(1.1875rem, 1.14rem + 0.24vw, 1.3125rem));
+  line-height: var(--reading-line-height, 1.65);
   max-width: var(--prose-max-width);
   color: var(--color-ink);
   font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "calt" 1, "onum" 1;
   hyphens: auto;
   -webkit-hyphens: auto;
   text-wrap: pretty;
+  transition: font-size var(--duration-ui) var(--ease-swiss-out),
+    line-height var(--duration-ui) var(--ease-swiss-out);
 }
 
 .reading-prose h1,
@@ -126,13 +128,39 @@
   color: var(--color-ink);
 }
 
-/* Modo Foco "Lanterna de Leitura" */
+/* Modo Foco: recolhimento suave do chrome via opacity + transform (sem display: none brusco) */
+header[data-site-header],
+[data-chrono-ruler],
+[data-testid="section-minimap"] {
+  transition: opacity var(--duration-ui) var(--ease-swiss-out),
+    transform var(--duration-ui) var(--ease-swiss-out);
+}
+
+.focus-mode header[data-site-header],
+.focus-mode [data-chrono-ruler] {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+.focus-mode [data-testid="section-minimap"] {
+  opacity: 0.2;
+}
+
+.focus-mode [data-testid="section-minimap"]:hover,
+.focus-mode [data-testid="section-minimap"]:focus-within {
+  opacity: 1;
+}
+
+/* Modo Foco "Lanterna de Leitura" (parágrafo ativo em contraste pleno; vizinhos em 0.45) */
 .focus-lantern-active .reading-prose > p,
 .focus-lantern-active .reading-prose > blockquote {
-  opacity: 0.32;
+  opacity: 0.45;
   transition: opacity var(--duration-ui) var(--ease-swiss-out);
 }
 
-.focus-lantern-active .reading-prose > .is-focused-block {
+.focus-lantern-active .reading-prose > .is-focused-block,
+.focus-lantern-active .reading-prose > p:hover,
+.focus-lantern-active .reading-prose > blockquote:hover {
   opacity: 1;
 }
