@@ -33,3 +33,27 @@ test('persists sepia theme across reload without FOUC', async ({ page }) => {
   const hasSepia = await page.evaluate(() => document.documentElement.classList.contains('sepia'));
   expect(hasSepia).toBe(true);
 });
+
+test('maintenance page renders cleanly with noindex and zero critical/serious a11y violations', async ({
+  page,
+}) => {
+  await page.goto('/manutencao');
+  await expect(page.getByRole('heading', { name: 'Estamos organizando o acervo' })).toBeVisible();
+  const robots = await page.locator('meta[name="robots"]').getAttribute('content');
+  expect(robots).toBe('noindex, nofollow');
+
+  const axePage = page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'];
+  const results = await new AxeBuilder({ page: axePage }).analyze();
+  const blocking = results.violations.filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious',
+  );
+  expect(blocking).toEqual([]);
+});
+
+test('404 page renders editorial fallback with link back to home', async ({ page }) => {
+  await page.goto('/404');
+  await expect(
+    page.getByRole('heading', { name: 'Este verbete não está nesta prancha' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /Voltar ao Início/i })).toHaveAttribute('href', '/');
+});

@@ -1,0 +1,57 @@
+name: CI — Qualidade, Segurança e Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Audit, Lint, Check, Unit, Build & E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js LTS (.node-version)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies (npm ci)
+        run: npm ci
+
+      - name: Supply-chain audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Verify npm registry signatures
+        run: npm audit signatures
+
+      - name: Lint (ESLint 10 + Astro + A11y)
+        run: npm run lint
+
+      - name: Type-check (Astro Check + TypeScript 6.0)
+        run: npx astro check
+
+      - name: Unit & component tests (Vitest)
+        run: npm test
+
+      - name: Production static build (Astro 7.4)
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E & Accessibility tests (Playwright + axe-core)
+        run: npm run test:e2e

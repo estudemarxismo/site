@@ -1,0 +1,53 @@
+# Guia de Deploy e Operação — Cloudflare Workers (Static Assets)
+
+Este guia documenta a publicação gratuita e contínua do `estudemarxismo.com.br` no **Cloudflare Workers Static Assets** via **Workers Builds** (sem Worker script, sem adapter `@astrojs/cloudflare`, sem recursos pagos/descontinuados).
+
+---
+
+## 1. Conectar o Repositório ao Cloudflare Workers Builds
+
+1. Acesse o painel da Cloudflare → **Workers & Pages** → **Create** → **Import a repository**.
+2. Selecione `opedropontes/estudemarxismo`.
+3. Configure o build:
+   - **Project name:** `estudemarxismo` (mesmo nome de [`wrangler.jsonc`](../wrangler.jsonc))
+   - **Production branch:** `main`
+   - **Build command:** `npm ci && npm run build`
+   - **Deploy command:** `npx wrangler deploy` *(Wrangler 4.x estável; CLI `cf` beta não é usado)*
+   - **Node version:** `26` (lido automaticamente de [`.node-version`](../.node-version))
+4. Salve e aguarde o primeiro deploy:
+   - Push em `main` → publica automaticamente em produção.
+   - Branches / Pull Requests → geram **Preview URLs** automáticos para revisão.
+
+---
+
+## 2. Configurações Recomendadas no Domínio (`estudemarxismo.com.br`)
+
+Use apenas recursos **gratuitos e atuais** (não utilizar *Polish* pago, *Auto Minify* descontinuado ou *Page Rules* legado):
+
+- **SSL/TLS:** modo **Full (Strict)** + **Always Use HTTPS** ligado.
+- **Speed ▸ Optimization:** **Brotli** ligado + **Early Hints** ligado.
+- **Caching ▸ Cache Rules:** os headers `Cache-Control: public, max-age=31536000, immutable` para `/_astro/*` e `/fonts/*` já são servidos automaticamente via [`public/_headers`](../public/_headers).
+- **Segurança:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS e CSP estrito já estão configurados em [`public/_headers`](../public/_headers).
+
+---
+
+## 3. Modo Manutenção Instantâneo em 1 Clique (Opção 1)
+
+A página editorial [`/manutencao`](../src/pages/manutencao.astro) já está publicada no build com `<meta name="robots" content="noindex, nofollow">` e nos 3 temas do Design System.
+
+Para criar o interruptor de manutenção no painel da Cloudflare (grátis):
+
+1. Acesse o domínio `estudemarxismo.com.br` → **Rules ▸ Redirect Rules** → **Create rule**.
+2. **Rule name:** `Modo Manutenção (Interruptor)`
+3. **When incoming requests match:** Custom filter expression:
+   ```text
+   (not starts_with(http.request.uri.path, "/manutencao")
+    and not starts_with(http.request.uri.path, "/fonts/")
+    and not starts_with(http.request.uri.path, "/_astro/"))
+   ```
+   *(Opcional: adicione `and ip.src ne SEU.IP.AQUI` para continuar navegando normalmente enquanto o público vê a tela de manutenção.)*
+4. **Then:**
+   - **Type:** Static
+   - **URL:** `https://estudemarxismo.com.br/manutencao`
+   - **Status code:** `302` *(temporário — protege o SEO das páginas definitivas)*
+5. Salve a regra **desligada** (ou ligada enquanto o site estiver em construção). Para ligar ou desligar a qualquer momento, basta clicar no switch da regra (efeito em ~1 segundo, sem rebuild).

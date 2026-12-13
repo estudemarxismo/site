@@ -20,6 +20,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <slot name="head" />
 
     <!-- Script crítico inline anti-FOUC (sem flash de tema errado e compatível com View Transitions) -->
     <script is:inline>

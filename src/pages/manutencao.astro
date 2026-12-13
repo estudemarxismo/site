@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Em manutenção — Estude Marxismo"
+  description="O estudemarxismo.com.br está em manutenção programada e voltará em breve."
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+  </Fragment>
+
+  <main class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-20">
+    <div class="h-1 w-16 bg-[var(--color-accent)]" aria-hidden="true"></div>
+    <p class="font-mono text-xs tracking-widest uppercase text-[var(--color-accent)]">
+      estudemarxismo.com.br · Manutenção Programada
+    </p>
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
+      Estamos organizando o acervo
+    </h1>
+    <p class="reading-prose text-[var(--color-ink-secondary)]">
+      A plataforma está passando por uma atualização planejada e voltará ao ar em breve. Todo o seu
+      progresso salvo localmente no navegador permanece intacto.
+    </p>
+    <div class="border-t border-[var(--color-border)] pt-6 font-mono text-xs text-[var(--color-ink-muted)]">
+      Licença livre CC BY-SA 4.0 · Zero rastreadores (LGPD/GDPR)
+    </div>
+  </main>
+</BaseLayout>
