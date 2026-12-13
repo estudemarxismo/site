@@ -28,19 +28,19 @@
 
 ### 2.1 Os 3 Temas de Leitura
 
-#### Tema 1: Papel (Claro — Padrão na Folha de Leitura)
+#### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro)
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
 |---|---|---|---|
-| `--color-bg` | `#fffcf9` | Folha de leitura (off-white papel quente) | — |
-| `--color-bg-elevated` | `#ffffff` | Cards, popovers, gavetas | — |
-| `--color-bg-subtle` | `#f5f0e8` | Callouts, abas inativas, áreas de apoio | — |
+| `--color-bg` | `#faf6ef` | Folha de leitura (papel quente suave, sem branco puro) | — |
+| `--color-bg-elevated` | `#fdfbf7` | Cards, popovers, gavetas (marfim claro sem ofuscamento) | — |
+| `--color-bg-subtle` | `#f2ebe0` | Callouts, abas inativas, áreas de apoio | — |
 | `--color-desk-bg` | `#100f0a` | Mesa arquivística escura (Home / Biblioteca) | — |
-| `--color-ink` | `#1a1918` | Texto corrido e títulos | **17.17:1 (AAA)** |
-| `--color-ink-secondary` | `#3d3a36` | Leads, subtítulos, resumos | **11.06:1 (AAA)** |
-| `--color-ink-muted` | `#5c5751` | Metadados, legendas, notas de rodapé | **6.99:1 (AA)** |
+| `--color-ink` | `#1a1918` | Texto corrido e títulos | **16.30:1 (AAA)** |
+| `--color-ink-secondary` | `#3d3a36` | Leads, subtítulos, resumos | **10.50:1 (AAA)** |
+| `--color-ink-muted` | `#5c5751` | Metadados, legendas, notas de rodapé | **6.64:1 (AA)** |
 | `--color-border` | `#e6dfd5` | Hairlines (1px), regra de fichário | — |
-| `--color-accent` | `#c41e3a` | **Vermelho Editorial** (links, CTAs, foco) | **5.72:1 (AA)** / branco: **5.84:1 (AA)** |
-| `--color-accent-hover` | `#9b162d` | Hover de links e botões primários | **8.07:1 (AAA)** / branco: **8.25:1 (AAA)** |
+| `--color-accent` | `#c41e3a` | **Vermelho Editorial** (links, CTAs, foco) | **5.42:1 (AA)** / marfim `#faf6ef`: **5.42:1 (AA)** |
+| `--color-accent-hover` | `#9b162d` | Hover de links e botões primários | **7.66:1 (AAA)** / marfim `#faf6ef`: **7.66:1 (AAA)** |
 
 #### Tema 2: Arquivo (Escuro — `.dark`)
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
@@ -66,16 +66,16 @@
 | `--color-ink-secondary` | `#4a3f33` | Leads e subtítulos | **9.42:1 (AAA)** |
 | `--color-ink-muted` | `#635647` | Metadados e notas | **6.54:1 (AA)** |
 | `--color-border` | `#dfd3ba` | Divisores finos | — |
-| `--color-accent` | `#a81831` | Vermelho profundo sobre sépia | **6.80:1 (AA)** / branco: **7.39:1 (AAA)** |
+| `--color-accent` | `#a81831` | Vermelho profundo sobre sépia | **6.80:1 (AA)** / marfim `#faf6ef`: **6.86:1 (AA)** |
 
 ### 2.2 Cores Semânticas (Validadas AA/AAA)
 
-| Estado | Claro (`#fffcf9`) | Escuro (`#100f0a`) | Sépia (`#fbf5e6`) |
+| Estado | Claro (`#faf6ef`) | Escuro (`#100f0a`) | Sépia (`#fbf5e6`) |
 |---|---|---|---|
-| `success` | `#15803d` (4.91:1 AA) | `#4ade80` (11.01:1 AAA) | `#166534` |
-| `warning` | `#a16207` (4.82:1 AA) | `#facc15` (12.53:1 AAA) | `#854d0e` |
-| `error` | `#b91c1c` (6.33:1 AA) | `#f87171` (6.93:1 AA) | `#991b1b` |
-| `info` | `#1d4ed8` (6.56:1 AA) | `#60a5fa` (7.54:1 AAA) | `#1e40af` |
+| `success` | `#15803d` (4.66:1 AA) | `#4ade80` (11.01:1 AAA) | `#166534` |
+| `warning` | `#a16207` (4.57:1 AA) | `#facc15` (12.53:1 AAA) | `#854d0e` |
+| `error` | `#b91c1c` (6.01:1 AA) | `#f87171` (6.93:1 AA) | `#991b1b` |
+| `info` | `#1d4ed8` (6.22:1 AA) | `#60a5fa` (7.54:1 AAA) | `#1e40af` |
 
 ### 2.3 Sistema de 6 Categorias Color-Coded (Pastas Estilo `mosbyfiles.com`)
 
@@ -83,12 +83,12 @@ Cada corrente teórica possui uma cor arquivística usada na **pasta 3D da Home/
 
 | Categoria | Cor da Pasta | Texto na Pasta (Contraste) | Texto no Claro | Texto no Escuro | Texto no Sépia |
 |---|---|---|---|---|---|
-| **Materialismo Histórico** | `#b91c2e` | `#ffffff` (**6.43:1 AA**) | `#b91c2e` (6.29:1) | `#f27b90` (7.32:1) | `#a81831` (6.80:1) |
-| **Economia Política** | `#1e40af` | `#ffffff` (**8.72:1 AAA**) | `#1e40af` (8.53:1) | `#60a5fa` (7.54:1) | `#1e40af` (8.02:1) |
-| **Filosofia & Dialética** | `#eab308` | `#100f0a` (**10.00:1 AAA**) | `#925408` (5.88:1) | `#facc15` (12.53:1) | `#854d0e` (6.30:1) |
-| **História & Movimentos** | `#0c6b58` | `#ffffff` (**6.44:1 AA**) | `#0c6b58` (6.30:1) | `#34d399` (9.98:1) | `#0c6b58` (5.92:1) |
-| **Teoria Crítica** | `#581e70` | `#ffffff` (**11.45:1 AAA**) | `#581e70` (11.20:1) | `#c084fc` (7.26:1) | `#581e70` (10.52:1) |
-| **Questão Nacional & Colonial** | `#b53a14` | `#ffffff` (**5.87:1 AA**) | `#b53a14` (5.74:1) | `#fb923c` (8.48:1) | `#9a3412` (6.72:1) |
+| **Materialismo Histórico** | `#b91c2e` | `#faf6ef` (**5.96:1 AA**) | `#b91c2e` (5.96:1) | `#f27b90` (7.32:1) | `#a81831` (6.80:1) |
+| **Economia Política** | `#1e40af` | `#faf6ef` (**8.10:1 AAA**) | `#1e40af` (8.10:1) | `#60a5fa` (7.54:1) | `#1e40af` (8.02:1) |
+| **Filosofia & Dialética** | `#eab308` | `#100f0a` (**10.00:1 AAA**) | `#925408` (5.58:1) | `#facc15` (12.53:1) | `#854d0e` (6.30:1) |
+| **História & Movimentos** | `#0c6b58` | `#faf6ef` (**5.98:1 AA**) | `#0c6b58` (5.98:1) | `#34d399` (9.98:1) | `#0c6b58` (5.92:1) |
+| **Teoria Crítica** | `#581e70` | `#faf6ef` (**10.63:1 AAA**) | `#581e70` (10.63:1) | `#c084fc` (7.26:1) | `#581e70` (10.52:1) |
+| **Questão Nacional & Colonial** | `#b53a14` | `#faf6ef` (**5.44:1 AA**) | `#b53a14` (5.44:1) | `#fb923c` (8.48:1) | `#9a3412` (6.72:1) |
 
 ---
 
@@ -262,9 +262,9 @@ src/
 @custom-variant sepia (&:where(.sepia, .sepia *));
 
 :root {
-  --color-bg: #fffcf9;
-  --color-bg-elevated: #ffffff;
-  --color-bg-subtle: #f5f0e8;
+  --color-bg: #faf6ef;
+  --color-bg-elevated: #fdfbf7;
+  --color-bg-subtle: #f2ebe0;
   --color-desk-bg: #100f0a;
   --color-ink: #1a1918;
   --color-ink-secondary: #3d3a36;
@@ -273,7 +273,7 @@ src/
   --color-border-strong: #cfc6b8;
   --color-accent: #c41e3a;
   --color-accent-hover: #9b162d;
-  --color-accent-ink: #ffffff;
+  --color-accent-ink: #faf6ef;
   --color-focus: #c41e3a;
 }
 
@@ -305,7 +305,7 @@ src/
   --color-border-strong: #c7b898;
   --color-accent: #a81831;
   --color-accent-hover: #881226;
-  --color-accent-ink: #ffffff;
+  --color-accent-ink: #faf6ef;
   --color-focus: #a81831;
 }
 

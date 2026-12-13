@@ -1,26 +1,26 @@
 {
   "$schema": "https://design-tokens.github.io/schemas/design-tokens.json",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "name": "estudemarxismo",
-  "description": "Fonte única da verdade de Design Tokens para estudemarxismo.com.br — identidade visual 'Atlas Dialético' (Grid Editorial Suíço + Cartografia de Ideias + ISOTYPE de Otto Neurath, WCAG 2.2 AA/AAA validado matematicamente).",
+  "description": "Fonte única da verdade de Design Tokens para estudemarxismo.com.br — identidade visual 'Atlas Dialético' (Grid Editorial Suíço + Cartografia de Ideias + ISOTYPE de Otto Neurath, zero branco puro #ffffff para conforto em leitura longa, WCAG 2.2 AA/AAA validado matematicamente).",
   "created": "2026-12-11",
   "updated": "2026-12-12",
   "color": {
     "themes": {
       "light": {
         "name": "Papel",
-        "bg": { "value": "#fffcf9", "type": "color", "description": "Superfície principal de leitura (papel quente off-white)" },
-        "bgElevated": { "value": "#ffffff", "type": "color", "description": "Cards elevados, popovers, modais" },
-        "bgSubtle": { "value": "#f5f0e8", "type": "color", "description": "Superfícies secundárias, abas inativas, callouts" },
+        "bg": { "value": "#faf6ef", "type": "color", "description": "Superfície principal de leitura (papel quente suave, sem branco puro)" },
+        "bgElevated": { "value": "#fdfbf7", "type": "color", "description": "Cards elevados, popovers, modais (marfim claro sem ofuscamento)" },
+        "bgSubtle": { "value": "#f2ebe0", "type": "color", "description": "Superfícies secundárias, abas inativas, callouts" },
         "deskBg": { "value": "#100f0a", "type": "color", "description": "Mesa arquivística escura na Home/Biblioteca (contraste para pastas 3D)" },
-        "ink": { "value": "#1a1918", "type": "color", "contrastVsBg": "17.17:1 (AAA)", "description": "Texto principal e títulos" },
-        "inkSecondary": { "value": "#3d3a36", "type": "color", "contrastVsBg": "11.06:1 (AAA)", "description": "Subtítulos, leads, resumos" },
-        "inkMuted": { "value": "#5c5751", "type": "color", "contrastVsBg": "6.99:1 (AA)", "description": "Metadados, legendas, notas de rodapé" },
+        "ink": { "value": "#1a1918", "type": "color", "contrastVsBg": "16.30:1 (AAA)", "description": "Texto principal e títulos" },
+        "inkSecondary": { "value": "#3d3a36", "type": "color", "contrastVsBg": "10.50:1 (AAA)", "description": "Subtítulos, leads, resumos" },
+        "inkMuted": { "value": "#5c5751", "type": "color", "contrastVsBg": "6.64:1 (AA)", "description": "Metadados, legendas, notas de rodapé" },
         "border": { "value": "#e6dfd5", "type": "color", "description": "Divisores finos (hairline), bordas de folha" },
         "borderStrong": { "value": "#cfc6b8", "type": "color", "description": "Bordas em hover, inputs" },
-        "accent": { "value": "#c41e3a", "type": "color", "contrastVsBg": "5.72:1 (AA)", "contrastWithWhite": "5.84:1 (AA)", "description": "Vermelho editorial primário — links, CTAs, foco" },
-        "accentHover": { "value": "#9b162d", "type": "color", "contrastVsBg": "8.07:1 (AAA)", "contrastWithWhite": "8.25:1 (AAA)", "description": "Hover de links e botões primários" },
-        "accentTextOnFill": { "value": "#ffffff", "type": "color", "description": "Texto sobre botões accent" },
+        "accent": { "value": "#c41e3a", "type": "color", "contrastVsBg": "5.42:1 (AA)", "contrastWithOnFill": "5.42:1 (AA)", "description": "Vermelho editorial primário — links, CTAs, foco" },
+        "accentHover": { "value": "#9b162d", "type": "color", "contrastVsBg": "7.66:1 (AAA)", "contrastWithOnFill": "7.66:1 (AAA)", "description": "Hover de links e botões primários" },
+        "accentTextOnFill": { "value": "#faf6ef", "type": "color", "description": "Texto marfim sobre botões accent (zero branco puro)" },
         "focusRing": { "value": "#c41e3a", "type": "color", "description": "Anel de foco acessível" }
       },
       "dark": {
@@ -50,18 +50,18 @@
         "inkMuted": { "value": "#635647", "type": "color", "contrastVsBg": "6.54:1 (AA)", "description": "Metadados e notas" },
         "border": { "value": "#dfd3ba", "type": "color", "description": "Divisores finos" },
         "borderStrong": { "value": "#c7b898", "type": "color", "description": "Bordas em hover" },
-        "accent": { "value": "#a81831", "type": "color", "contrastVsBg": "6.80:1 (AA)", "contrastWithWhite": "7.39:1 (AAA)", "description": "Vermelho editorial profundo para contraste sobre sépia" },
+        "accent": { "value": "#a81831", "type": "color", "contrastVsBg": "6.80:1 (AA)", "contrastWithOnFill": "6.86:1 (AA)", "description": "Vermelho editorial profundo para contraste sobre sépia" },
         "accentHover": { "value": "#881226", "type": "color", "description": "Hover de links e botões" },
-        "accentTextOnFill": { "value": "#ffffff", "type": "color", "description": "Texto sobre botões accent" },
+        "accentTextOnFill": { "value": "#faf6ef", "type": "color", "description": "Texto marfim sobre botões accent (zero branco puro)" },
         "focusRing": { "value": "#a81831", "type": "color", "description": "Anel de foco acessível" }
       }
     },
     "semantic": {
       "light": {
-        "success": { "value": "#15803d", "type": "color", "contrastVsBg": "4.91:1 (AA)" },
-        "warning": { "value": "#a16207", "type": "color", "contrastVsBg": "4.82:1 (AA)" },
-        "error": { "value": "#b91c1c", "type": "color", "contrastVsBg": "6.33:1 (AA)" },
-        "info": { "value": "#1d4ed8", "type": "color", "contrastVsBg": "6.56:1 (AA)" }
+        "success": { "value": "#15803d", "type": "color", "contrastVsBg": "4.66:1 (AA)" },
+        "warning": { "value": "#a16207", "type": "color", "contrastVsBg": "4.57:1 (AA)" },
+        "error": { "value": "#b91c1c", "type": "color", "contrastVsBg": "6.01:1 (AA)" },
+        "info": { "value": "#1d4ed8", "type": "color", "contrastVsBg": "6.22:1 (AA)" }
       },
       "dark": {
         "success": { "value": "#4ade80", "type": "color", "contrastVsBg": "11.01:1 (AAA)" },
@@ -80,16 +80,16 @@
       "materialismo-historico": {
         "label": "Materialismo Histórico",
         "folderBg": { "value": "#b91c2e", "type": "color", "description": "Vermelho Carmesim (pasta 3D e aba)" },
-        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "6.43:1 (AA)" },
-        "lightText": { "value": "#b91c2e", "type": "color", "contrastVsLightBg": "6.29:1 (AA)" },
+        "folderInk": { "value": "#faf6ef", "type": "color", "contrast": "5.96:1 (AA)" },
+        "lightText": { "value": "#b91c2e", "type": "color", "contrastVsLightBg": "5.96:1 (AA)" },
         "darkText": { "value": "#f27b90", "type": "color", "contrastVsDarkBg": "7.32:1 (AAA)" },
         "sepiaText": { "value": "#a81831", "type": "color", "contrastVsSepiaBg": "6.80:1 (AA)" }
       },
       "economia-politica": {
         "label": "Economia Política",
         "folderBg": { "value": "#1e40af", "type": "color", "description": "Azul Cobalto arquivístico" },
-        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "8.72:1 (AAA)" },
-        "lightText": { "value": "#1e40af", "type": "color", "contrastVsLightBg": "8.53:1 (AAA)" },
+        "folderInk": { "value": "#faf6ef", "type": "color", "contrast": "8.10:1 (AAA)" },
+        "lightText": { "value": "#1e40af", "type": "color", "contrastVsLightBg": "8.10:1 (AAA)" },
         "darkText": { "value": "#60a5fa", "type": "color", "contrastVsDarkBg": "7.54:1 (AAA)" },
         "sepiaText": { "value": "#1e40af", "type": "color", "contrastVsSepiaBg": "8.02:1 (AAA)" }
       },
@@ -97,31 +97,31 @@
         "label": "Filosofia & Dialética",
         "folderBg": { "value": "#eab308", "type": "color", "description": "Amarelo Ocre vibrante (inspirado nas fichas amarelas do Mosby)" },
         "folderInk": { "value": "#100f0a", "type": "color", "contrast": "10.00:1 (AAA)" },
-        "lightText": { "value": "#925408", "type": "color", "contrastVsLightBg": "5.88:1 (AA)" },
+        "lightText": { "value": "#925408", "type": "color", "contrastVsLightBg": "5.58:1 (AA)" },
         "darkText": { "value": "#facc15", "type": "color", "contrastVsDarkBg": "12.53:1 (AAA)" },
         "sepiaText": { "value": "#854d0e", "type": "color", "contrastVsSepiaBg": "6.30:1 (AA)" }
       },
       "historia-movimentos": {
         "label": "História & Movimentos",
         "folderBg": { "value": "#0c6b58", "type": "color", "description": "Verde-Petróleo profundo" },
-        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "6.44:1 (AA)" },
-        "lightText": { "value": "#0c6b58", "type": "color", "contrastVsLightBg": "6.30:1 (AA)" },
+        "folderInk": { "value": "#faf6ef", "type": "color", "contrast": "5.98:1 (AA)" },
+        "lightText": { "value": "#0c6b58", "type": "color", "contrastVsLightBg": "5.98:1 (AA)" },
         "darkText": { "value": "#34d399", "type": "color", "contrastVsDarkBg": "9.98:1 (AAA)" },
         "sepiaText": { "value": "#0c6b58", "type": "color", "contrastVsSepiaBg": "5.92:1 (AA)" }
       },
       "teoria-critica": {
         "label": "Teoria Crítica",
         "folderBg": { "value": "#581e70", "type": "color", "description": "Ameixa profundo" },
-        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "11.45:1 (AAA)" },
-        "lightText": { "value": "#581e70", "type": "color", "contrastVsLightBg": "11.20:1 (AAA)" },
+        "folderInk": { "value": "#faf6ef", "type": "color", "contrast": "10.63:1 (AAA)" },
+        "lightText": { "value": "#581e70", "type": "color", "contrastVsLightBg": "10.63:1 (AAA)" },
         "darkText": { "value": "#c084fc", "type": "color", "contrastVsDarkBg": "7.26:1 (AAA)" },
         "sepiaText": { "value": "#581e70", "type": "color", "contrastVsSepiaBg": "10.52:1 (AAA)" }
       },
       "questao-nacional-colonial": {
         "label": "Questão Nacional & Colonial",
         "folderBg": { "value": "#b53a14", "type": "color", "description": "Terracota queimado" },
-        "folderInk": { "value": "#ffffff", "type": "color", "contrast": "5.87:1 (AA)" },
-        "lightText": { "value": "#b53a14", "type": "color", "contrastVsLightBg": "5.74:1 (AA)" },
+        "folderInk": { "value": "#faf6ef", "type": "color", "contrast": "5.44:1 (AA)" },
+        "lightText": { "value": "#b53a14", "type": "color", "contrastVsLightBg": "5.44:1 (AA)" },
         "darkText": { "value": "#fb923c", "type": "color", "contrastVsDarkBg": "8.48:1 (AAA)" },
         "sepiaText": { "value": "#9a3412", "type": "color", "contrastVsSepiaBg": "6.72:1 (AA)" }
       }
