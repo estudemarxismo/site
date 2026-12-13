@@ -141,7 +141,8 @@ Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\ps
 
 | Artefato | Arquivo | Papel |
 |---|---|---|
-| **Política de Versões & Segurança** | [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Regras de versões estáveis/LTS, cooldowns (7d/90d), pinagem e supply chain |
+| **PRD de Produto (MVP vs. v2)** | [`Docs/PRD_PRODUTO.md`](./PRD_PRODUTO.md) | Personas, matriz completa de recursos MVP vs. v2 (leitura, trilhas, grafo, áudio, PWA, RSS) e rastreabilidade |
+| **Política de Versões & Segurança** | [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Regras de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
 | **Tokens Canônicos** | [`Docs/design-tokens.json`](./design-tokens.json) | Fonte única da verdade (3 temas, 6 categorias WCAG AA/AAA, tipografia 19–21px, motion, layout) |
 | **Direção de Design & Motion** | [`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md) | Identidade **Atlas Dialético**, coreografia de foco, componentes, Tailwind 4 corrigido |
 | **Pesquisa de UX** | [`Docs/UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Fundamentos de leitura longa, benchmarks, padrões marxistas de estudo e acessibilidade |

@@ -55,7 +55,8 @@ Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEG
 
 | Documento | Descrição |
 |---|---|
-| [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md) | Política oficial de versões estáveis/LTS, cooldowns, pinagem e segurança da cadeia de suprimentos |
+| [`Docs/PRD_PRODUTO.md`](Docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz completa de recursos **MVP (v1) vs. v2** e rastreabilidade com Issues |
+| [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md) | Política oficial de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
 | [`Docs/DESIGN_DIRECTION.md`](Docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, coreografia de motion e regras técnicas |
 | [`Docs/design-tokens.json`](Docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia 19–21px, motion, layout) |
 | [`Docs/UX-RESEARCH-REPORT.md`](Docs/UX-RESEARCH-REPORT.md) | Pesquisa de UX para leitura longa (30min–2h+), benchmarks e padrões de estudo marxista |
