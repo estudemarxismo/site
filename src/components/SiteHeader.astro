@@ -8,6 +8,8 @@ const pathname = Astro.url.pathname;
 ---
 
 <header
+  transition:name="site-header"
+  transition:animate="none"
   class="sticky top-0 z-40 border-b border-[var(--color-border-strong)] bg-[var(--color-bg)]"
   data-site-header
 >
@@ -18,21 +20,21 @@ const pathname = Astro.url.pathname;
     Pular para o conteúdo
   </a>
   <div
-    class="mx-auto flex h-[var(--header-height-mobile)] max-w-[90rem] items-center justify-between gap-4 px-4 lg:h-[var(--header-height)] lg:px-8"
+    class="mx-auto flex h-[var(--header-height-mobile)] max-w-[90rem] items-center justify-between gap-3 px-4 lg:h-[var(--header-height)] lg:px-5 xl:gap-4 xl:px-8"
   >
-    <a href="/" aria-label="Estude Marxismo — Início" class="shrink-0">
+    <a href="/" aria-label="Estude Marxismo — Início" class="shrink-0 whitespace-nowrap">
       <BrandLogo variant="horizontal" class="max-sm:[&>span:last-child]:hidden" />
     </a>
 
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-6">
+      <ul class="flex items-center lg:gap-4 xl:gap-6">
         {
           NAV_ITEMS.map((item) => (
-            <li>
+            <li class="shrink-0">
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
-                class="border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
+                class="whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
               >
                 {item.label}
               </a>
@@ -42,16 +44,18 @@ const pathname = Astro.url.pathname;
       </ul>
     </nav>
 
-    <div class="flex items-center gap-2 sm:gap-3">
-      <div class="hidden md:block"><SearchTrigger client:load /></div>
-      <ThemeToggle client:load />
+    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div class="hidden md:block">
+        <SearchTrigger client:load transition:persist="search-trigger" transition:animate="none" />
+      </div>
+      <ThemeToggle client:load transition:persist="theme-toggle" transition:animate="none" />
       <a
         href={START_CTA.href}
-        class="hidden h-9 items-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-ink)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-accent-hover)] xl:inline-flex"
+        class="hidden h-9 shrink-0 whitespace-nowrap items-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-ink)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-accent-hover)] xl:inline-flex"
       >
         {START_CTA.label}
       </a>
-      <details class="relative lg:hidden">
+      <details class="relative lg:hidden" data-mobile-menu>
         <summary
           class="flex h-9 cursor-pointer list-none items-center rounded-md border border-[var(--color-border-strong)] px-3 text-sm font-medium"
           aria-label="Abrir menu de navegação"
@@ -82,3 +86,35 @@ const pathname = Astro.url.pathname;
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (() => {
+    if (window.__estudeMobileMenuBound) return;
+    window.__estudeMobileMenuBound = true;
+
+    const closeOpenMenus = () => {
+      document.querySelectorAll('details[data-mobile-menu][open]').forEach((el) => {
+        el.removeAttribute('open');
+      });
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      document.querySelectorAll('details[data-mobile-menu][open]').forEach((menu) => {
+        if (target instanceof Node && menu.contains(target)) {
+          if (target instanceof Element && target.closest('a[href]')) {
+            menu.removeAttribute('open');
+          }
+          return;
+        }
+        menu.removeAttribute('open');
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeOpenMenus();
+    });
+
+    document.addEventListener('astro:before-swap', closeOpenMenus);
+  })();
+</script>

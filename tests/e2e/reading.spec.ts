@@ -135,7 +135,7 @@ test.describe('Página de Leitura Longa (#5)', () => {
     );
     expect(overflow).toBe(false);
 
-    await page.getByRole('button', { name: /Sumário/i }).click();
+    await page.getByTestId('mobile-reading-bar').getByRole('button', { name: 'Sumário' }).click();
     await expect(page.getByRole('navigation', { name: 'Sumário do texto' })).toBeVisible();
   });
 

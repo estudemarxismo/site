@@ -111,7 +111,13 @@
   --cat-nacional-text: #fb923c;
 }
 
-/* Tema 3: Sépia (Leitura Prolongada Quente) */
+/* Tema 3: Sépia (Leitura Prolongada Quente)
+   Neutraliza o utilitário nativo .sepia { filter: sepia(100%) } do Tailwind 4 no <html>,
+   preservando a paleta v2.2.1 real e eliminando o flash de filtro nas View Transitions */
+html.sepia {
+  filter: none !important;
+}
+
 .sepia {
   --color-bg: #fbf5e6;
   --color-bg-elevated: #f4ebd6;
@@ -174,8 +180,6 @@ body {
   color: var(--color-ink);
   overflow-x: clip;
   font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "calt" 1;
-  transition: background-color var(--duration-ui) var(--ease-ui-standard),
-    color var(--duration-ui) var(--ease-ui-standard);
 }
 
 /* Foco acessível WCAG 2.2 */
@@ -261,6 +265,49 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Coreografia editorial de Astro View Transitions:
+   Desativa mix-blend-mode: plus-lighter (que soma RGB e clareia Sépia para branco)
+   e mantém a página antiga sólida enquanto a nova entra por cima sem queda de opacidade */
+::view-transition,
+::view-transition-group(root) {
+  background-color: var(--color-bg);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal !important;
+}
+
+@keyframes atlas-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none !important;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  animation: 180ms var(--ease-swiss-out) both atlas-fade-in !important;
+  z-index: 2;
+}
+
+/* Cabeçalho e controles persistentes ficam 100% sólidos e imóveis entre rotas */
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none !important;
 }
 
 /* Estilo limpo de impressão editorial (apostila de estudo) */

@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlignJustify,
+  BookOpen,
   ChevronsDown,
   Eye,
   LampDesk,
+  List,
   PanelBottomClose,
   SlidersHorizontal,
 } from 'lucide-react';
+import { TOGGLE_TOC_EVENT } from './ReadingActions';
+import { OPEN_GLOSSARY_SHEET_EVENT } from './ReadingPopovers';
 import {
   THEME_CHANGED_EVENT,
   applyThemeToDocument,
@@ -209,8 +213,82 @@ export function FocusModeController({ articleId = 'texto-estudo' }: Props) {
   const isAlwaysHidden = prefs.toolbarMode === 'hidden';
   const isBarHidden = isAlwaysHidden || scrollHidden;
 
+  const cycleTheme = () => {
+    const order: readonly ThemeMode[] = ['papel', 'dark', 'sepia'];
+    const idx = order.indexOf(theme);
+    chooseTheme(order[(idx + 1) % order.length]);
+  };
+  const currentThemeOpt = THEME_OPTIONS.find((o) => o.value === theme) ?? THEME_OPTIONS[0];
+
   return (
     <>
+      {/* Barra inferior mobile discreta (< 768px): Sumário · Glossário · Tema · Foco */}
+      <nav
+        aria-label="Barra rápida de leitura mobile"
+        aria-hidden={isBarHidden}
+        inert={isBarHidden}
+        data-testid="mobile-reading-bar"
+        className={`no-print fixed right-3 bottom-3 left-3 z-40 flex items-center justify-around rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)]/95 px-2 py-1.5 shadow-[var(--shadow-popover)] backdrop-blur-xs transition-[opacity,transform] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] md:hidden ${
+          isBarHidden ? 'pointer-events-none translate-y-24 opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent(TOGGLE_TOC_EVENT))}
+          className="flex min-h-10 cursor-pointer flex-col items-center justify-center gap-0.5 px-2 font-mono text-[10px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+        >
+          <List className="h-4 w-4" aria-hidden="true" />
+          <span>Sumário</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_GLOSSARY_SHEET_EVENT))}
+          className="flex min-h-10 cursor-pointer flex-col items-center justify-center gap-0.5 px-2 font-mono text-[10px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+        >
+          <BookOpen className="h-4 w-4" aria-hidden="true" />
+          <span>Glossário</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={cycleTheme}
+          className="flex min-h-10 cursor-pointer flex-col items-center justify-center gap-0.5 px-2 font-mono text-[10px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+        >
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 rounded-full border border-[var(--color-border-strong)]"
+            style={{ backgroundColor: currentThemeOpt.swatch }}
+          />
+          <span>{currentThemeOpt.label}</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={focusMode}
+          onClick={() => setFocusMode((prev) => !prev)}
+          className={`flex min-h-10 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-2.5 font-mono text-[10px] transition-colors duration-[var(--duration-micro)] ${
+            focusMode
+              ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+              : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+          }`}
+        >
+          <Eye className="h-4 w-4" aria-hidden="true" />
+          <span>Foco</span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="Ocultar barra mobile"
+          onClick={() => updatePrefs({ ...prefs, toolbarMode: 'hidden' })}
+          className="flex min-h-10 cursor-pointer flex-col items-center justify-center gap-0.5 px-1.5 font-mono text-[10px] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+        >
+          <PanelBottomClose className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only">Ocultar</span>
+        </button>
+      </nav>
+
+      {/* Barra flutuante completa (>= 768px) */}
       <div
         role="toolbar"
         aria-label="Controles de leitura e foco"
@@ -219,7 +297,7 @@ export function FocusModeController({ articleId = 'texto-estudo' }: Props) {
         data-testid="focus-toolbar"
         data-toolbar-mode={prefs.toolbarMode}
         data-hidden={isBarHidden}
-        className={`no-print fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-0.75rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)]/95 px-2 py-1.5 shadow-[var(--shadow-popover)] backdrop-blur-xs transition-[opacity,transform] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] sm:gap-2 sm:px-3.5 ${
+        className={`no-print fixed bottom-4 left-1/2 z-40 hidden max-w-[calc(100vw-0.75rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)]/95 px-3.5 py-1.5 shadow-[var(--shadow-popover)] backdrop-blur-xs transition-[opacity,transform] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] md:flex ${
           isBarHidden ? 'pointer-events-none translate-y-24 opacity-0' : 'translate-y-0 opacity-100'
         }`}
       >

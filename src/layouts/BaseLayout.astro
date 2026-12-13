@@ -28,8 +28,8 @@ const {
       (() => {
         const THEME_KEY = 'estudemarxismo:theme';
         const PREFS_KEY = 'estudemarxismo:reading-prefs';
-        const applySavedPreferences = () => {
-          const root = document.documentElement;
+        const applySavedPreferences = (targetRoot = document.documentElement) => {
+          const root = targetRoot;
           let theme = null;
           try {
             const stored = window.localStorage.getItem(THEME_KEY);
@@ -60,17 +60,25 @@ const {
                 ? 'dark'
                 : 'papel';
           }
-          root.classList.remove('dark', 'sepia');
-          if (theme === 'dark') root.classList.add('dark');
-          if (theme === 'sepia') root.classList.add('sepia');
+          root.classList.toggle('dark', theme === 'dark');
+          root.classList.toggle('sepia', theme === 'sepia');
+          root.classList.remove('focus-mode', 'focus-lantern-active');
           root.dataset.theme = theme;
         };
         applySavedPreferences();
-        document.addEventListener('astro:after-swap', applySavedPreferences);
+        if (!window.__estudeThemeBound) {
+          window.__estudeThemeBound = true;
+          document.addEventListener('astro:before-swap', (ev) => {
+            if (ev && ev.newDocument && ev.newDocument.documentElement) {
+              applySavedPreferences(ev.newDocument.documentElement);
+            }
+          });
+          document.addEventListener('astro:after-swap', () => applySavedPreferences());
+        }
       })();
     </script>
 
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
   </head>
   <body class="min-h-screen antialiased">
     <slot />

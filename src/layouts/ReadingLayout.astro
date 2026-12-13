@@ -58,6 +58,7 @@ const {
 } = Astro.props;
 
 const accentText = `var(--cat-${token}-text)`;
+const studySlug = Astro.url.pathname.replace(/^\/estudo\/|\/$/g, '') || 'estudo';
 ---
 
 <BaseLayout title={`${title} — Estude Marxismo`} description={description}>
@@ -86,6 +87,7 @@ const accentText = `var(--cat-${token}-text)`;
         </p>
 
         <h1
+          transition:name={`study-title-${studySlug}`}
           class="mt-3 font-display text-3xl leading-[1.12] font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl lg:text-5xl"
         >
           {title}

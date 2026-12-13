@@ -175,7 +175,16 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                         style={{ '--hov': `var(${textVar})` } as CSSProperties}
                         className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
                       >
-                        <span className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]">
+                        <span
+                          style={
+                            entry.href.startsWith('/estudo/')
+                              ? ({
+                                  viewTransitionName: `study-title-${entry.href.replace(/^\/estudo\/|\/$/g, '')}`,
+                                } as CSSProperties)
+                              : undefined
+                          }
+                          className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]"
+                        >
                           {entry.title}
                           <span
                             aria-hidden="true"

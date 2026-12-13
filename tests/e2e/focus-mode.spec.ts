@@ -113,13 +113,13 @@ test.describe('Modo Foco, Lanterna e Controle Tipográfico (#6)', () => {
     await expect(page.getByTestId('focus-toolbar')).toHaveAttribute('data-hidden', 'false');
   });
 
-  test('mobile 375px: barra flutuante cabe sem overflow horizontal', async ({ page }) => {
+  test('mobile 375px: barra inferior mobile cabe sem overflow horizontal', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(STUDY_URL, { waitUntil: 'networkidle' });
 
-    const toolbar = page.getByTestId('focus-toolbar');
-    await expect(toolbar).toBeVisible();
-    const box = await toolbar.boundingBox();
+    const mobileBar = page.getByTestId('mobile-reading-bar');
+    await expect(mobileBar).toBeVisible();
+    const box = await mobileBar.boundingBox();
     expect(box?.width ?? 999).toBeLessThanOrEqual(375);
 
     const overflow = await page.evaluate(

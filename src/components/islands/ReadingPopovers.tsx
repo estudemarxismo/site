@@ -12,6 +12,15 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 
+export const OPEN_GLOSSARY_SHEET_EVENT = 'estude:open-glossary-sheet';
+
+interface GlossaryListItem {
+  title: string;
+  category: string;
+  body: string;
+  href?: string;
+}
+
 interface ActivePopover {
   kind: 'glossary' | 'footnote';
   trigger: HTMLElement;
@@ -47,6 +56,7 @@ interface Props {
  */
 export function ReadingPopovers({ articleId = 'texto-estudo' }: Props) {
   const [active, setActive] = useState<ActivePopover | null>(null);
+  const [glossaryList, setGlossaryList] = useState<GlossaryListItem[] | null>(null);
   const isMobile = useIsMobile();
   const reduced = useReducedMotion();
   const dialogId = useId();
@@ -161,6 +171,43 @@ export function ReadingPopovers({ articleId = 'texto-estudo' }: Props) {
     return () => article.removeEventListener('click', onClick);
   }, [articleId, refs]);
 
+  // Abre o Bottom Sheet com o índice completo de termos marcados na página (barra mobile)
+  useEffect(() => {
+    const onOpenGlossarySheet = () => {
+      setActive(null);
+      const article = document.getElementById(articleId);
+      if (!article) return;
+      const seen = new Set<string>();
+      const items: GlossaryListItem[] = [];
+      article.querySelectorAll<HTMLElement>('[data-glossary-trigger]').forEach((btn) => {
+        const word = btn.previousElementSibling?.textContent?.trim() ?? 'Termo';
+        const title = btn.dataset.glossaryTitle || word;
+        if (seen.has(title.toLowerCase())) return;
+        seen.add(title.toLowerCase());
+        items.push({
+          title,
+          category: btn.dataset.glossaryCategory || 'Significado',
+          body: btn.dataset.glossaryDef || '',
+          href: btn.dataset.glossaryHref || undefined,
+        });
+      });
+      setGlossaryList(items);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && glossaryList !== null) {
+        setGlossaryList(null);
+      }
+    };
+
+    window.addEventListener(OPEN_GLOSSARY_SHEET_EVENT, onOpenGlossarySheet);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener(OPEN_GLOSSARY_SHEET_EVENT, onOpenGlossarySheet);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [articleId, glossaryList]);
+
   const cardBody = active && (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -221,9 +268,10 @@ export function ReadingPopovers({ articleId = 'texto-estudo' }: Props) {
   );
 
   return (
-    <AnimatePresence>
-      {open &&
-        (isMobile ? (
+    <>
+      <AnimatePresence>
+        {open &&
+          (isMobile ? (
           <div key="reading-sheet" className="no-print">
             <motion.div
               initial={{ opacity: 0 }}
@@ -276,6 +324,82 @@ export function ReadingPopovers({ articleId = 'texto-estudo' }: Props) {
             </motion.div>
           </div>
         ))}
-    </AnimatePresence>
+      </AnimatePresence>
+
+      {/* Bottom Sheet de Glossário da página (acionado pela barra inferior mobile) */}
+      <AnimatePresence>
+        {glossaryList !== null && (
+          <div key="glossary-index-sheet" className="no-print">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.18 }}
+              className="fixed inset-0 z-50 bg-[var(--color-desk-bg)]/50 backdrop-blur-[1px]"
+              role="presentation"
+              onClick={() => setGlossaryList(null)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Glossário desta leitura"
+              data-testid="glossary-index-sheet"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed right-0 bottom-0 left-0 z-50 box-border max-h-[80dvh] overflow-y-auto rounded-t-lg border-t border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-5 shadow-[var(--shadow-modal)]"
+            >
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--color-border-strong)]"
+              />
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
+                    Glossário crítico
+                  </p>
+                  <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
+                    Termos desta leitura
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setGlossaryList(null)}
+                  aria-label="Fechar glossário"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-[var(--color-border-strong)] text-[var(--color-ink-secondary)] hover:bg-[var(--color-bg-subtle)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <ul className="mt-3 divide-y divide-[var(--color-border)]">
+                {glossaryList.map((item) => (
+                  <li key={item.title} className="py-3 first:pt-1 last:pb-0">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+                      {item.category}
+                    </p>
+                    <p className="font-display text-base font-semibold text-[var(--color-ink)]">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 font-sans text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                      {item.body}
+                    </p>
+                    {item.href && (
+                      <a
+                        href={item.href}
+                        onClick={() => setGlossaryList(null)}
+                        className="mt-1.5 inline-flex font-mono text-xs font-medium text-[var(--color-accent)] hover:underline"
+                      >
+                        Ver verbete →
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

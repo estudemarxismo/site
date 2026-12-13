@@ -48,6 +48,7 @@ test.describe('Diagramas ISOTYPE, VideoCard privacy-first e Recursos Externos (#
 
     const videoCard = page.getByTestId('video-card');
     await videoCard.scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
     await videoCard.getByRole('button', { name: /Carregar vídeo/i }).click();
 
     const lightbox = page.getByTestId('media-lightbox');
