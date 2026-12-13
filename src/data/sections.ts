@@ -75,7 +75,7 @@ export const SECTIONS: readonly Section[] = [
         title: 'O Capital, Livro I',
         meta: '1867 · Intermediário',
         level: 'Intermediário',
-        href: '/mapa-do-conhecimento/?conceito=mercadoria',
+        href: '/estudo/o-capital-a-mercadoria/',
       },
       {
         title: 'Salário, Preço e Lucro',

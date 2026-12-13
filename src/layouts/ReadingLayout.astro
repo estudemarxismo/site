@@ -1,0 +1,208 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ChronoRuler } from '../components/islands/ChronoRuler';
+import { ReadingActions } from '../components/islands/ReadingActions';
+import { SectionMinimap } from '../components/islands/SectionMinimap';
+import type { ReadingHeading } from '../lib/reading';
+
+interface ChapterLink {
+  label: string;
+  title: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  shortTitle?: string;
+  description?: string;
+  author: string;
+  year: number;
+  readingTime: string;
+  level: 'Iniciante' | 'Intermediário' | 'Avançado';
+  sectionNumber: string;
+  sectionTitle: string;
+  token: 'materialismo' | 'economia' | 'filosofia' | 'historia' | 'teoria' | 'nacional';
+  headings: readonly ReadingHeading[];
+  translator?: string;
+  sourceName: string;
+  sourceUrl: string;
+  license?: string;
+  licenseUrl?: string;
+  prevChapter?: ChapterLink;
+  nextChapter?: ChapterLink;
+}
+
+const {
+  title,
+  shortTitle = title,
+  description,
+  author,
+  year,
+  readingTime,
+  level,
+  sectionNumber,
+  sectionTitle,
+  token,
+  headings,
+  translator,
+  sourceName,
+  sourceUrl,
+  license = 'CC BY-SA 4.0',
+  licenseUrl = 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br',
+  prevChapter,
+  nextChapter,
+} = Astro.props;
+
+const accentText = `var(--cat-${token}-text)`;
+---
+
+<BaseLayout title={`${title} — Estude Marxismo`} description={description}>
+  <SiteHeader />
+
+  <ChronoRuler
+    client:load
+    sectionNumber={sectionNumber}
+    sectionTitle={sectionTitle}
+    shortTitle={shortTitle}
+    year={year}
+    token={token}
+  />
+
+  <SectionMinimap client:load headings={headings} token={token} />
+
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8 lg:pt-14">
+    <article id="texto-estudo" class="mx-auto max-w-[var(--prose-max-width)]">
+      <!-- Cabeçalho editorial da leitura -->
+      <header class="pb-6">
+        <p
+          class="font-mono text-xs font-medium tracking-[0.14em] uppercase"
+          style={`color: ${accentText}`}
+        >
+          {sectionNumber} // {sectionTitle} · {year}
+        </p>
+
+        <h1
+          class="mt-3 font-display text-3xl leading-[1.12] font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl lg:text-5xl"
+        >
+          {title}
+        </h1>
+
+        <div
+          class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-[var(--color-ink-muted)]"
+        >
+          <span class="font-medium text-[var(--color-ink-secondary)]">{author}</span>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime}</span>
+          <span aria-hidden="true">·</span>
+          <span class="rounded-sm border border-[var(--color-border-strong)] px-2 py-0.5 uppercase">
+            {level}
+          </span>
+        </div>
+
+        <ReadingActions
+          client:load
+          author={author}
+          title={title}
+          year={year}
+          translator={translator}
+        />
+      </header>
+
+      <!-- Prosa protagonista 100% HTML estático (zero JS no corpo do texto) -->
+      <div class="reading-prose mt-4">
+        <slot />
+      </div>
+
+      <!-- Navegação de capítulo anterior / próximo -->
+      {
+        (prevChapter || nextChapter) && (
+          <nav
+            aria-label="Navegação entre capítulos"
+            class="no-print mt-16 grid gap-px border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] sm:grid-cols-2"
+          >
+            {prevChapter ? (
+              <a
+                href={prevChapter.href}
+                class="group flex flex-col gap-1 bg-[var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+              >
+                <span class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+                  ← {prevChapter.label}
+                </span>
+                <span class="font-display text-lg text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                  {prevChapter.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden bg-[var(--color-bg-elevated)] sm:block" aria-hidden="true" />
+            )}
+
+            {nextChapter ? (
+              <a
+                href={nextChapter.href}
+                class="group flex flex-col gap-1 bg-[var(--color-bg-elevated)] p-5 text-right transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)]"
+              >
+                <span class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+                  {nextChapter.label} →
+                </span>
+                <span class="font-display text-lg text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                  {nextChapter.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden bg-[var(--color-bg-elevated)] sm:block" aria-hidden="true" />
+            )}
+          </nav>
+        )
+      }
+
+      <!-- Bloco automático de créditos e procedência (MIA / licença — preservado na impressão) -->
+      <section
+        aria-label="Créditos, fonte e licença"
+        class="provenance-block mt-12 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] p-5 text-sm text-[var(--color-ink-secondary)]"
+      >
+        <p class="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--color-ink-muted)]">
+          Procedência &amp; Licença
+        </p>
+        <dl class="mt-3 space-y-1.5 text-sm">
+          <div>
+            <dt class="inline font-semibold text-[var(--color-ink)]">Fonte:</dt>{' '}
+            <dd class="inline">
+              <a
+                href={sourceUrl}
+                rel="noopener noreferrer"
+                class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+              >
+                {sourceName}
+              </a>
+            </dd>
+          </div>
+          {
+            translator && (
+              <div>
+                <dt class="inline font-semibold text-[var(--color-ink)]">Tradução / Edição:</dt>{' '}
+                <dd class="inline">{translator}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="inline font-semibold text-[var(--color-ink)]">Licença:</dt>{' '}
+            <dd class="inline">
+              <a
+                href={licenseUrl}
+                rel="noopener noreferrer"
+                class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+              >
+                {license}
+              </a>{' '}
+              — livre para estudo, cópia e compartilhamento com atribuição.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
