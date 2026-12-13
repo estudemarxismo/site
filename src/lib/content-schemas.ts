@@ -337,19 +337,101 @@ export const analiseSchema = z
 
 export type AnaliseData = z.infer<typeof analiseSchema>;
 
+const isotypeIconSchema = z.enum([
+  'worker',
+  'factory',
+  'book',
+  'assembly',
+  'scale',
+  'globe',
+  'barricade',
+  'gear',
+]);
+
+export type IsotypeIconKind = z.infer<typeof isotypeIconSchema>;
+
+const isotypeWorkdaySchema = z.object({
+  variant: z.literal('workday'),
+  titulo_explorador: z.string().min(3),
+  total_horas: z.number().int().min(4).max(16).default(12),
+  horas_necessarias: z.number().int().min(1).max(15).default(6),
+  rotulo_necessario: z.string().min(2),
+  subrotulo_necessario: z.string().min(2),
+  rotulo_excedente: z.string().min(2),
+  subrotulo_excedente: z.string().min(2),
+  legenda_pago: z.string().min(2),
+  legenda_nao_pago: z.string().min(2),
+});
+
+const isotypePolarityPoleSchema = z.object({
+  rotulo: z.string().min(2),
+  subrotulo: z.string().min(2),
+  quantidade: z.number().int().min(1).max(8),
+  icone: isotypeIconSchema,
+  nota: z.string().min(5),
+});
+
+const isotypePolaritySchema = z.object({
+  variant: z.literal('polarity'),
+  titulo_explorador: z.string().min(3),
+  relacao: z.string().min(2),
+  polo_a: isotypePolarityPoleSchema,
+  polo_b: isotypePolarityPoleSchema,
+  sintese: z.string().min(10),
+});
+
+const isotypeSequenceStepSchema = z.object({
+  rotulo: z.string().min(2),
+  subrotulo: z.string().min(2),
+  icone: isotypeIconSchema,
+  nota: z.string().min(5),
+});
+
+const isotypeSequenceSchema = z.object({
+  variant: z.literal('sequence'),
+  titulo_explorador: z.string().min(3),
+  etapas: z.array(isotypeSequenceStepSchema).min(3).max(4),
+});
+
+export const timelineIsotypeSchema = z.discriminatedUnion('variant', [
+  isotypeWorkdaySchema,
+  isotypePolaritySchema,
+  isotypeSequenceSchema,
+]);
+
+export type TimelineIsotypeConfig = z.infer<typeof timelineIsotypeSchema>;
+
 export const timelineSchema = z
   .object({
     ano: z.number().int().min(1700).max(2100),
     ano_fim: z.number().int().min(1700).max(2100).optional(),
     titulo: z.string().min(3),
+    titulo_curto: z.string().min(2).optional(),
+    subtitulo: z.string().min(2).optional(),
+    local_publicacao: z.string().min(2).optional(),
+    conceito_destaque: z.string().min(2).optional(),
+    impacto: z.string().min(2).optional(),
     trilha_temporal: z.enum(['teorico', 'historico']),
     resumo: z.string().min(10),
     idioma: z.enum(IDIOMAS).default('pt-br'),
     categoria_principal: z.enum(CATEGORIAS_PRINCIPAIS),
     conceitos_chave: z.array(slugString).default([]),
     relacionados: z.array(slugString).default([]),
+    explorador_isotype: timelineIsotypeSchema.optional(),
     ...provenanceFields,
   })
-  .superRefine(refineProvenance);
+  .superRefine((data, ctx) => {
+    refineProvenance(data, ctx);
+    if (
+      data.explorador_isotype?.variant === 'workday' &&
+      data.explorador_isotype.horas_necessarias >= data.explorador_isotype.total_horas
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['explorador_isotype', 'horas_necessarias'],
+        message: 'horas_necessarias deve ser menor que total_horas no diagrama ISOTYPE de jornada.',
+      });
+    }
+  });
 
 export type TimelineData = z.infer<typeof timelineSchema>;

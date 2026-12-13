@@ -1,0 +1,45 @@
+{
+  "ano": 1845,
+  "titulo": "Teses sobre Feuerbach",
+  "titulo_curto": "Teses sobre Feuerbach",
+  "subtitulo": "Karl Marx",
+  "local_publicacao": "Bruxelas, 1845 (pub. 1888)",
+  "conceito_destaque": "Práxis & Materialismo Dialético",
+  "impacto": "Ruptura com o materialismo contemplativo",
+  "trilha_temporal": "teorico",
+  "resumo": "Onze notas concisas nas quais Marx supera tanto o idealismo especulativo quanto o materialismo mecânico, definindo a prática social humana (práxis) como critério de conhecimento e transformação histórica.",
+  "idioma": "pt-br",
+  "categoria_principal": "filosofia-dialetica",
+  "conceitos_chave": ["modo-de-producao"],
+  "relacionados": ["manifesto-do-partido-comunista", "1848-manifesto-comunista"],
+  "explorador_isotype": {
+    "variant": "sequence",
+    "titulo_explorador": "1845 · Teses sobre Feuerbach — Da Contemplação à Práxis",
+    "etapas": [
+      {
+        "rotulo": "Contemplação",
+        "subrotulo": "Materialismo anterior",
+        "icone": "book",
+        "nota": "Enxerga a realidade apenas como objeto passivo de observação, desligado da atividade sensível humana."
+      },
+      {
+        "rotulo": "Práxis Social",
+        "subrotulo": "Atividade revolucionária",
+        "icone": "gear",
+        "nota": "A consciência e a teoria nascem da atividade material coletiva que produz e transforma o mundo."
+      },
+      {
+        "rotulo": "Transformação",
+        "subrotulo": "Tese XI",
+        "icone": "assembly",
+        "nota": "Os filósofos apenas interpretaram o mundo de diferentes maneiras; a questão, porém, é transformá-lo."
+      }
+    ]
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

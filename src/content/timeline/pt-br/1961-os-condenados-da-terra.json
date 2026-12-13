@@ -1,0 +1,45 @@
+{
+  "ano": 1961,
+  "titulo": "Os Condenados da Terra",
+  "titulo_curto": "Os Condenados da Terra",
+  "subtitulo": "Frantz Fanon",
+  "local_publicacao": "Paris / Argélia, 1961",
+  "conceito_destaque": "Colonialismo, Alienação & Consciência Nacional",
+  "impacto": "Diálogo decisivo entre marxismo e lutas anticoloniais",
+  "trilha_temporal": "teorico",
+  "resumo": "Escrito durante a guerra de independência da Argélia, Frantz Fanon demonstra que a análise marxista precisa ser estendida nas colônias para apreender como raça, terra e violência colonial estruturam a dominação.",
+  "idioma": "pt-br",
+  "categoria_principal": "questao-nacional-colonial",
+  "conceitos_chave": ["luta-de-classes", "modo-de-producao"],
+  "relacionados": ["1955-bandung-lutas-anticoloniais", "marxismo-no-seculo-xx"],
+  "explorador_isotype": {
+    "variant": "sequence",
+    "titulo_explorador": "1961 · Os Condenados da Terra — Dialética da Descolonização",
+    "etapas": [
+      {
+        "rotulo": "Ordem Colonial",
+        "subrotulo": "Mundo compartimentado",
+        "icone": "globe",
+        "nota": "A colônia divide o espaço e o trabalho por linhas raciais e econômicas rígidas sustentadas pela força direta."
+      },
+      {
+        "rotulo": "Luta Anticolonial",
+        "subrotulo": "Mobilização popular",
+        "icone": "barricade",
+        "nota": "Camponeses e trabalhadores urbanos rompem o fatalismo e constroem sujeito político coletivo pela emancipação."
+      },
+      {
+        "rotulo": "Consciência Social",
+        "subrotulo": "Além do neocolonialismo",
+        "icone": "assembly",
+        "nota": "Fanon adverte que a independência formal sem redistribuição social apenas troca o administrador colonial por uma burguesia dependente."
+      }
+    ]
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

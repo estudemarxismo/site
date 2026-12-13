@@ -1,0 +1,41 @@
+{
+  "ano": 1929,
+  "titulo": "Grande Depressão",
+  "titulo_curto": "Grande Depressão",
+  "subtitulo": "Crise Estrutural do Capital",
+  "local_publicacao": "Nova York / Economia Mundial, 1929",
+  "conceito_destaque": "Crise de Superacumulação & Desemprego",
+  "impacto": "Colapso do liberalismo clássico e ascensão de disputas sistêmicas",
+  "trilha_temporal": "historico",
+  "resumo": "A quebra da Bolsa de Nova York desencadeia a maior retração econômica do capitalismo até então, expondo a contradição entre imensa capacidade produtiva ociosa e milhões de trabalhadores sem meios de subsistência.",
+  "idioma": "pt-br",
+  "categoria_principal": "economia-politica",
+  "conceitos_chave": ["mercadoria", "mais-valia", "valor-de-troca"],
+  "relacionados": ["o-capital-a-mercadoria", "1929-cadernos-do-carcere"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1929 · Grande Depressão — Superprodução vs. Necessidade Social",
+    "relacao": "Paradoxo das crises periódicas de valorização do capital",
+    "polo_a": {
+      "rotulo": "Capital Ocioso",
+      "subrotulo": "Fábricas paradas e estoques",
+      "quantidade": 5,
+      "icone": "factory",
+      "nota": "Máquinas, matérias-primas e mercadorias existem em abundância, mas não realizam lucro suficiente para retomar a acumulação."
+    },
+    "polo_b": {
+      "rotulo": "Desemprego em Massa",
+      "subrotulo": "Trabalhadores sem renda",
+      "quantidade": 6,
+      "icone": "worker",
+      "nota": "Milhões perdem o salário e ficam impedidos de consumir justamente os bens que a indústria paralisada seria capaz de produzir."
+    },
+    "sintese": "As crises capitalistas não decorrem de escassez física de recursos, mas do limite interno de uma produção subordinada à realização privada do lucro."
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

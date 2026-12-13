@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { DialecticalTimeline } from '../../components/islands/DialecticalTimeline';
+import { CATEGORY_META } from '../../lib/content-schemas';
+import { NODE_TYPE_LABELS } from '../../lib/content-graph';
+import { getContentBundle } from '../../lib/content-store';
+import {
+  buildFallbackIsotype,
+  sortMilestonesChronologically,
+  type TimelineLinkedResource,
+  type TimelineMilestoneItem,
+} from '../../lib/timeline';
+
+const { timeline, graph } = await getContentBundle();
+const nodeBySlug = new Map(graph.nodes.map((node) => [node.slug, node]));
+
+const milestones: TimelineMilestoneItem[] = sortMilestonesChronologically(
+  timeline.map((entry) => {
+    const cat = CATEGORY_META[entry.data.categoria_principal];
+    const concepts: TimelineLinkedResource[] = entry.data.conceitos_chave
+      .map((slug) => nodeBySlug.get(slug))
+      .filter((n): n is NonNullable<typeof n> => Boolean(n))
+      .map((node) => ({
+        slug: node.slug,
+        title: node.title,
+        href: node.href,
+        type: node.type,
+        typeLabel: NODE_TYPE_LABELS[node.type],
+      }));
+
+    const resolvedRelated = entry.data.relacionados
+      .map((slug) => nodeBySlug.get(slug))
+      .filter((n): n is NonNullable<typeof n> => Boolean(n));
+
+    const relatedWorks: TimelineLinkedResource[] = resolvedRelated
+      .filter((node) => node.type !== 'timeline')
+      .map((node) => ({
+        slug: node.slug,
+        title: node.title,
+        href: node.href,
+        type: node.type,
+        typeLabel: NODE_TYPE_LABELS[node.type],
+      }));
+
+    const relatedTimelineSlugs = resolvedRelated
+      .filter((node) => node.type === 'timeline')
+      .map((node) => node.slug);
+
+    const primaryText = relatedWorks.find((item) => item.type === 'texto');
+    const primaryAnalysis = relatedWorks.find((item) => item.type === 'analise');
+    const primaryTrack = relatedWorks.find((item) => item.type === 'trilha');
+
+    const primaryCta = primaryText
+      ? { label: 'Ler obra completa', href: primaryText.href }
+      : primaryAnalysis
+        ? { label: 'Ler guia relacionado', href: primaryAnalysis.href }
+        : primaryTrack
+          ? { label: 'Explorar trilha relacionada', href: primaryTrack.href }
+          : concepts[0]
+            ? { label: `Ver conceito: ${concepts[0].title}`, href: concepts[0].href }
+            : null;
+
+    return {
+      slug: entry.id,
+      year: entry.data.ano,
+      endYear: entry.data.ano_fim,
+      title: entry.data.titulo,
+      shortTitle: entry.data.titulo_curto ?? entry.data.titulo,
+      subtitle:
+        entry.data.subtitulo ??
+        (entry.data.trilha_temporal === 'teorico' ? 'Elaboração teórica' : 'Marco histórico'),
+      summary: entry.data.resumo,
+      track: entry.data.trilha_temporal,
+      category: entry.data.categoria_principal,
+      categoryTitle: cat.title,
+      categoryShortTitle: cat.shortTitle,
+      token: cat.token,
+      publicationPlace: entry.data.local_publicacao ?? String(entry.data.ano),
+      highlightConcept:
+        entry.data.conceito_destaque ?? concepts.map((c) => c.title).join(' · ') ?? cat.title,
+      impact: entry.data.impacto ?? cat.description,
+      concepts,
+      relatedWorks,
+      relatedTimelineSlugs,
+      primaryCta,
+      isotype:
+        entry.data.explorador_isotype ??
+        buildFallbackIsotype(
+          `${entry.data.ano} · ${entry.data.titulo_curto ?? entry.data.titulo}`,
+          entry.data.trilha_temporal,
+          cat.title,
+        ),
+    };
+  }),
+);
+
+const firstYear = milestones[0]?.year ?? 1845;
+const lastYear = milestones[milestones.length - 1]?.year ?? 1961;
+---
+
+<BaseLayout
+  title="Linha do Tempo Dialética — Estude Marxismo"
+  description="Marcos teóricos e lutas sociais sincronizados em grid editorial suíço com Explorador ISOTYPE interativo."
+>
+  <SiteHeader />
+
+  <main
+    id="conteudo"
+    data-pagefind-body
+    data-pagefind-filter="tipo:Linha do Tempo"
+    data-pagefind-meta="title:Linha do Tempo Dialética, tipo:Linha do Tempo, autor:Equipe Estude Marxismo"
+    class="mx-auto max-w-[90rem] px-4 pt-8 pb-20 lg:px-8"
+  >
+    <span class="sr-only" data-pagefind-filter="autor:Equipe Estude Marxismo">
+      Equipe Estude Marxismo
+    </span>
+    <span class="sr-only" data-pagefind-filter="categoria:História & Movimentos">
+      História &amp; Movimentos
+    </span>
+    <span class="sr-only" data-pagefind-filter="nivel:Iniciante">Iniciante</span>
+
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Linha do Tempo Dialética', href: '/linha-do-tempo/' },
+      ]}
+    />
+
+    <header class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          {firstYear} — {lastYear} · Cartografia Cronológica
+        </p>
+        <h1
+          class="mt-2 font-display text-3xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl lg:text-[2.75rem]"
+        >
+          Linha do Tempo Dialética
+        </h1>
+        <p class="mt-2 max-w-2xl font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+          História do Pensamento e das Lutas Sociais: acompanhe em paralelo como obras clássicas e
+          acontecimentos históricos se respondem mutuamente.
+        </p>
+      </div>
+    </header>
+
+    <DialecticalTimeline client:load milestones={milestones} />
+
+    {/* Referência estática leve para busca e leitores sem JS */}
+    <noscript>
+      <section class="mt-8 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-6">
+        <h2 class="font-display text-xl font-semibold text-[var(--color-ink)]">
+          Índice completo de marcos ({milestones.length})
+        </h2>
+        <ol class="mt-4 space-y-3">
+          {
+            milestones.map((m) => (
+              <li class="border-b border-[var(--color-border)] pb-3 last:border-b-0">
+                <p class="font-mono text-xs text-[var(--color-ink-muted)]">
+                  {m.year} · {m.track === 'teorico' ? 'Marco Teórico' : 'Marco Histórico'} ·{' '}
+                  {m.categoryTitle}
+                </p>
+                <p class="font-display text-lg font-semibold text-[var(--color-ink)]">{m.title}</p>
+                <p class="font-serif text-sm text-[var(--color-ink-secondary)]">{m.summary}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </noscript>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

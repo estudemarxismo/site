@@ -1,0 +1,46 @@
+{
+  "ano": 1929,
+  "ano_fim": 1935,
+  "titulo": "Cadernos do Cárcere",
+  "titulo_curto": "Cadernos do Cárcere",
+  "subtitulo": "Antonio Gramsci",
+  "local_publicacao": "Turi, Itália, 1929–1935",
+  "conceito_destaque": "Hegemonia, Sociedade Civil & Guerra de Posição",
+  "impacto": "Renovação da teoria política e da crítica cultural",
+  "trilha_temporal": "teorico",
+  "resumo": "Redigidos sob o cárcere fascista, os 33 cadernos de Gramsci ampliam o conceito marxista de Estado ao mostrar como a dominação combina coerção estatal e direção cultural/ideológica na sociedade civil.",
+  "idioma": "pt-br",
+  "categoria_principal": "teoria-critica",
+  "conceitos_chave": ["luta-de-classes", "fetichismo"],
+  "relacionados": ["marxismo-no-seculo-xx", "1929-grande-depressao"],
+  "explorador_isotype": {
+    "variant": "sequence",
+    "titulo_explorador": "1929 · Cadernos do Cárcere — Estado Integral e Hegemonia",
+    "etapas": [
+      {
+        "rotulo": "Sociedade Política",
+        "subrotulo": "Coerção e aparelho estatal",
+        "icone": "scale",
+        "nota": "Aparatos jurídicos, administrativos e policiais que asseguram a ordem institucional em momentos de crise."
+      },
+      {
+        "rotulo": "Sociedade Civil",
+        "subrotulo": "Consenso e cultura",
+        "icone": "book",
+        "nota": "Escolas, sindicatos, imprensa e associações onde se disputa o senso comum e a direção moral e intelectual."
+      },
+      {
+        "rotulo": "Hegemonia",
+        "subrotulo": "Guerra de posição",
+        "icone": "assembly",
+        "nota": "Construção paciente de um novo bloco histórico capaz de articular alianças populares antes e depois da ruptura."
+      }
+    ]
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

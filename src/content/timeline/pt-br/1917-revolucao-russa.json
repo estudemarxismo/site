@@ -1,12 +1,37 @@
 {
   "ano": 1917,
   "titulo": "Revolução Russa de Outubro",
+  "titulo_curto": "Revolução Russa",
+  "subtitulo": "Sovietes Operários e Camponeses",
+  "local_publicacao": "Petrogrado, out. 1917",
+  "conceito_destaque": "Duplo Poder & Sovietes",
+  "impacto": "Reconfiguração das lutas sociais e do marxismo no século XX",
   "trilha_temporal": "historico",
-  "resumo": "Conselhos operários e camponeses (sovietes) assumem o poder na Rússia, reconfigurando os debates teóricos e políticos do século XX.",
+  "resumo": "Conselhos operários, camponeses e de soldados (sovietes) derrubam o Governo Provisório sob as palavras de ordem de paz, terra e pão, abrindo a primeira experiência duradoura de ruptura anticapitalista.",
   "idioma": "pt-br",
   "categoria_principal": "historia-movimentos",
   "conceitos_chave": ["luta-de-classes", "modo-de-producao"],
-  "relacionados": ["manifesto-do-partido-comunista"],
+  "relacionados": ["manifesto-do-partido-comunista", "1917-o-estado-e-a-revolucao"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1917 · Revolução Russa — A Crise do Duplo Poder",
+    "relacao": "Disputa de legitimidade entre fevereiro e outubro de 1917",
+    "polo_a": {
+      "rotulo": "Governo Provisório",
+      "subrotulo": "Continuidade na guerra",
+      "quantidade": 2,
+      "icone": "scale",
+      "nota": "Mantém o país na Primeira Guerra Mundial e adia a reforma agrária, perdendo apoio nas fábricas, aldeias e trincheiras."
+    },
+    "polo_b": {
+      "rotulo": "Sovietes",
+      "subrotulo": "Operários, camponeses e soldados",
+      "quantidade": 6,
+      "icone": "assembly",
+      "nota": "Conselhos populares deliberativos que articulam o fim da guerra, a redistribuição de terras e o controle operário da produção."
+    },
+    "sintese": "O impasse do duplo poder resolve-se em outubro quando o Congresso dos Sovietes assume o poder, irradiando debates estratégicos para todo o movimento operário internacional."
+  },
   "status": "publicado",
   "licenca": "CC BY-SA 4.0",
   "fonte_nome": "Autoral — Estude Marxismo",

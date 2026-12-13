@@ -1,0 +1,41 @@
+{
+  "ano": 1865,
+  "titulo": "Salário, Preço e Lucro",
+  "titulo_curto": "Salário, Preço e Lucro",
+  "subtitulo": "Karl Marx",
+  "local_publicacao": "Londres, jun. 1865 (AIT)",
+  "conceito_destaque": "Valor da Força de Trabalho vs. Lucro",
+  "impacto": "Fundamento econômico da luta sindical",
+  "trilha_temporal": "teorico",
+  "resumo": "Relatório apresentado por Marx ao Conselho Geral da Associação Internacional dos Trabalhadores refutando a tese de que aumentos salariais seriam inúteis, ao demonstrar que o lucro provém do trabalho não pago.",
+  "idioma": "pt-br",
+  "categoria_principal": "economia-politica",
+  "conceitos_chave": ["valor-de-troca", "mais-valia", "tempo-de-trabalho-socialmente-necessario"],
+  "relacionados": ["salario-preco-e-lucro", "o-capital-a-mercadoria", "1867-o-capital-livro-1"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1865 · Salário, Preço e Lucro — Divisão do Valor Novo",
+    "relacao": "Partilha conflituosa do valor criado pelo trabalho",
+    "polo_a": {
+      "rotulo": "Salário",
+      "subrotulo": "Valor da força de trabalho",
+      "quantidade": 4,
+      "icone": "worker",
+      "nota": "Cobre os meios de subsistência historicamente determinados; aumentar o salário reduz a parcela do lucro sem elevar automaticamente os preços."
+    },
+    "polo_b": {
+      "rotulo": "Lucro / Mais-Valia",
+      "subrotulo": "Trabalho excedente apropriado",
+      "quantidade": 4,
+      "icone": "scale",
+      "nota": "Origina-se da venda da mercadoria pelo seu valor real, contendo tempo de trabalho pelo qual o trabalhador não recebeu equivalente."
+    },
+    "sintese": "O limite entre salário e lucro não é uma lei natural imutável: depende diretamente da correlação de forças e da organização coletiva da classe trabalhadora."
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

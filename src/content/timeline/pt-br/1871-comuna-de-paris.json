@@ -1,12 +1,37 @@
 {
   "ano": 1871,
   "titulo": "Comuna de Paris",
+  "titulo_curto": "Comuna de Paris",
+  "subtitulo": "Autogoverno Operário",
+  "local_publicacao": "Paris, mar.–mai. 1871",
+  "conceito_destaque": "Mandato Revogável & Democracia Operária",
+  "impacto": "Primeira forma política de poder da classe trabalhadora",
   "trilha_temporal": "historico",
-  "resumo": "Primeira experiência histórica de autogoverno operário em Paris, analisada por Marx em A Guerra Civil na França.",
+  "resumo": "Durante 72 dias, trabalhadores parisienses assumem o governo da cidade, instituem mandato revogável, equiparação salarial ao salário operário e controle social de oficinas — lição central analisada por Marx em A Guerra Civil na França.",
   "idioma": "pt-br",
   "categoria_principal": "historia-movimentos",
   "conceitos_chave": ["luta-de-classes"],
-  "relacionados": ["manifesto-do-partido-comunista"],
+  "relacionados": ["manifesto-do-partido-comunista", "1917-o-estado-e-a-revolucao"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1871 · Comuna de Paris — Ruptura com o Estado Burocrático",
+    "relacao": "Substituição institucional durante os 72 dias da Comuna",
+    "polo_a": {
+      "rotulo": "Estado Burocrático",
+      "subrotulo": "Exército permanente e castas",
+      "quantidade": 3,
+      "icone": "scale",
+      "nota": "Aparelho separado da população, com cargos vitalícios, polícia permanente e privilégios salariais acima do trabalho social."
+    },
+    "polo_b": {
+      "rotulo": "Comuna Operária",
+      "subrotulo": "Delegados revogáveis",
+      "quantidade": 6,
+      "icone": "assembly",
+      "nota": "Representantes eleitos por bairro, revogáveis a qualquer momento, remunerados como operários e integrando funções executivas e legislativas."
+    },
+    "sintese": "A classe operária não pode simplesmente tomar posse da máquina estatal pronta e pô-la em movimento para seus próprios fins: precisa construir formas democráticas novas."
+  },
   "status": "publicado",
   "licenca": "CC BY-SA 4.0",
   "fonte_nome": "Autoral — Estude Marxismo",

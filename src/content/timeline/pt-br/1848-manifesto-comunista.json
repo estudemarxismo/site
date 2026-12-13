@@ -1,12 +1,37 @@
 {
   "ano": 1848,
   "titulo": "Publicação do Manifesto do Partido Comunista",
+  "titulo_curto": "Manifesto Comunista",
+  "subtitulo": "Marx & Engels",
+  "local_publicacao": "Londres, fev. 1848",
+  "conceito_destaque": "Luta de Classes & Modo de Produção",
+  "impacto": "Síntese programática do materialismo histórico",
   "trilha_temporal": "teorico",
-  "resumo": "Marx e Engels publicam em Londres a síntese programática do materialismo histórico às vésperas da Primavera dos Povos.",
+  "resumo": "Marx e Engels publicam em Londres a síntese programática do materialismo histórico às vésperas da Primavera dos Povos, expondo a dinâmica histórica entre burguesia e proletariado.",
   "idioma": "pt-br",
   "categoria_principal": "materialismo-historico",
   "conceitos_chave": ["luta-de-classes", "modo-de-producao"],
-  "relacionados": ["manifesto-do-partido-comunista"],
+  "relacionados": ["manifesto-do-partido-comunista", "1848-revolucoes-europeias"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1848 · Manifesto Comunista — Polarização de Classes",
+    "relacao": "Contradição estrutural na sociedade capitalista",
+    "polo_a": {
+      "rotulo": "Burguesia",
+      "subrotulo": "Propriedade dos meios de produção",
+      "quantidade": 2,
+      "icone": "factory",
+      "nota": "Concentra fábricas, terras, bancos e controle sobre o produto social, revolucionando continuamente as forças produtivas."
+    },
+    "polo_b": {
+      "rotulo": "Proletariado",
+      "subrotulo": "Força de trabalho assalariada",
+      "quantidade": 6,
+      "icone": "worker",
+      "nota": "Sem meios próprios de produção, vende sua força de trabalho e se organiza coletivamente como classe nos centros industriais."
+    },
+    "sintese": "A história de toda sociedade até hoje tem sido a história das lutas de classes: as relações de propriedade tornam-se travas ao desenvolvimento social e abrem época de transformação."
+  },
   "status": "publicado",
   "licenca": "CC BY-SA 4.0",
   "fonte_nome": "Autoral — Estude Marxismo",

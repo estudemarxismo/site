@@ -1,0 +1,42 @@
+{
+  "ano": 1955,
+  "ano_fim": 1975,
+  "titulo": "Conferência de Bandung & Lutas Anticoloniais",
+  "titulo_curto": "Bandung & Descolonização",
+  "subtitulo": "Libertação no Sul Global",
+  "local_publicacao": "Bandung / África e Ásia, 1955–1975",
+  "conceito_destaque": "Imperialismo & Autodeterminação dos Povos",
+  "impacto": "Deslocamento do eixo revolucionário para o mundo colonial",
+  "trilha_temporal": "historico",
+  "resumo": "A Conferência Afro-Asiática de Bandung articula a solidariedade anticolonial em meio às lutas de independência na Argélia, Vietnã, Cuba e África lusófona, colocando a questão nacional e racial no centro do marxismo.",
+  "idioma": "pt-br",
+  "categoria_principal": "questao-nacional-colonial",
+  "conceitos_chave": ["modo-de-producao", "luta-de-classes"],
+  "relacionados": ["1961-os-condenados-da-terra", "marxismo-no-seculo-xx"],
+  "explorador_isotype": {
+    "variant": "polarity",
+    "titulo_explorador": "1955 · Bandung & Descolonização — Centro Imperial vs. Sul Global",
+    "relacao": "Divisão internacional desigual do trabalho sob o colonialismo",
+    "polo_a": {
+      "rotulo": "Metrópoles Imperiais",
+      "subrotulo": "Extração e monopólio industrial",
+      "quantidade": 2,
+      "icone": "factory",
+      "nota": "Concentram capitais, finanças e manufatura de alto valor a partir da drenagem histórica de trabalho e matérias-primas coloniais."
+    },
+    "polo_b": {
+      "rotulo": "Povos em Libertação",
+      "subrotulo": "Soberania e reforma social",
+      "quantidade": 6,
+      "icone": "globe",
+      "nota": "Articulam independência política, recuperação dos recursos naturais e transformação social contra a subordinação colonial."
+    },
+    "sintese": "A acumulação capitalista em escala mundial conecta diretamente a exploração nas fábricas metropolitanas à dominação colonial e semicolonial na periferia."
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

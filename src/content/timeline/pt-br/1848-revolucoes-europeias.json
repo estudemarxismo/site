@@ -1,0 +1,45 @@
+{
+  "ano": 1848,
+  "titulo": "Revoluções Europeias (Primavera dos Povos)",
+  "titulo_curto": "Revoluções Europeias",
+  "subtitulo": "Primavera dos Povos",
+  "local_publicacao": "França, Alemanha, Áustria e Itália, 1848",
+  "conceito_destaque": "Insurreição Operária & Democracia",
+  "impacto": "Entrada independente da classe operária na cena política",
+  "trilha_temporal": "historico",
+  "resumo": "Onda revolucionária continental que abalou monarquias absolutistas na Europa e revelou, especialmente nas jornadas de junho em Paris, o antagonismo aberto entre a burguesia liberal e o proletariado urbano.",
+  "idioma": "pt-br",
+  "categoria_principal": "historia-movimentos",
+  "conceitos_chave": ["luta-de-classes"],
+  "relacionados": ["manifesto-do-partido-comunista", "1848-manifesto-comunista"],
+  "explorador_isotype": {
+    "variant": "sequence",
+    "titulo_explorador": "1848 · Revoluções Europeias — Da Crise às Barricadas",
+    "etapas": [
+      {
+        "rotulo": "Crise Material",
+        "subrotulo": "1846–1847",
+        "icone": "scale",
+        "nota": "Fome agrária, colapso comercial e desemprego fabril tensionam simultaneamente cidades e campos em toda a Europa."
+      },
+      {
+        "rotulo": "Barricadas",
+        "subrotulo": "Fev.–Mar. 1848",
+        "icone": "barricade",
+        "nota": "Levantes derrubam a monarquia na França e forçam assembleias constituintes em Berlim, Viena e na península itálica."
+      },
+      {
+        "rotulo": "Divisor de Classes",
+        "subrotulo": "Junho de 1848",
+        "icone": "assembly",
+        "nota": "A repressão aos operários parisienses mostra que a emancipação trabalhadora exige projeto político próprio."
+      }
+    ]
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}

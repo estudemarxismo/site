@@ -1,0 +1,49 @@
+{
+  "ano": 1917,
+  "titulo": "O Estado e a Revolução",
+  "titulo_curto": "O Estado e a Revolução",
+  "subtitulo": "V. I. Lênin",
+  "local_publicacao": "Finlândia / Petrogrado, ago.–set. 1917",
+  "conceito_destaque": "Teoria Marxista do Estado",
+  "impacto": "Recuperação da crítica do Estado à luz da Comuna",
+  "trilha_temporal": "teorico",
+  "resumo": "Escrito na clandestinidade entre as revoluções de fevereiro e outubro de 1917, retoma os textos de Marx e Engels sobre a Comuna de Paris para analisar o caráter de classe do Estado e a transição para a democracia dos conselhos.",
+  "idioma": "pt-br",
+  "categoria_principal": "materialismo-historico",
+  "conceitos_chave": ["luta-de-classes", "modo-de-producao"],
+  "relacionados": [
+    "manifesto-do-partido-comunista",
+    "1871-comuna-de-paris",
+    "1917-revolucao-russa"
+  ],
+  "explorador_isotype": {
+    "variant": "sequence",
+    "titulo_explorador": "1917 · O Estado e a Revolução — Dinâmica Histórica do Estado",
+    "etapas": [
+      {
+        "rotulo": "Estado de Classe",
+        "subrotulo": "Irreconciliabilidade",
+        "icone": "scale",
+        "nota": "O Estado surge onde e quando os antagonismos de classe não podem ser conciliados, funcionando como instrumento de dominação."
+      },
+      {
+        "rotulo": "Democracia dos Conselhos",
+        "subrotulo": "Ruptura tipo Comuna",
+        "icone": "assembly",
+        "nota": "Substituição da burocracia permanente por delegados revogáveis e controle direto dos produtores sobre a administração."
+      },
+      {
+        "rotulo": "Extinção do Estado",
+        "subrotulo": "Sociedade sem classes",
+        "icone": "worker",
+        "nota": "Com o desaparecimento gradual das classes sociais, o governo sobre pessoas dá lugar à administração coletiva das coisas."
+      }
+    ]
+  },
+  "status": "publicado",
+  "licenca": "CC BY-SA 4.0",
+  "fonte_nome": "Autoral — Estude Marxismo",
+  "tradutores": [],
+  "transcritores_mia": [],
+  "revisao_direitos_autorais": true
+}
