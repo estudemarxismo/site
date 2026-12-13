@@ -21,10 +21,11 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
     await expect(rail).toContainText('Marcos Teóricos');
     await expect(rail).toContainText('Marcos Históricos');
 
-    // Estado inicial conforme mockup: 1867 · O Capital Vol. I selecionado com Explorador ISOTYPE de jornada 12h
+    // Estado inicial conforme mockup: 1867 · O Capital Vol. I selecionado com Síntese Visual de jornada 12h
     const explorer = page.getByTestId('isotype-explorer-panel');
     await expect(explorer).toBeVisible();
     await expect(explorer).toHaveAttribute('data-active-milestone', '1867-o-capital-livro-1');
+    await expect(explorer).toContainText('Síntese Visual');
     await expect(explorer).toContainText('1867 · O Capital — Jornada de Trabalho e Mais-Valia');
     await expect(explorer.getByTestId('isotype-explorer-workday')).toBeVisible();
     await expect(explorer.getByTestId('explorer-primary-cta')).toHaveAttribute(
@@ -32,20 +33,30 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
       '/estudo/o-capital-a-mercadoria/',
     );
 
-    // Clicar em 1848 Manifesto Comunista atualiza o Explorador e destaca o par dialético (1848 Revoluções Europeias)
+    // Clicar diretamente na metade direita do esquema SVG destaca Mais-Valia e atualiza o quadro explicativo
+    await explorer.getByTestId('workday-zone-surplus').click();
+    await expect(explorer.getByTestId('visual-synthesis-callout')).toContainText(
+      'apropriado pelo capital como mais-valia',
+    );
+
+    // Clicar em 1848 Manifesto Comunista atualiza a Síntese Visual e destaca o par dialético (1848 Revoluções Europeias)
     const manifestoCard = rail.locator('[data-milestone-slug="1848-manifesto-comunista"]');
     await manifestoCard.click();
     await expect(explorer).toHaveAttribute('data-active-milestone', '1848-manifesto-comunista');
     await expect(explorer.getByTestId('isotype-explorer-polarity')).toBeVisible();
+    await explorer.getByTestId('polarity-pole-b').click();
+    await expect(explorer.getByTestId('visual-synthesis-callout')).toContainText('Proletariado');
     await expect(
       rail.locator('[data-milestone-slug="1848-revolucoes-europeias"]'),
     ).toHaveAttribute('data-synced', 'true');
 
-    // Navegação por teclado (ArrowRight) avança para o par histórico 1848 Revoluções Europeias
+    // Navegação por teclado (ArrowRight) avança para o par histórico 1848 Revoluções Europeias e permite clicar nas etapas do SVG
     await manifestoCard.focus();
     await page.keyboard.press('ArrowRight');
     await expect(explorer).toHaveAttribute('data-active-milestone', '1848-revolucoes-europeias');
     await expect(explorer.getByTestId('isotype-explorer-sequence')).toBeVisible();
+    await explorer.getByTestId('sequence-step-1').click();
+    await expect(explorer.getByTestId('visual-synthesis-callout')).toContainText('Barricadas');
   });
 
   test('desktop: arrastar o trilho horizontal acompanha o cursor em tempo real 1:1 sem saltos nem clique acidental', async ({

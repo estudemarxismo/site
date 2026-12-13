@@ -50,7 +50,7 @@ function ExplorerPanelBody({
         <div>
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
             <span style={{ color: catText }}>
-              Explorador ISOTYPE · {milestone.categoryTitle}
+              Síntese Visual · {milestone.categoryTitle}
             </span>
             <span
               aria-hidden="true"
@@ -962,7 +962,7 @@ export function DialecticalTimeline({ milestones }: Props) {
             initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-            aria-label={`Explorador ISOTYPE: ${activeMilestone.title}`}
+            aria-label={`Síntese Visual: ${activeMilestone.title}`}
             data-testid="isotype-explorer-panel"
             data-active-milestone={activeMilestone.slug}
             className="mt-5 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-6 shadow-[var(--shadow-card)] lg:p-8"

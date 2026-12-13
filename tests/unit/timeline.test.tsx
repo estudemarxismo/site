@@ -229,17 +229,24 @@ describe('DialecticalTimeline component (Issue #12)', () => {
 
     const explorer = screen.getByTestId('isotype-explorer-panel');
     expect(explorer).toHaveAttribute('data-active-milestone', '1867-o-capital-livro-1');
+    expect(explorer.textContent).toContain('Síntese Visual');
     expect(within(explorer).getByTestId('isotype-explorer-workday')).toBeTruthy();
     expect(within(explorer).getByTestId('explorer-primary-cta').getAttribute('href')).toBe(
       '/estudo/o-capital-a-mercadoria/',
     );
 
-    // Interação dentro do Explorador ISOTYPE (destacar Mais-Valia)
-    const maisValiaBtn = within(explorer).getByRole('button', { name: /Mais-Valia \(6h\)/i });
-    fireEvent.click(maisValiaBtn);
-    expect(maisValiaBtn.getAttribute('aria-pressed')).toBe('true');
+    // Clicar diretamente na zona direita (Mais-Valia) do esquema SVG atualiza o destaque e o card explicativo
+    const surplusZone = within(explorer).getByTestId('workday-zone-surplus');
+    fireEvent.click(surplusZone);
+    expect(surplusZone.getAttribute('aria-pressed')).toBe('true');
+    expect(within(explorer).getByTestId('visual-synthesis-callout').textContent).toContain(
+      'apropriado pelo capital como mais-valia',
+    );
+    // Pressionar Enter novamente no elemento SVG restaura a visão completa
+    fireEvent.keyDown(surplusZone, { key: 'Enter' });
+    expect(surplusZone.getAttribute('aria-pressed')).toBe('false');
 
-    // Seleciona marco 1848 (Manifesto) na trilha desktop e confirma par dialético + diagrama polarity
+    // Seleciona marco 1848 (Manifesto) na trilha desktop e confirma par dialético + clique direto no polo SVG
     const desktopRail = screen.getByTestId('timeline-desktop-rail');
     const manifestoBtn = desktopRail.querySelector<HTMLButtonElement>(
       '[data-milestone-slug="1848-manifesto-comunista"]',
@@ -250,16 +257,20 @@ describe('DialecticalTimeline component (Issue #12)', () => {
     const updatedExplorer = screen.getByTestId('isotype-explorer-panel');
     expect(updatedExplorer).toHaveAttribute('data-active-milestone', '1848-manifesto-comunista');
     expect(within(updatedExplorer).getByTestId('isotype-explorer-polarity')).toBeTruthy();
-
-    // Navegação por teclado (ArrowRight) vai para 1848 Revoluções Europeias (diagrama sequence)
-    fireEvent.keyDown(manifestoBtn!, { key: 'ArrowRight' });
-    expect(screen.getByTestId('isotype-explorer-panel')).toHaveAttribute(
-      'data-active-milestone',
-      '1848-revolucoes-europeias',
+    fireEvent.click(within(updatedExplorer).getByTestId('polarity-pole-a'));
+    expect(within(updatedExplorer).getByTestId('visual-synthesis-callout').textContent).toContain(
+      'Controla o capital produtivo',
     );
-    expect(
-      within(screen.getByTestId('isotype-explorer-panel')).getByTestId('isotype-explorer-sequence'),
-    ).toBeTruthy();
+
+    // Navegação por teclado (ArrowRight) vai para 1848 Revoluções Europeias (diagrama sequence) e clica na etapa 02
+    fireEvent.keyDown(manifestoBtn!, { key: 'ArrowRight' });
+    const seqExplorer = screen.getByTestId('isotype-explorer-panel');
+    expect(seqExplorer).toHaveAttribute('data-active-milestone', '1848-revolucoes-europeias');
+    expect(within(seqExplorer).getByTestId('isotype-explorer-sequence')).toBeTruthy();
+    fireEvent.click(within(seqExplorer).getByTestId('sequence-step-1'));
+    expect(within(seqExplorer).getByTestId('visual-synthesis-callout').textContent).toContain(
+      'Levantes populares derrubam monarquias',
+    );
 
     // Filtro por categoria Economia mostra apenas 1 marco e atualiza o contador
     fireEvent.click(screen.getByRole('button', { name: /^Economia$/i }));

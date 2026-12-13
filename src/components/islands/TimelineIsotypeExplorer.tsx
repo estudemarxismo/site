@@ -1,10 +1,17 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type {
   CategoryToken,
   IsotypeIconKind,
   TimelineIsotypeConfig,
 } from '../../lib/content-schemas';
+
+function handleSvgKeyDown(event: KeyboardEvent<SVGGElement>, action: () => void) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    action();
+  }
+}
 
 interface Props {
   config: TimelineIsotypeConfig;
@@ -103,6 +110,38 @@ function IsotypeGlyph({
   }
 }
 
+function ExplanationCallout({
+  eyebrow,
+  title,
+  body,
+  accentColor,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  accentColor: string;
+}) {
+  return (
+    <div
+      aria-live="polite"
+      data-testid="visual-synthesis-callout"
+      style={{ borderLeftColor: accentColor }}
+      className="rounded-sm border border-[var(--color-border)] border-l-4 bg-[var(--color-bg-subtle)]/75 px-3.5 py-2.5 transition-colors duration-[var(--duration-micro)]"
+    >
+      <p
+        className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase"
+        style={{ color: accentColor }}
+      >
+        {eyebrow}
+      </p>
+      <p className="mt-0.5 font-sans text-xs font-semibold text-[var(--color-ink)]">{title}</p>
+      <p className="mt-1 font-sans text-xs leading-relaxed text-[var(--color-ink-secondary)]">
+        {body}
+      </p>
+    </div>
+  );
+}
+
 function WorkdayDiagram({
   config,
   reduced,
@@ -111,7 +150,8 @@ function WorkdayDiagram({
   reduced: boolean;
 }) {
   const [focus, setFocus] = useState<'all' | 'necessary' | 'surplus'>('all');
-  const transition = { duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] as const };
+  const [hovered, setHovered] = useState<'necessary' | 'surplus' | null>(null);
+  const transition = { duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] as const };
 
   const total = config.total_horas;
   const necessary = config.horas_necessarias;
@@ -119,59 +159,131 @@ function WorkdayDiagram({
 
   const startX = 24;
   const gap = 4;
+  const centerGap = 18;
   const totalWidth = 572;
-  const cellWidth = (totalWidth - gap * (total - 1)) / total;
-  const dividerX = startX + necessary * (cellWidth + gap) - gap / 2;
+  const cellWidth = (totalWidth - gap * (total - 2) - centerGap) / total;
+  const leftEndX = startX + necessary * cellWidth + (necessary - 1) * gap;
+  const dividerX = leftEndX + centerGap / 2;
+  const rightStartX = leftEndX + centerGap;
+  const rightEndX = startX + totalWidth;
 
-  const leftCenterX = startX + (necessary * (cellWidth + gap) - gap) / 2;
-  const rightStartX = startX + necessary * (cellWidth + gap);
-  const rightCenterX = rightStartX + (surplus * (cellWidth + gap) - gap) / 2;
+  const leftBoxX = startX - 8;
+  const leftBoxWidth = leftEndX + 6 - leftBoxX;
+  const rightBoxX = rightStartX - 6;
+  const rightBoxWidth = rightEndX + 8 - rightBoxX;
 
-  const necessaryOpacity = focus === 'surplus' ? 0.28 : 1;
-  const surplusOpacity = focus === 'necessary' ? 0.28 : 1;
+  const necessaryOpacity = focus === 'surplus' ? 0.24 : 1;
+  const surplusOpacity = focus === 'necessary' ? 0.24 : 1;
 
-  const activeCaption =
+  const callout =
     focus === 'necessary'
-      ? `${config.rotulo_necessario}: ${config.subrotulo_necessario} (${config.legenda_pago}).`
+      ? {
+          eyebrow: `Parte 1 · 1h a ${necessary}h (${config.legenda_pago})`,
+          title: config.rotulo_necessario,
+          body: `Durante as primeiras ${necessary} horas, o trabalhador cria o valor equivalente ao seu salário — o necessário para custear sua subsistência e reproduzir a própria força de trabalho.`,
+          color: 'var(--cat-economia-text)',
+        }
       : focus === 'surplus'
-        ? `${config.rotulo_excedente}: ${config.subrotulo_excedente} (${config.legenda_nao_pago}).`
-        : `Jornada dividida em ${necessary}h de trabalho pago e ${surplus}h de trabalho excedente apropriado como mais-valia.`;
+        ? {
+            eyebrow: `Parte 2 · ${necessary + 1}h a ${total}h (${config.legenda_nao_pago})`,
+            title: config.rotulo_excedente,
+            body: `Nas ${surplus} horas seguintes, o trabalho segue gerando valor novo sem receber equivalente em salário. Esse tempo excedente não pago é apropriado pelo capital como mais-valia.`,
+            color: 'var(--cat-materialismo-text)',
+          }
+        : {
+            eyebrow: `Visão completa · Jornada de ${total} horas`,
+            title: 'Como a jornada produz mais-valia',
+            body: `O trabalhador vende sua força de trabalho por ${total}h, mas reproduz o valor do próprio salário em ${necessary}h. Clique em qualquer metade do esquema para isolar cada etapa (clique novamente para voltar à visão completa).`,
+            color: 'var(--color-ink)',
+          };
+
+  const toggleNecessary = () => setFocus((prev) => (prev === 'necessary' ? 'all' : 'necessary'));
+  const toggleSurplus = () => setFocus((prev) => (prev === 'surplus' ? 'all' : 'surplus'));
 
   return (
-    <div data-testid="isotype-explorer-workday">
+    <div data-testid="isotype-explorer-workday" className="space-y-3">
       <div className="rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-3 sm:p-4">
+        <p className="mb-2 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
+          Clique nas metades do esquema para inspecionar cada parte
+        </p>
         <svg
           viewBox="0 0 620 228"
           className="h-auto w-full select-none"
-          role="img"
-          aria-label={`Diagrama ISOTYPE: ${config.titulo_explorador}. ${config.legenda_pago} e ${config.legenda_nao_pago}.`}
+          role="group"
+          aria-label={`Síntese visual: ${config.titulo_explorador}. ${config.legenda_pago} e ${config.legenda_nao_pago}.`}
         >
           <title>{config.titulo_explorador}</title>
 
           {/* Subtle Swiss grid behind hours */}
-          {Array.from({ length: total + 1 }).map((_, idx) => {
+          {Array.from({ length: necessary + 1 }).map((_, idx) => {
             const gx = startX + idx * (cellWidth + gap) - gap / 2;
             return (
               <line
-                key={`grid-${idx}`}
+                key={`grid-left-${idx}`}
                 x1={gx}
                 y1="56"
                 x2={gx}
                 y2="196"
                 stroke="var(--color-border)"
-                strokeWidth={idx === necessary ? '1.5' : '0.75'}
-                strokeDasharray={idx === necessary ? undefined : '2 3'}
+                strokeWidth="0.75"
+                strokeDasharray="2 3"
+              />
+            );
+          })}
+          {Array.from({ length: surplus + 1 }).map((_, idx) => {
+            const gx = rightStartX + idx * (cellWidth + gap) - gap / 2;
+            return (
+              <line
+                key={`grid-right-${idx}`}
+                x1={gx}
+                y1="56"
+                x2={gx}
+                y2="196"
+                stroke="var(--color-border)"
+                strokeWidth="0.75"
+                strokeDasharray="2 3"
               />
             );
           })}
 
-          {/* Bracket Trabalho Necessário */}
+          {/* Zona interativa esquerda: Trabalho Necessário */}
           <motion.g
+            data-testid="workday-zone-necessary"
+            role="button"
+            tabIndex={0}
+            aria-pressed={focus === 'necessary'}
             animate={{ opacity: necessaryOpacity }}
             transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'necessary' ? 'all' : 'necessary'))}
+            className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            onMouseEnter={() => setHovered('necessary')}
+            onMouseLeave={() => setHovered((prev) => (prev === 'necessary' ? null : prev))}
+            onClick={toggleNecessary}
+            onKeyDown={(e) => handleSvgKeyDown(e, toggleNecessary)}
           >
+            <rect
+              x={leftBoxX}
+              y="6"
+              width={leftBoxWidth}
+              height="214"
+              rx="4"
+              fill={
+                focus === 'necessary'
+                  ? 'color-mix(in srgb, var(--cat-economia-bg) 9%, transparent)'
+                  : hovered === 'necessary'
+                    ? 'color-mix(in srgb, var(--cat-economia-bg) 5%, transparent)'
+                    : 'transparent'
+              }
+              stroke={
+                focus === 'necessary'
+                  ? 'var(--cat-economia-text)'
+                  : hovered === 'necessary'
+                    ? 'color-mix(in srgb, var(--cat-economia-text) 55%, transparent)'
+                    : 'transparent'
+              }
+              strokeWidth={focus === 'necessary' ? '1.75' : '1'}
+              strokeDasharray={focus === 'necessary' ? undefined : '4 3'}
+            />
+
             <path
               d={`M ${startX + 16} 46 L ${startX + 16} 24 L ${startX + 34} 24`}
               fill="none"
@@ -197,15 +309,91 @@ function WorkdayDiagram({
             >
               {config.subrotulo_necessario}
             </text>
+
+            {Array.from({ length: necessary }).map((_, idx) => {
+              const bx = startX + idx * (cellWidth + gap);
+              return (
+                <g key={`hour-nec-${idx}`}>
+                  <text
+                    x={bx + cellWidth / 2}
+                    y="70"
+                    textAnchor="middle"
+                    fill="var(--color-ink-secondary)"
+                    fontSize="11.5"
+                    fontWeight="500"
+                    fontFamily="IBM Plex Mono, monospace"
+                    aria-hidden="true"
+                  >
+                    {idx + 1}h
+                  </text>
+                  <rect
+                    x={bx}
+                    y="80"
+                    width={cellWidth}
+                    height="48"
+                    rx="1.5"
+                    fill="var(--cat-economia-text)"
+                  />
+                  <IsotypeGlyph
+                    kind="worker"
+                    x={bx + cellWidth / 2 - 11}
+                    y={152}
+                    fill="var(--cat-economia-text)"
+                  />
+                </g>
+              );
+            })}
+
+            <text
+              x={startX}
+              y="206"
+              fill="var(--color-ink-secondary)"
+              fontSize="12"
+              fontWeight="500"
+              fontFamily="IBM Plex Sans, sans-serif"
+            >
+              {config.legenda_pago}
+            </text>
           </motion.g>
 
-          {/* Bracket Trabalho Excedente / Mais-Valia */}
+          {/* Zona interativa direita: Trabalho Excedente / Mais-Valia */}
           <motion.g
+            data-testid="workday-zone-surplus"
+            role="button"
+            tabIndex={0}
+            aria-pressed={focus === 'surplus'}
             animate={{ opacity: surplusOpacity }}
             transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'surplus' ? 'all' : 'surplus'))}
+            className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            onMouseEnter={() => setHovered('surplus')}
+            onMouseLeave={() => setHovered((prev) => (prev === 'surplus' ? null : prev))}
+            onClick={toggleSurplus}
+            onKeyDown={(e) => handleSvgKeyDown(e, toggleSurplus)}
           >
+            <rect
+              x={rightBoxX}
+              y="6"
+              width={rightBoxWidth}
+              height="214"
+              rx="4"
+              fill={
+                focus === 'surplus'
+                  ? 'color-mix(in srgb, var(--cat-materialismo-bg) 9%, transparent)'
+                  : hovered === 'surplus'
+                    ? 'color-mix(in srgb, var(--cat-materialismo-bg) 5%, transparent)'
+                    : 'transparent'
+              }
+              stroke={
+                focus === 'surplus'
+                  ? 'var(--cat-materialismo-text)'
+                  : hovered === 'surplus'
+                    ? 'color-mix(in srgb, var(--cat-materialismo-text) 55%, transparent)'
+                    : 'transparent'
+              }
+              strokeWidth={focus === 'surplus' ? '1.75' : '1'}
+              strokeDasharray={focus === 'surplus' ? undefined : '4 3'}
+            />
+
             <path
               d={`M ${rightStartX + 16} 46 L ${rightStartX + 16} 24 L ${rightStartX + 34} 24`}
               fill="none"
@@ -231,102 +419,41 @@ function WorkdayDiagram({
             >
               {config.subrotulo_excedente}
             </text>
-          </motion.g>
 
-          {/* Hour labels 1h..12h & ISOTYPE blocks */}
-          {Array.from({ length: total }).map((_, idx) => {
-            const isNecessary = idx < necessary;
-            const bx = startX + idx * (cellWidth + gap);
-            const blockOpacity = isNecessary ? necessaryOpacity : surplusOpacity;
-            const fill = isNecessary ? 'var(--cat-economia-text)' : 'var(--cat-materialismo-text)';
-            return (
-              <motion.g
-                key={`hour-${idx}`}
-                animate={{ opacity: blockOpacity }}
-                transition={transition}
-                className="cursor-pointer"
-                onClick={() =>
-                  setFocus((prev) => {
-                    const target = isNecessary ? 'necessary' : 'surplus';
-                    return prev === target ? 'all' : target;
-                  })
-                }
-              >
-                <text
-                  x={bx + cellWidth / 2}
-                  y="70"
-                  textAnchor="middle"
-                  fill="var(--color-ink-secondary)"
-                  fontSize="11.5"
-                  fontWeight="500"
-                  fontFamily="IBM Plex Mono, monospace"
-                >
-                  {idx + 1}h
-                </text>
-                <rect x={bx} y="80" width={cellWidth} height="48" rx="1.5" fill={fill} />
-              </motion.g>
-            );
-          })}
-
-          {/* Central division hairline */}
-          <line
-            x1={dividerX}
-            y1="56"
-            x2={dividerX}
-            y2="140"
-            stroke="var(--color-ink)"
-            strokeWidth="1.5"
-          />
-
-          {/* Pictograms row: workers aligned under 1h..6h, factories aligned under 7h..12h */}
-          <motion.g
-            animate={{ opacity: necessaryOpacity }}
-            transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'necessary' ? 'all' : 'necessary'))}
-          >
-            {Array.from({ length: necessary }).map((_, idx) => {
-              const bx = startX + idx * (cellWidth + gap);
-              return (
-                <IsotypeGlyph
-                  key={`worker-${idx}`}
-                  kind="worker"
-                  x={bx + cellWidth / 2 - 11}
-                  y={152}
-                  fill="var(--cat-economia-text)"
-                />
-              );
-            })}
-            <text
-              x={startX}
-              y="206"
-              fill="var(--color-ink-secondary)"
-              fontSize="12"
-              fontWeight="500"
-              fontFamily="IBM Plex Sans, sans-serif"
-            >
-              {config.legenda_pago}
-            </text>
-          </motion.g>
-
-          <motion.g
-            animate={{ opacity: surplusOpacity }}
-            transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'surplus' ? 'all' : 'surplus'))}
-          >
             {Array.from({ length: surplus }).map((_, idx) => {
-              const bx = startX + (necessary + idx) * (cellWidth + gap);
+              const bx = rightStartX + idx * (cellWidth + gap);
               return (
-                <IsotypeGlyph
-                  key={`factory-${idx}`}
-                  kind="factory"
-                  x={bx + cellWidth / 2 - 13}
-                  y={152}
-                  fill="var(--cat-materialismo-text)"
-                />
+                <g key={`hour-sur-${idx}`}>
+                  <text
+                    x={bx + cellWidth / 2}
+                    y="70"
+                    textAnchor="middle"
+                    fill="var(--color-ink-secondary)"
+                    fontSize="11.5"
+                    fontWeight="500"
+                    fontFamily="IBM Plex Mono, monospace"
+                    aria-hidden="true"
+                  >
+                    {necessary + idx + 1}h
+                  </text>
+                  <rect
+                    x={bx}
+                    y="80"
+                    width={cellWidth}
+                    height="48"
+                    rx="1.5"
+                    fill="var(--cat-materialismo-text)"
+                  />
+                  <IsotypeGlyph
+                    kind="factory"
+                    x={bx + cellWidth / 2 - 13}
+                    y={152}
+                    fill="var(--cat-materialismo-text)"
+                  />
+                </g>
               );
             })}
+
             <text
               x={rightStartX}
               y="206"
@@ -339,55 +466,25 @@ function WorkdayDiagram({
             </text>
           </motion.g>
 
-          {/* Subtle center dot indicators under bars when focused */}
-          {focus !== 'all' && (
-            <circle
-              cx={focus === 'necessary' ? leftCenterX : rightCenterX}
-              cy="137"
-              r="3.5"
-              fill={
-                focus === 'necessary' ? 'var(--cat-economia-text)' : 'var(--cat-materialismo-text)'
-              }
-            />
-          )}
+          {/* Central division hairline */}
+          <line
+            x1={dividerX}
+            y1="56"
+            x2={dividerX}
+            y2="140"
+            stroke="var(--color-ink)"
+            strokeWidth="1.5"
+            pointerEvents="none"
+          />
         </svg>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Destacar segmentos da jornada"
-        >
-          {(
-            [
-              { id: 'all', label: `Jornada (${total}h)` },
-              { id: 'necessary', label: `Necessário (${necessary}h)` },
-              { id: 'surplus', label: `Mais-Valia (${surplus}h)` },
-            ] as const
-          ).map((btn) => {
-            const active = focus === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFocus(btn.id)}
-                className={`min-h-8 cursor-pointer rounded-sm border px-2.5 font-mono text-[11px] font-medium transition-colors duration-[var(--duration-micro)] ${
-                  active
-                    ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-bg)]'
-                    : 'border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] text-[var(--color-ink-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
-        </div>
-        <p aria-live="polite" className="font-sans text-xs text-[var(--color-ink-muted)]">
-          {activeCaption}
-        </p>
-      </div>
+      <ExplanationCallout
+        eyebrow={callout.eyebrow}
+        title={callout.title}
+        body={callout.body}
+        accentColor={callout.color}
+      />
     </div>
   );
 }
@@ -402,28 +499,50 @@ function PolarityDiagram({
   reduced: boolean;
 }) {
   const [focus, setFocus] = useState<'both' | 'a' | 'b'>('both');
-  const transition = { duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] as const };
+  const [hovered, setHovered] = useState<'a' | 'b' | null>(null);
+  const transition = { duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] as const };
 
   const poleAColor = 'var(--cat-economia-text)';
   const poleBColor = `var(--cat-${token}-text)`;
-  const aOpacity = focus === 'b' ? 0.3 : 1;
-  const bOpacity = focus === 'a' ? 0.3 : 1;
+  const aOpacity = focus === 'b' ? 0.26 : 1;
+  const bOpacity = focus === 'a' ? 0.26 : 1;
 
-  const caption =
+  const callout =
     focus === 'a'
-      ? `${config.polo_a.rotulo}: ${config.polo_a.nota}`
+      ? {
+          eyebrow: 'Polo 1 em destaque',
+          title: `${config.polo_a.rotulo} — ${config.polo_a.subrotulo}`,
+          body: config.polo_a.nota,
+          color: poleAColor,
+        }
       : focus === 'b'
-        ? `${config.polo_b.rotulo}: ${config.polo_b.nota}`
-        : config.sintese;
+        ? {
+            eyebrow: 'Polo 2 em destaque',
+            title: `${config.polo_b.rotulo} — ${config.polo_b.subrotulo}`,
+            body: config.polo_b.nota,
+            color: poleBColor,
+          }
+        : {
+            eyebrow: 'Síntese da contradição',
+            title: `${config.polo_a.rotulo} × ${config.polo_b.rotulo}`,
+            body: config.sintese,
+            color: 'var(--color-ink)',
+          };
+
+  const togglePoleA = () => setFocus((prev) => (prev === 'a' ? 'both' : 'a'));
+  const togglePoleB = () => setFocus((prev) => (prev === 'b' ? 'both' : 'b'));
 
   return (
-    <div data-testid="isotype-explorer-polarity">
+    <div data-testid="isotype-explorer-polarity" className="space-y-3">
       <div className="rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-3 sm:p-4">
+        <p className="mb-2 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
+          Clique em um dos blocos para detalhar cada polo
+        </p>
         <svg
           viewBox="0 0 620 218"
           className="h-auto w-full select-none"
-          role="img"
-          aria-label={`Diagrama ISOTYPE comparativo: ${config.polo_a.rotulo} versus ${config.polo_b.rotulo}. ${config.relacao}.`}
+          role="group"
+          aria-label={`Síntese visual comparativa: ${config.polo_a.rotulo} versus ${config.polo_b.rotulo}. ${config.relacao}.`}
         >
           <title>{config.titulo_explorador}</title>
 
@@ -441,10 +560,17 @@ function PolarityDiagram({
 
           {/* Polo A */}
           <motion.g
+            data-testid="polarity-pole-a"
+            role="button"
+            tabIndex={0}
+            aria-pressed={focus === 'a'}
             animate={{ opacity: aOpacity }}
             transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'a' ? 'both' : 'a'))}
+            className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            onMouseEnter={() => setHovered('a')}
+            onMouseLeave={() => setHovered((prev) => (prev === 'a' ? null : prev))}
+            onClick={togglePoleA}
+            onKeyDown={(e) => handleSvgKeyDown(e, togglePoleA)}
           >
             <rect
               x="20"
@@ -452,9 +578,17 @@ function PolarityDiagram({
               width="258"
               height="156"
               rx="3"
-              fill="var(--color-bg-elevated)"
-              stroke={focus === 'a' ? poleAColor : 'var(--color-border-strong)'}
-              strokeWidth={focus === 'a' ? '2' : '1'}
+              fill={
+                focus === 'a'
+                  ? 'color-mix(in srgb, var(--cat-economia-bg) 10%, var(--color-bg-elevated))'
+                  : hovered === 'a'
+                    ? 'color-mix(in srgb, var(--cat-economia-bg) 5%, var(--color-bg-elevated))'
+                    : 'var(--color-bg-elevated)'
+              }
+              stroke={
+                focus === 'a' || hovered === 'a' ? poleAColor : 'var(--color-border-strong)'
+              }
+              strokeWidth={focus === 'a' ? '2.4' : hovered === 'a' ? '1.6' : '1'}
             />
             <text
               x="36"
@@ -524,10 +658,17 @@ function PolarityDiagram({
 
           {/* Polo B */}
           <motion.g
+            data-testid="polarity-pole-b"
+            role="button"
+            tabIndex={0}
+            aria-pressed={focus === 'b'}
             animate={{ opacity: bOpacity }}
             transition={transition}
-            className="cursor-pointer"
-            onClick={() => setFocus((prev) => (prev === 'b' ? 'both' : 'b'))}
+            className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            onMouseEnter={() => setHovered('b')}
+            onMouseLeave={() => setHovered((prev) => (prev === 'b' ? null : prev))}
+            onClick={togglePoleB}
+            onKeyDown={(e) => handleSvgKeyDown(e, togglePoleB)}
           >
             <rect
               x="342"
@@ -535,9 +676,17 @@ function PolarityDiagram({
               width="258"
               height="156"
               rx="3"
-              fill="var(--color-bg-elevated)"
-              stroke={focus === 'b' ? poleBColor : 'var(--color-border-strong)'}
-              strokeWidth={focus === 'b' ? '2' : '1'}
+              fill={
+                focus === 'b'
+                  ? `color-mix(in srgb, var(--cat-${token}-bg) 10%, var(--color-bg-elevated))`
+                  : hovered === 'b'
+                    ? `color-mix(in srgb, var(--cat-${token}-bg) 5%, var(--color-bg-elevated))`
+                    : 'var(--color-bg-elevated)'
+              }
+              stroke={
+                focus === 'b' || hovered === 'b' ? poleBColor : 'var(--color-border-strong)'
+              }
+              strokeWidth={focus === 'b' ? '2.4' : hovered === 'b' ? '1.6' : '1'}
             />
             <text
               x="358"
@@ -575,41 +724,12 @@ function PolarityDiagram({
         </svg>
       </div>
 
-      <div className="mt-3 space-y-2">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Inspecionar polos do diagrama"
-        >
-          {(
-            [
-              { id: 'both', label: 'Síntese' },
-              { id: 'a', label: config.polo_a.rotulo },
-              { id: 'b', label: config.polo_b.rotulo },
-            ] as const
-          ).map((btn) => {
-            const active = focus === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFocus(btn.id)}
-                className={`min-h-8 cursor-pointer rounded-sm border px-2.5 font-mono text-[11px] font-medium transition-colors duration-[var(--duration-micro)] ${
-                  active
-                    ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-bg)]'
-                    : 'border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] text-[var(--color-ink-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
-        </div>
-        <p aria-live="polite" className="font-sans text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-          {caption}
-        </p>
-      </div>
+      <ExplanationCallout
+        eyebrow={callout.eyebrow}
+        title={callout.title}
+        body={callout.body}
+        accentColor={callout.color}
+      />
     </div>
   );
 }
@@ -623,8 +743,9 @@ function SequenceDiagram({
   token: CategoryToken;
   reduced: boolean;
 }) {
-  const [activeIndex, setActiveIndex] = useState(config.etapas.length - 1);
-  const transition = { duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] as const };
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const transition = { duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] as const };
   const accentColor = `var(--cat-${token}-text)`;
 
   const count = config.etapas.length;
@@ -634,13 +755,16 @@ function SequenceDiagram({
   const currentStep = config.etapas[activeIndex] ?? config.etapas[0];
 
   return (
-    <div data-testid="isotype-explorer-sequence">
+    <div data-testid="isotype-explorer-sequence" className="space-y-3">
       <div className="rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-3 sm:p-4">
+        <p className="mb-2 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--color-ink-muted)]">
+          Clique nas etapas abaixo para acompanhar o movimento passo a passo
+        </p>
         <svg
           viewBox="0 0 620 202"
           className="h-auto w-full select-none"
-          role="img"
-          aria-label={`Diagrama ISOTYPE sequencial: ${config.titulo_explorador}. Etapa destacada: ${currentStep.rotulo}.`}
+          role="group"
+          aria-label={`Síntese visual sequencial: ${config.titulo_explorador}. Etapa destacada: ${currentStep.rotulo}.`}
         >
           <title>{config.titulo_explorador}</title>
 
@@ -648,7 +772,9 @@ function SequenceDiagram({
             const cx = startX + idx * (cardWidth + gap);
             const isHighlighted = idx <= activeIndex;
             const isCurrent = idx === activeIndex;
-            const strokeColor = isCurrent ? accentColor : 'var(--color-border-strong)';
+            const isHovered = idx === hoveredIndex;
+            const strokeColor =
+              isCurrent || isHovered ? accentColor : 'var(--color-border-strong)';
 
             return (
               <g key={etapa.rotulo}>
@@ -674,10 +800,17 @@ function SequenceDiagram({
                 )}
 
                 <motion.g
-                  animate={{ opacity: isHighlighted ? 1 : 0.42 }}
+                  data-testid={`sequence-step-${idx}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isCurrent}
+                  animate={{ opacity: isHighlighted || isHovered ? 1 : 0.55 }}
                   transition={transition}
-                  className="cursor-pointer"
+                  className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+                  onMouseEnter={() => setHoveredIndex(idx)}
+                  onMouseLeave={() => setHoveredIndex((prev) => (prev === idx ? null : prev))}
                   onClick={() => setActiveIndex(idx)}
+                  onKeyDown={(e) => handleSvgKeyDown(e, () => setActiveIndex(idx))}
                 >
                   <rect
                     x={cx}
@@ -685,9 +818,15 @@ function SequenceDiagram({
                     width={cardWidth}
                     height="146"
                     rx="3"
-                    fill="var(--color-bg-elevated)"
+                    fill={
+                      isCurrent
+                        ? `color-mix(in srgb, var(--cat-${token}-bg) 10%, var(--color-bg-elevated))`
+                        : isHovered
+                          ? `color-mix(in srgb, var(--cat-${token}-bg) 5%, var(--color-bg-elevated))`
+                          : 'var(--color-bg-elevated)'
+                    }
                     stroke={strokeColor}
-                    strokeWidth={isCurrent ? '2.2' : '1.2'}
+                    strokeWidth={isCurrent ? '2.4' : isHovered ? '1.6' : '1.2'}
                   />
                   <text
                     x={cx + 14}
@@ -733,36 +872,12 @@ function SequenceDiagram({
         </svg>
       </div>
 
-      <div className="mt-3 space-y-2">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Selecionar etapa do movimento dialético"
-        >
-          {config.etapas.map((etapa, idx) => {
-            const active = activeIndex === idx;
-            return (
-              <button
-                key={etapa.rotulo}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActiveIndex(idx)}
-                className={`min-h-8 cursor-pointer rounded-sm border px-2.5 font-mono text-[11px] font-medium transition-colors duration-[var(--duration-micro)] ${
-                  active
-                    ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-bg)]'
-                    : 'border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] text-[var(--color-ink-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]'
-                }`}
-              >
-                0{idx + 1} · {etapa.rotulo}
-              </button>
-            );
-          })}
-        </div>
-        <p aria-live="polite" className="font-sans text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-          <strong className="font-mono text-[var(--color-ink)]">{currentStep.rotulo}:</strong>{' '}
-          {currentStep.nota}
-        </p>
-      </div>
+      <ExplanationCallout
+        eyebrow={`Etapa 0${activeIndex + 1} de 0${count} · ${currentStep.subrotulo}`}
+        title={currentStep.rotulo}
+        body={currentStep.nota}
+        accentColor={accentColor}
+      />
     </div>
   );
 }
