@@ -38,7 +38,8 @@
 |---|---|---|
 | **Fase 0 — Pesquisa, Design & Governança** | Benchmarks, auditoria v2.0, identidade **Atlas Dialético**, mockups, setup GitHub | ✅ Concluída |
 | **Fase 1 — Fundação Técnica & Design System** | Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 (versões estáveis/LTS conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)), tokens WCAG 2.2, fontes self-hosted, ESLint e deploy Cloudflare Workers Static Assets | ⏳ Próxima |
-| **Fase 2 — Core Visual Atlas Dialético & Leitura** | Home Acordeão + Grafo, Folha de Estudo (3 temas, Modo Foco Lanterna, Glossário/Footnotes, Minimapa, ISOTYPE, Media Lightbox) e Mobile | 📋 Planejada |
+| **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** | **Gate obrigatório antes da UI em código:** Design System/Variables (3 temas + 6 categorias), biblioteca de componentes, telas Desktop/Tablet/Mobile, diagramas ISOTYPE e Sign-Off final | 📋 Planejada |
+| **Fase 2 — Core Visual Atlas Dialético & Leitura** | Implementação em código (após Sign-Off da Fase 1.5): Home Acordeão + Grafo, Folha de Estudo (3 temas, Modo Foco Lanterna, Glossário/Footnotes, Minimapa, ISOTYPE, Media Lightbox) e Mobile | 📋 Planejada |
 | **Fase 3 — Ferramentas de Estudo, Busca & Conteúdo** | Content Collections (Zod), Pagefind (`⌘K`), Linha do Tempo Dialética, Anotações Offline (IndexedDB) e 10 textos piloto | 📋 Planejada |
 | **Fase 4 — Acessibilidade, SEO, i18n & Beta** | Auditoria WCAG 2.2 AA (`axe-core` + Lighthouse CI), SEO/JSON-LD, estrutura ES/EN, domínio `estudemarxismo.com.br` e sustentabilidade | 📋 Planejada |
 

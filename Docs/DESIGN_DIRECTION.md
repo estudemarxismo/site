@@ -361,6 +361,7 @@ src/
 
 ## 9. Checklist de Prontidão para Implementação (Fases 1–4 no GitHub)
 
+- [ ] **Gate Pré-Código (Fase 1.5 — Figma / FigCraft):** Design System/Variables (3 temas + 6 categorias), componentes, telas Desktop/Tablet/Mobile e Design Sign-Off aprovados antes de codificar a UI da Fase 2
 - [ ] Scaffold Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + TypeScript `6.0.3` + Pagefind `1.6.0` + ESLint `10.x` (`.npmrc` pinado, `.node-version = 26`, conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
 - [ ] Fontes OFL self-hosted (`woff2`, subset `latin + latin-ext`) em `public/fonts/`
 - [ ] `global.css` + `prose.css` com 3 temas (`Papel`, `Arquivo`, `Sépia`) e 6 categorias validados WCAG 2.2 AA/AAA

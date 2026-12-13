@@ -84,3 +84,4 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 3. **Privacidade by Design (LGPD & GDPR):** zero área de membros/login, zero cookies de rastreamento, fontes 100% self-hosted, *click-to-load facade* em vídeos externos e Cloudflare Web Analytics sem cookies.
 4. **Acessibilidade & Performance:** WCAG 2.2 AA (AAA no texto corrido dos 3 temas), navegação 100% por teclado, `prefers-reduced-motion`, LCP < 2.0s, CLS < 0.05 e INP < 100ms.
 5. **Licenciamento Aberto:** **`CC BY-SA 4.0`** (compatível com o *ShareAlike* do `marxists.org`).
+6. **Gate de Design UI (Figma / FigCraft):** toda a UI do **Atlas Dialético** (Design System/Variables, telas Desktop, Tablet e Mobile nos 3 temas e protótipo navegável) deve ser construída e aprovada na **Fase 1.5** (Issues `#25`, `#26`, `#27`) antes da implementação visual em código na Fase 2.

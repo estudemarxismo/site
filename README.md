@@ -73,7 +73,8 @@ O planejamento executivo do projeto é gerenciado diretamente neste repositório
 
 - **Fase 0 — Pesquisa, Design & Governança** *(Concluída)*
 - **Fase 1 — Fundação Técnica & Design System** *(Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 + Tokens + Fontes + CI/Workers Static Assets)*
-- **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Home Acordeão + Grafo, Folha de Estudo, 3 Temas, Modo Foco, Glossário/Footnotes, Diagramas ISOTYPE, Mobile)*
+- **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** *(Gate obrigatório antes da UI em código: Design System/Variables, protótipo Desktop/Tablet/Mobile nos 3 temas, diagramas ISOTYPE e Sign-Off)*
+- **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Implementação em código após Sign-Off do Figma/FigCraft: Home Acordeão + Grafo, Folha de Estudo, 3 Temas, Modo Foco, Glossário/Footnotes, Diagramas ISOTYPE, Mobile)*
 - **Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca** *(Content Collections, Pagefind, Linha do Tempo Dialética, Anotações Offline, 10 Textos Piloto)*
 - **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(WCAG 2.2 AA, JSON-LD, estrutura ES/EN, domínio em produção, sustentabilidade)*
 
