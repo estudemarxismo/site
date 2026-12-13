@@ -3,6 +3,6 @@
     <path fill="#faf6ef" d="M10 12h18v7H17v9.5h11v7H17V45h19v7H10V12z" />
     <path fill="#e85d75" d="M22 12h32v40h-7V19h-8.5v22h-7V19H22v-7z" />
   </g>
-  <text x="68" y="25" fill="#faf6ef" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="600" letter-spacing="4">ESTUDE</text>
+  <text x="68" y="25" fill="#faf6ef" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="4">ESTUDE</text>
   <text x="68" y="54" fill="#e85d75" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="29" font-weight="700" letter-spacing="1.8">MARXISMO</text>
 </svg>
