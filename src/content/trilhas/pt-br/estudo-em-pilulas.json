@@ -1,6 +1,6 @@
 {
   "titulo": "Estudo em Pílulas",
-  "resumo": "Leituras curtas e conceitos-chave organizados em blocos de até 15 minutos por dia, ideal para estudar no transporte ou nos intervalos da rotina.",
+  "resumo": "Leituras curtas, conceitos-chave e dossiês contemporâneos organizados em blocos de até 15 minutos por dia, ideal para estudar no transporte ou nos intervalos da rotina.",
   "perfil": "pouco-tempo",
   "ritmo_sugerido": "15 min/dia",
   "tempo_total_min": 180,
@@ -13,21 +13,90 @@
       "titulo": "O que é uma mercadoria?",
       "ref": "mercadoria",
       "tempo_min": 3,
-      "objetivo": "Fixar a unidade contraditória entre valor de uso e valor de troca."
+      "objetivo": "Fixar a unidade contraditória entre valor de uso e valor de troca em 3 minutos.",
+      "pergunta_reflexao": "Pense em um bem essencial hoje (água, moradia ou medicamentos): o que muda quando ele é tratado como mercadoria em vez de direito social?",
+      "quiz": {
+        "pergunta": "Para que um objeto útil seja considerado uma mercadoria no sentido de Marx, o que é indispensável?",
+        "opcoes": [
+          "Ser produzido especificamente para a troca no mercado",
+          "Ser um item de luxo importado",
+          "Ser consumido diretamente por quem o fabricou"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "Todo bem útil tem valor de uso, mas só se torna mercadoria quando é produzido para ser trocado por outros bens ou dinheiro."
+      }
     },
     {
       "ordem": 2,
-      "titulo": "Como ler O Capital sem travar",
-      "ref": "como-ler-o-capital",
-      "tempo_min": 8,
-      "objetivo": "Conhecer a ordem dialética da obra em menos de 10 minutos."
+      "titulo": "Práxis em 10 minutos (Teses sobre Feuerbach)",
+      "ref": "teses-sobre-feuerbach",
+      "tempo_min": 10,
+      "objetivo": "Captar a virada filosófica de Marx em um texto direto e conciso.",
+      "pergunta_reflexao": "Onde você percebe hoje a diferença entre apenas diagnosticar um problema social e agir coletivamente sobre suas causas?",
+      "quiz": {
+        "pergunta": "O que Marx critica no materialismo contemplativo de Feuerbach?",
+        "opcoes": [
+          "A falta de interesse pela astronomia",
+          "Enxergar a realidade apenas como objeto passivo, ignorando a atividade prática humana que a transforma",
+          "O uso da língua alemã em textos filosóficos"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Na Tese I, Marx destaca que a realidade social é construída e modificada pela atividade humana prática (práxis)."
+      }
     },
     {
       "ordem": 3,
+      "titulo": "Como ler O Capital sem travar",
+      "ref": "como-ler-o-capital",
+      "tempo_min": 8,
+      "objetivo": "Conhecer a ordem dialética da obra em menos de 10 minutos.",
+      "pergunta_reflexao": "Qual estratégia do guia (pílulas diárias, anotações ou leitura prévia de sínteses) faz mais sentido para manter constância?",
+      "quiz": {
+        "pergunta": "Qual texto curto costuma ser recomendado como ponte antes do Capítulo I de O Capital?",
+        "opcoes": [
+          "Salário, Preço e Lucro (1865)",
+          "O Livro III de O Capital",
+          "Apenas dicionários jurídicos"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "Salário, Preço e Lucro apresenta em linguagem direta força de trabalho, valor e mais-valia antes do esforço conceitual da Seção I."
+      }
+    },
+    {
+      "ordem": 4,
       "titulo": "Salário, Preço e Lucro em dose única",
       "ref": "salario-preco-e-lucro",
       "tempo_min": 15,
-      "objetivo": "Dominar o núcleo da teoria do valor-trabalho e da mais-valia."
+      "objetivo": "Dominar o núcleo da teoria do valor-trabalho e da mais-valia.",
+      "pergunta_reflexao": "Como diferenciar a parcela da jornada em que o trabalhador repõe seu salário da parcela que gera excedente?",
+      "quiz": {
+        "pergunta": "Segundo Marx, o que determina a grandeza do valor de uma mercadoria?",
+        "opcoes": [
+          "O tempo individual gasto pelo produtor mais lento",
+          "O tempo de trabalho socialmente necessário sob condições médias de produção",
+          "Apenas a preferência subjetiva do comprador"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "O valor é medido pelo tempo de trabalho socialmente necessário nas condições técnicas e de intensidade médias vigentes na sociedade."
+      }
+    },
+    {
+      "ordem": 5,
+      "titulo": "Marxismo hoje: Plataformas digitais e IA",
+      "ref": "dossie-trabalho-plataformas-e-ia",
+      "tempo_min": 12,
+      "objetivo": "Aplicar força de trabalho, salário por peça e alienação ao trabalho por aplicativo e à economia da IA.",
+      "pergunta_reflexao": "De que maneira o discurso do 'empreendedor de aplicativo' se aproxima do salário por peça analisado no século XIX?",
+      "quiz": {
+        "pergunta": "Por que o dossiê afirma que a Inteligência Artificial não 'cria valor do nada'?",
+        "opcoes": [
+          "Porque depende de infraestrutura energética, extração mineral, trabalho humano de rotulagem e conhecimento social acumulado",
+          "Porque nenhum trabalhador participa do desenvolvimento de software",
+          "Porque empresas de tecnologia não visam lucro"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "A cadeia da IA mobiliza trabalho humano intensivo (da mineração à moderação de dados) e apropria-se de produção intelectual coletiva."
+      }
     }
   ],
   "status": "publicado",

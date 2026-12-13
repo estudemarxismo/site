@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+
+const RESOURCES = [
+  {
+    eyebrow: '01 // Mitos & FAQ',
+    title: 'Mitos & Dúvidas Frequentes',
+    description:
+      'Respostas claras para quem está começando, esclarecimento de equívocos comuns e dicas para grupos de estudo.',
+    href: '/estudantes/faq/',
+    cta: 'Abrir FAQ',
+  },
+  {
+    eyebrow: '02 // Roteiros',
+    title: 'Trilhas de Estudo',
+    description:
+      'Quatro percursos graduais (iniciante, 15 min/dia, O Capital e século XX) com perguntas de reflexão e verificação rápida.',
+    href: '/trilhas/',
+    cta: 'Explorar trilhas',
+  },
+  {
+    eyebrow: '03 // Biblioteca',
+    title: 'Acervo de Textos & Perfis',
+    description:
+      'Textos clássicos curados, guias de leitura ("Como ler X"), dossiês contemporâneos e perfis biográficos.',
+    href: '/textos/',
+    cta: 'Abrir acervo',
+  },
+  {
+    eyebrow: '04 // Vocabulário',
+    title: 'Glossário Crítico',
+    description:
+      '30 verbetes fundamentais com definições rigorosas e conexões automáticas com os textos do acervo.',
+    href: '/glossario/',
+    cta: 'Consultar glossário',
+  },
+  {
+    eyebrow: '05 // Seu Caderno',
+    title: 'Meu Progresso & Privacidade',
+    description:
+      'Acompanhe leituras concluídas, revise seus grifos e anotações e exporte seu backup em JSON ou Markdown.',
+    href: '/privacidade/',
+    cta: 'Ver meu progresso',
+  },
+  {
+    eyebrow: '06 // Inclusão',
+    title: 'Acessibilidade & Atalhos',
+    description:
+      'Lista completa de atalhos de teclado (⌘K, T, N, F, L) e recursos de conforto visual nos 3 temas.',
+    href: '/acessibilidade/',
+    cta: 'Ver atalhos',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Guia do Estudante — Estude Marxismo"
+  description="Central de orientação para estudantes e grupos de leitura: FAQ, trilhas estruturadas, acervo de textos, glossário crítico e ferramentas de estudo."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Guia do Estudante', href: '/estudantes/' },
+      ]}
+    />
+
+    <article
+      data-pagefind-body
+      data-pagefind-filter="tipo:Institucional"
+      data-pagefind-meta="title:Guia do Estudante, tipo:Institucional, autor:Equipe Estude Marxismo"
+    >
+      <header>
+        <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          Central de Orientação · Estudo Autônomo e Coletivo
+        </p>
+        <h1
+          class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          Guia do Estudante
+        </h1>
+        <p class="mt-4 font-serif text-xl leading-relaxed text-[var(--color-ink-secondary)]">
+          Reunimos aqui os principais caminhos para organizar sua rotina de leitura, tirar dúvidas
+          iniciais e aproveitar os recursos de estudo sem pressa.
+        </p>
+      </header>
+
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2">
+        {
+          RESOURCES.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="group flex h-full flex-col justify-between gap-4 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)]"
+              >
+                <div>
+                  <p class="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-accent)]">
+                    {item.eyebrow}
+                  </p>
+                  <h2 class="mt-2 font-display text-2xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                    {item.title}
+                  </h2>
+                  <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+                    {item.description}
+                  </p>
+                </div>
+                <span class="font-mono text-xs font-medium text-[var(--color-accent)]">
+                  {item.cta} →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

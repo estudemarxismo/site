@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CatalogSubnav from '../../components/CatalogSubnav.astro';
+import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
+import { getContentBundle } from '../../lib/content-store';
+
+const { analises } = await getContentBundle();
+
+const groups = [
+  {
+    id: 'guias',
+    eyebrow: '01 // Roteiros de Leitura',
+    title: 'Guias introdutórios ("Como ler X")',
+    items: analises.filter((a) => a.data.tipo === 'guia'),
+  },
+  {
+    id: 'dossies',
+    eyebrow: '02 // Presente Histórico',
+    title: 'Dossiês contemporâneos',
+    items: analises.filter((a) => a.data.tipo === 'dossie'),
+  },
+  {
+    id: 'biografias',
+    eyebrow: '03 // Pensadores e Pensadoras',
+    title: 'Perfis biográficos',
+    items: analises
+      .filter((a) => a.data.tipo === 'biografia')
+      .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR')),
+  },
+  {
+    id: 'ensaios',
+    eyebrow: '04 // Ensaios',
+    title: 'Ensaios e estudos temáticos',
+    items: analises.filter((a) => a.data.tipo === 'ensaio'),
+  },
+].filter((g) => g.items.length > 0);
+---
+
+<BaseLayout
+  title="Guias, Dossiês & Perfis Biográficos — Estude Marxismo"
+  description="Guias metodológicos de leitura ('Como ler X'), dossiês contemporâneos sobre trabalho, IA, clima e Brasil atual, e perfis biográficos de pensadores do marxismo."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Guias, Dossiês & Perfis', href: '/analises/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Produção Editorial Autoral · {analises.length} publicações
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Guias, Dossiês &amp; Perfis Biográficos
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Materiais autorais sob licença CC BY-SA 4.0 para preparar leituras clássicas, conectar o
+        marxismo aos debates contemporâneos e apresentar a trajetória de pensadores e pensadoras.
+      </p>
+    </header>
+
+    <CatalogSubnav currentPath="/analises/" />
+
+    <div class="mt-10 space-y-12">
+      {
+        groups.map((group) => (
+          <section id={group.id} aria-labelledby={`titulo-${group.id}`} class="scroll-mt-28">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[color:var(--color-border-strong)] pb-3">
+              <div>
+                <p class="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
+                  {group.eyebrow}
+                </p>
+                <h2
+                  id={`titulo-${group.id}`}
+                  class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
+                >
+                  {group.title}
+                </h2>
+              </div>
+              <span class="font-mono text-xs text-[var(--color-ink-muted)]">
+                {group.items.length} {group.items.length === 1 ? 'item' : 'itens'}
+              </span>
+            </div>
+
+            <ul class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {group.items.map((entry) => {
+                const cat = CATEGORY_META[entry.data.categoria_principal];
+                return (
+                  <li>
+                    <a
+                      href={`/analises/${entry.id}/`}
+                      class="group flex h-full flex-col justify-between gap-4 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)]"
+                    >
+                      <div>
+                        <p
+                          class="font-mono text-[11px] font-medium tracking-[0.12em] uppercase"
+                          style={`color: var(--cat-${cat.token}-text)`}
+                        >
+                          {cat.number} // {cat.title}
+                        </p>
+                        <h3 class="mt-1.5 font-display text-xl leading-snug font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                          {entry.data.titulo}
+                        </h3>
+                        <p class="mt-2 font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                          {entry.data.resumo}
+                        </p>
+                      </div>
+                      <p class="font-mono text-xs text-[var(--color-ink-muted)]">
+                        {entry.data.tempo_leitura_min} min · {LEVEL_LABELS[entry.data.nivel_leitura]}
+                      </p>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

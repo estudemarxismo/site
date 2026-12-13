@@ -335,6 +335,38 @@ dialog::backdrop {
     --fade-end: var(--fade-size);
   }
 
+  /* Disclosures nativos (<details>) para FAQ e reflexões de trilhas (progressive enhancement) */
+  .editorial-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .editorial-disclosure-icon {
+    transition: rotate var(--duration-micro) var(--ease-swiss-out);
+  }
+
+  .editorial-disclosure[open] > summary .editorial-disclosure-icon {
+    rotate: 90deg;
+  }
+
+  .editorial-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .editorial-disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-disclosure::details-content {
+      transition:
+        block-size var(--duration-ui) var(--ease-swiss-out),
+        content-visibility var(--duration-ui) var(--ease-swiss-out);
+      transition-behavior: allow-discrete;
+    }
+  }
+
   /* Grifos pessoais offline no corpo de leitura */
   mark.study-highlight {
     color: inherit;
@@ -557,8 +589,9 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }
@@ -599,6 +632,24 @@ dialog::backdrop {
 ::view-transition-old(site-header),
 ::view-transition-new(site-header) {
   animation: none !important;
+}
+
+/* Morph suave do título entre Home e Página de Leitura sem deformação (preserva proporção) */
+.study-title-morph {
+  view-transition-class: study-title;
+}
+
+::view-transition-group(.study-title) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-swiss-out);
+}
+
+::view-transition-old(.study-title),
+::view-transition-new(.study-title) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
 }
 
 /* Estilo limpo de impressão editorial (apostila de estudo) */

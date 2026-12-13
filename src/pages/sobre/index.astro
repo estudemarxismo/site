@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getContentBundle } from '../../lib/content-store';
+
+const bundle = await getContentBundle();
+---
+
+<BaseLayout
+  title="Sobre o Projeto — Estude Marxismo"
+  description="Missão editorial, inspiração visual no método ISOTYPE de Otto Neurath, curadoria jurídica do Marxists Internet Archive e como contribuir."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Sobre', href: '/sobre/' },
+      ]}
+    />
+
+    <article
+      data-pagefind-body
+      data-pagefind-filter="tipo:Institucional"
+      data-pagefind-meta="title:Sobre o Estude Marxismo, tipo:Institucional, autor:Equipe Estude Marxismo"
+    >
+      <header>
+        <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          Projeto Editorial Aberto · CC BY-SA 4.0
+        </p>
+        <h1
+          class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          Sobre o Estude Marxismo
+        </h1>
+        <p class="mt-4 font-serif text-xl leading-relaxed text-[var(--color-ink-secondary)]">
+          Uma plataforma livre, gratuita, independente e sem fins lucrativos dedicada ao estudo
+          rigoroso, calmo e acessível do marxismo em língua portuguesa.
+        </p>
+      </header>
+
+      <dl class="mt-8 grid gap-px border border-[color:var(--color-border-strong)] bg-[color:var(--color-border-strong)] sm:grid-cols-4">
+        <div class="bg-[color:var(--color-bg-elevated)] p-4">
+          <dt class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">Textos clássicos</dt>
+          <dd class="mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]">
+            {bundle.textos.length}
+          </dd>
+        </div>
+        <div class="bg-[color:var(--color-bg-elevated)] p-4">
+          <dt class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">Guias, dossiês &amp; perfis</dt>
+          <dd class="mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]">
+            {bundle.analises.length}
+          </dd>
+        </div>
+        <div class="bg-[color:var(--color-bg-elevated)] p-4">
+          <dt class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">Verbetes críticos</dt>
+          <dd class="mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]">
+            {bundle.glossario.length}
+          </dd>
+        </div>
+        <div class="bg-[color:var(--color-bg-elevated)] p-4">
+          <dt class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">Trilhas estruturadas</dt>
+          <dd class="mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]">
+            {bundle.trilhas.length}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-10 space-y-10 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        <section aria-labelledby="titulo-missao">
+          <h2 id="titulo-missao" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            1. Por que construímos esta plataforma
+          </h2>
+          <p class="mt-3">
+            Quem decide estudar marxismo em português frequentemente encontra dois extremos:
+            arquivos históricos valiosíssimos, porém difíceis de navegar no celular e sem roteiro
+            didático, ou conteúdos fragmentados em redes sociais submetidos à pressa dos algoritmos.
+          </p>
+          <p class="mt-3">
+            O <strong>Estude Marxismo</strong> busca unir o rigor filológico dos arquivos clássicos
+            à clareza pedagógica contemporânea: tipografia pensada para leitura longa, glossário
+            contextualizado, trilhas para diferentes ritmos de vida, comparação com textos originais
+            e zero rastreamento de leitores.
+          </p>
+        </section>
+
+        <section
+          id="inspiracao-isotype"
+          aria-labelledby="titulo-isotype"
+          class="scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-6"
+        >
+          <p class="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
+            Linguagem Gráfica &amp; Educação Popular
+          </p>
+          <h2 id="titulo-isotype" class="mt-1.5 font-display text-2xl font-semibold text-[var(--color-ink)]">
+            2. Inspiração visual: o método ISOTYPE de Otto Neurath
+          </h2>
+          <p class="mt-3">
+            Os diagramas didáticos passo a passo e os esquemas da nossa{' '}
+            <a
+              href="/linha-do-tempo/"
+              class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+            >
+              Linha do Tempo
+            </a>{' '}
+            inspiram-se diretamente na linguagem <strong>ISOTYPE</strong> (<em>International System
+            of Typographic Picture Education</em>), desenvolvida na Viena dos anos 1920 e 1930 pelo
+            filósofo e economista marxista <strong>Otto Neurath</strong>, pelo artista gráfico{' '}
+            <strong>Gerd Arntz</strong> e pela pesquisadora <strong>Marie Reidemeister</strong> no
+            Museu Social e Econômico de Viena.
+          </p>
+          <p class="mt-3">
+            O propósito original do ISOTYPE era democratizar estatísticas econômicas e relações
+            sociais complexas para trabalhadores e estudantes por meio de pictogramas geométricos
+            limpos, repetição proporcional de unidades e contraste legível — sem ornamento gratuito.
+            Na interface pública da Linha do Tempo, adotamos o rótulo mais intuitivo{' '}
+            <strong>Síntese Visual</strong> para acolher quem chega pela primeira vez, preservando
+            aqui o reconhecimento histórico a essa tradição de educação popular.
+          </p>
+        </section>
+
+        <section aria-labelledby="titulo-curadoria">
+          <h2 id="titulo-curadoria" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            3. Curadoria, direitos autorais e Marxists Internet Archive
+          </h2>
+          <p class="mt-3">
+            Todo o conteúdo autoral do site é publicado sob licença aberta{' '}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br"
+              rel="noopener noreferrer"
+              class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+            >
+              Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
+            </a>
+            , plenamente compatível com o trabalho voluntário do{' '}
+            <a
+              href="https://www.marxists.org/portugues/"
+              rel="noopener noreferrer"
+              class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+            >
+              Marxists Internet Archive (MIA)
+            </a>
+            .
+          </p>
+          <p class="mt-3">
+            Realizamos triagem jurídica individual antes de publicar qualquer obra, em respeito à
+            Lei de Direitos Autorais brasileira (Lei nº 9.610/1998): importamos ou sintetizamos
+            apenas materiais em domínio público ou com licença compatível, sempre exibindo créditos
+            de fonte, tradução e transcrição. Para obras cujas traduções pertencem a editoras ou
+            herdeiros (como os <em>Cadernos do Cárcere</em> e <em>Os Condenados da Terra</em>),
+            publicamos exclusivamente guias autorais de estudo acompanhados de links externos de
+            referência.
+          </p>
+        </section>
+
+        <section id="contribuir" aria-labelledby="titulo-contribuir" class="scroll-mt-28">
+          <h2 id="titulo-contribuir" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            4. Como contribuir com o acervo
+          </h2>
+          <p class="mt-3">
+            O código e os textos do projeto são mantidos de forma transparente e colaborativa. Você
+            pode contribuir mesmo sem saber programar:
+          </p>
+          <ul class="mt-3 list-disc space-y-2 pl-6">
+            <li>
+              <strong>Sugerir correções ou novos verbetes:</strong> abra uma issue no GitHub
+              relatando gralhas, dúvidas de tradução, sugestões bibliográficas ou barreiras de
+              acessibilidade.
+            </li>
+            <li>
+              <strong>Enviar textos, guias ou verbetes em Markdown/MDX:</strong> siga nosso{' '}
+              <a
+                href="https://github.com/opedropontes/estudemarxismo/blob/main/CONTRIBUTING.md"
+                rel="noopener noreferrer"
+                class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+              >
+                Guia de Contribuição Editorial (CONTRIBUTING.md)
+              </a>{' '}
+              com os campos de atribuição e revisão de direitos autorais validados automaticamente.
+            </li>
+            <li>
+              <strong>Revisar acessibilidade e código:</strong> melhorias de contraste, leitor de
+              tela, desempenho e testes são sempre bem-vindas via Pull Request.
+            </li>
+          </ul>
+          <div class="mt-5 flex flex-wrap gap-3 font-sans text-sm">
+            <a
+              href="https://github.com/opedropontes/estudemarxismo/issues/new"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-10 items-center rounded-sm bg-[var(--color-accent)] px-4 font-semibold text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-hover)]"
+            >
+              Sugerir melhoria no GitHub →
+            </a>
+            <a
+              href="/apoie/"
+              class="inline-flex min-h-10 items-center rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-4 font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+            >
+              Ver outras formas de apoiar
+            </a>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

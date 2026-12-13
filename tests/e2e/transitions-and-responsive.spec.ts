@@ -74,16 +74,24 @@ test.describe('View Transitions & Responsividade Multi-Viewport (#9)', () => {
     await expect(menu).not.toHaveAttribute('open', '');
   });
 
-  test('menu em 1024px mantém todos os links em uma única linha sem quebra', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 874 });
-    await page.goto(STUDY_URL, { waitUntil: 'networkidle' });
+  test('menu em 1024px e 1280px mantém todos os links em uma única linha sem quebra', async ({
+    page,
+  }) => {
+    for (const width of [1024, 1280] as const) {
+      await page.setViewportSize({ width, height: 874 });
+      await page.goto(STUDY_URL, { waitUntil: 'networkidle' });
 
-    const links = page.locator('header[data-site-header] nav[aria-label="Principal"] a');
-    const count = await links.count();
-    expect(count).toBe(5);
-    for (let i = 0; i < count; i++) {
-      const box = (await links.nth(i).boundingBox())!;
-      expect(box.height).toBeLessThanOrEqual(36);
+      const links = page.locator('header[data-site-header] nav[aria-label="Principal"] a');
+      const count = await links.count();
+      expect(count).toBe(5);
+      for (let i = 0; i < count; i++) {
+        const box = (await links.nth(i).boundingBox())!;
+        expect(box.height).toBeLessThanOrEqual(36);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
     }
   });
 

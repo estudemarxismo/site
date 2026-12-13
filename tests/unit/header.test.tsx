@@ -54,11 +54,19 @@ describe('SearchTrigger', () => {
 });
 
 describe('navegação', () => {
-  it('usa o rótulo "Início" e marca a rota atual', () => {
+  it('usa o rótulo "Início", agrupa acervos em "Conteúdos" e marca a rota atual', () => {
+    expect(NAV_ITEMS).toHaveLength(5);
     expect(NAV_ITEMS[0].label).toBe('Início');
+    expect(NAV_ITEMS[1]).toEqual({ label: 'Conteúdos', href: '/textos/' });
     expect(NAV_ITEMS.map((n) => n.label)).not.toContain('Atlas');
     expect(isCurrent('/', '/')).toBe(true);
     expect(isCurrent('/', '/trilhas/')).toBe(false);
-    expect(isCurrent('/trilhas/', '/trilhas/')).toBe(true);
+    expect(isCurrent('/textos/', '/textos/')).toBe(true);
+    expect(isCurrent('/textos/', '/classicos/')).toBe(true);
+    expect(isCurrent('/textos/', '/estudo/o-capital-a-mercadoria/')).toBe(true);
+    expect(isCurrent('/textos/', '/analises/como-ler-o-capital/')).toBe(true);
+    expect(isCurrent('/textos/', '/trilhas/')).toBe(true);
+    expect(isCurrent('/textos/', '/glossario/')).toBe(true);
+    expect(isCurrent('/sobre/', '/sobre/')).toBe(true);
   });
 });

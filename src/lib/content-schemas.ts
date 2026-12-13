@@ -258,12 +258,33 @@ export const textoSchema = z
 
 export type TextoData = z.infer<typeof textoSchema>;
 
+const trilhaQuizSchema = z
+  .object({
+    pergunta: z.string().min(8),
+    opcoes: z.array(z.string().min(2)).min(2).max(4),
+    resposta_correta: z.number().int().nonnegative(),
+    explicacao: z.string().min(10),
+  })
+  .superRefine((quiz, ctx) => {
+    if (quiz.resposta_correta >= quiz.opcoes.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['resposta_correta'],
+        message: 'resposta_correta deve apontar para um índice válido em opcoes.',
+      });
+    }
+  });
+
+export type TrilhaQuiz = z.infer<typeof trilhaQuizSchema>;
+
 export const trilhaEtapaSchema = z.object({
   ordem: z.number().int().positive(),
   titulo: z.string().min(2),
   ref: slugString,
   tempo_min: z.number().int().positive(),
   objetivo: z.string().min(5),
+  pergunta_reflexao: z.string().min(8).optional(),
+  quiz: trilhaQuizSchema.optional(),
 });
 
 export const trilhaSchema = z

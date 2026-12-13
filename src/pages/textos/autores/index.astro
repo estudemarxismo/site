@@ -4,14 +4,18 @@ import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import CatalogSubnav from '../../../components/CatalogSubnav.astro';
-import { getWorksByAuthor } from '../../../lib/content-store';
+import { getContentBundle, getWorksByAuthor } from '../../../lib/content-store';
+import { CATEGORY_META } from '../../../lib/content-schemas';
 
-const groups = await getWorksByAuthor();
+const [groups, bundle] = await Promise.all([getWorksByAuthor(), getContentBundle()]);
+const biographies = bundle.analises
+  .filter((entry) => entry.data.tipo === 'biografia')
+  .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR'));
 ---
 
 <BaseLayout
-  title="Textos por Autor — Estude Marxismo"
-  description="Índice de textos clássicos e guias de estudo organizados por autor."
+  title="Textos por Autor & Perfis Biográficos — Estude Marxismo"
+  description="Índice de textos clássicos por autor e perfis biográficos de pensadores e pensadoras do marxismo."
 >
   <SiteHeader />
   <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
@@ -25,7 +29,7 @@ const groups = await getWorksByAuthor();
 
     <header class="max-w-3xl">
       <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
-        Índice Multi-Eixo · {groups.length} autores
+        Índice Multi-Eixo · {groups.length} autores · {biographies.length} perfis biográficos
       </p>
       <h1
         class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
@@ -33,12 +37,62 @@ const groups = await getWorksByAuthor();
         Textos por Autor
       </h1>
       <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
-        Navegue pelas obras do acervo agrupadas por autoria, em ordem cronológica dentro de cada
-        autor.
+        Conheça a trajetória dos pensadores e pensadoras centrais do marxismo e navegue pelas obras
+        do acervo agrupadas por autoria.
       </p>
     </header>
 
     <CatalogSubnav currentPath="/textos/autores/" />
+
+    {
+      biographies.length > 0 && (
+        <section aria-labelledby="titulo-perfis-biograficos" class="mt-10">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2
+              id="titulo-perfis-biograficos"
+              class="font-display text-2xl font-semibold text-[var(--color-ink)]"
+            >
+              Perfis biográficos de pensadores(as)
+            </h2>
+            <span class="font-mono text-xs text-[var(--color-ink-muted)]">
+              {biographies.length} perfis
+            </span>
+          </div>
+
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {biographies.map((bio) => {
+              const cat = CATEGORY_META[bio.data.categoria_principal];
+              return (
+                <li>
+                  <a
+                    href={`/analises/${bio.id}/`}
+                    class="group flex h-full flex-col justify-between gap-3 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)]"
+                  >
+                    <div>
+                      <p
+                        class="font-mono text-[11px] font-medium tracking-[0.12em] uppercase"
+                        style={`color: var(--cat-${cat.token}-text)`}
+                      >
+                        Perfil biográfico · {cat.title}
+                      </p>
+                      <h3 class="mt-1.5 font-display text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                        {bio.data.titulo}
+                      </h3>
+                      <p class="mt-1.5 font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                        {bio.data.resumo}
+                      </p>
+                    </div>
+                    <p class="font-mono text-xs text-[var(--color-accent)]">
+                      Ler perfil ({bio.data.tempo_leitura_min} min) →
+                    </p>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
 
     <div class="mt-10 space-y-10">
       {

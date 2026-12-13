@@ -1,6 +1,6 @@
 {
   "titulo": "Primeiros Passos",
-  "resumo": "Roteiro introdutório pensado para quem nunca leu Marx: começa pela concepção materialista da história e constrói gradualmente a base econômica até a mais-valia.",
+  "resumo": "Roteiro introdutório pensado para quem nunca leu Marx: parte do método da práxis e do materialismo histórico, avança para luta de classes e mais-valia e fecha com preparação metodológica para O Capital.",
   "perfil": "total-iniciante",
   "ritmo_sugerido": "20 min/dia · conclua em 14 dias",
   "tempo_total_min": 360,
@@ -10,24 +10,93 @@
   "etapas": [
     {
       "ordem": 1,
-      "titulo": "História, classes e capitalismo",
-      "ref": "manifesto-do-partido-comunista",
-      "tempo_min": 14,
-      "objetivo": "Compreender como Marx e Engels explicam a luta de classes e o surgimento da sociedade burguesa."
+      "titulo": "Perfil e método: quem foi Karl Marx",
+      "ref": "biografia-karl-marx",
+      "tempo_min": 7,
+      "objetivo": "Situar o contexto histórico, a formação filosófica e o plano de pesquisa de Marx.",
+      "pergunta_reflexao": "Por que conhecer o contexto operário e científico do século XIX ajuda a evitar leituras caricatas de Marx?",
+      "quiz": {
+        "pergunta": "Quais três grandes tradições intelectuais Marx criticou e sintetizou ao construir sua obra?",
+        "opcoes": [
+          "Filosofia clássica alemã, economia política britânica e socialismo operário francês",
+          "Escolástica medieval, mercantilismo português e positivismo jurídico",
+          "Apenas filosofia grega antiga e teologia alemã"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "Marx articulou criticamente a dialética alemã, a economia política britânica (Smith e Ricardo) e as experiências políticas do movimento operário francês."
+      }
     },
     {
       "ordem": 2,
-      "titulo": "Salários, valor e exploração",
-      "ref": "salario-preco-e-lucro",
-      "tempo_min": 15,
-      "objetivo": "Entender a diferença entre trabalho e força de trabalho e como nasce a mais-valia."
+      "titulo": "Práxis e transformação do mundo (Teses sobre Feuerbach)",
+      "ref": "teses-sobre-feuerbach",
+      "tempo_min": 10,
+      "objetivo": "Entender por que Marx recusa tanto o idealismo abstrato quanto a ideia de uma natureza humana imutável.",
+      "pergunta_reflexao": "Como a Tese VI ('a essência humana é o conjunto das relações sociais') altera o modo como avaliamos problemas sociais atuais?",
+      "quiz": {
+        "pergunta": "Segundo as Teses sobre Feuerbach, o que define o conceito de práxis?",
+        "opcoes": [
+          "Contemplação teórica afastada da vida cotidiana",
+          "Unidade entre atividade prática consciente e crítica teórica voltada à transformação social",
+          "Rejeição completa da teoria científica em favor do improviso"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "A práxis supera a separação entre teoria abstrata e prática irrefletida: conhecer o real com rigor integra o processo coletivo de transformá-lo."
+      }
     },
     {
       "ordem": 3,
+      "titulo": "História, classes e capitalismo (Manifesto Comunista)",
+      "ref": "manifesto-do-partido-comunista",
+      "tempo_min": 14,
+      "objetivo": "Compreender como Marx e Engels explicam a luta de classes e o surgimento da sociedade burguesa.",
+      "pergunta_reflexao": "Quais contradições apontadas em 1848 entre produção social abundante e exclusão seguem visíveis hoje?",
+      "quiz": {
+        "pergunta": "Como o Manifesto caracteriza as crises periódicas próprias do capitalismo?",
+        "opcoes": [
+          "Crises causadas exclusivamente por secas e escassez natural",
+          "Crises de superprodução, em que há mercadorias em abundância enquanto parte da sociedade carece de meios de vida",
+          "Fenômenos acidentais eliminados pela expansão do mercado mundial"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Diferente das crises pré-capitalistas de escassez, as crises capitalistas revelam o choque entre a produção visando lucro e as necessidades sociais."
+      }
+    },
+    {
+      "ordem": 4,
+      "titulo": "Salários, valor e exploração (Salário, Preço e Lucro)",
+      "ref": "salario-preco-e-lucro",
+      "tempo_min": 15,
+      "objetivo": "Entender a diferença entre trabalho e força de trabalho e como nasce a mais-valia.",
+      "pergunta_reflexao": "Por que um aumento salarial conquistado pelos trabalhadores não gera automaticamente inflação generalizada, segundo Marx?",
+      "quiz": {
+        "pergunta": "O que o trabalhador assalariado efetivamente vende ao capitalista em troca do salário?",
+        "opcoes": [
+          "O valor integral de todas as mercadorias produzidas no mês",
+          "Sua força de trabalho (capacidade de trabalhar) por um tempo determinado",
+          "A propriedade dos instrumentos e máquinas da empresa"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "O salário remunera o valor de reprodução da força de trabalho, enquanto o uso dessa capacidade durante a jornada cria um valor excedente (mais-valia)."
+      }
+    },
+    {
+      "ordem": 5,
       "titulo": "Preparação metodológica para O Capital",
       "ref": "como-ler-o-capital",
       "tempo_min": 8,
-      "objetivo": "Organizar hábitos de leitura e vocabulário antes de enfrentar o Capítulo I."
+      "objetivo": "Organizar hábitos de leitura e vocabulário antes de enfrentar o Capítulo I.",
+      "pergunta_reflexao": "Que rotina de leitura (tempo diário, anotações e revisão de conceitos) funciona melhor para o seu cotidiano?",
+      "quiz": {
+        "pergunta": "Por que Marx inicia O Capital pela análise da mercadoria em vez de começar diretamente pelos lucros ou pelos bancos?",
+        "opcoes": [
+          "Porque a mercadoria é a forma celular elementar que condensa as relações sociais do capitalismo",
+          "Porque ele não estudou bancos, crédito ou lucro industrial",
+          "Por uma escolha puramente literária sem relação com o método dialético"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "O método dialético parte da forma mais simples e cotidiana (a mercadoria) para reconstruir, passo a passo, a totalidade complexa do capital."
+      }
     }
   ],
   "status": "publicado",

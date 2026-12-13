@@ -61,11 +61,37 @@ describe('integridade real do repositório src/content/', () => {
     const trilhas = loadJsonCollection<TrilhaData>('trilhas', trilhaSchema);
     const timeline = loadJsonCollection<TimelineData>('timeline', timelineSchema);
 
-    expect(textos.length).toBeGreaterThanOrEqual(3);
-    expect(analises.length).toBeGreaterThanOrEqual(1);
-    expect(glossario.length).toBeGreaterThanOrEqual(9);
+    expect(textos.length).toBeGreaterThanOrEqual(10);
+    expect(analises.length).toBeGreaterThanOrEqual(13);
+    expect(glossario.length).toBeGreaterThanOrEqual(25);
     expect(trilhas.length).toBeGreaterThanOrEqual(4);
-    expect(timeline.length).toBeGreaterThanOrEqual(4);
+    expect(timeline.length).toBeGreaterThanOrEqual(12);
+
+    // Todas as 6 categorias cobertas pelos textos piloto
+    expect(new Set(textos.map((t) => t.data.categoria_principal)).size).toBe(6);
+
+    // Todos os 4 perfis de trilha cobertos, com reflexão e quiz por etapa
+    expect(new Set(trilhas.map((t) => t.data.perfil)).size).toBe(4);
+    for (const trilha of trilhas) {
+      for (const etapa of trilha.data.etapas) {
+        expect(etapa.pergunta_reflexao).toBeTruthy();
+        expect(etapa.quiz).toBeDefined();
+      }
+    }
+
+    // Perfis biográficos obrigatórios (incluindo marxismo brasileiro)
+    const analiseIds = new Set(analises.map((a) => a.id));
+    for (const requiredBio of [
+      'biografia-karl-marx',
+      'biografia-friedrich-engels',
+      'biografia-vladimir-lenin',
+      'biografia-rosa-luxemburgo',
+      'biografia-antonio-gramsci',
+      'biografia-clovis-moura',
+      'biografia-caio-prado-jr',
+    ]) {
+      expect(analiseIds.has(requiredBio)).toBe(true);
+    }
 
     const graph = assertValidKnowledgeGraph({
       textos,

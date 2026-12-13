@@ -68,11 +68,54 @@ const {
           root.dataset.theme = theme;
         };
         applySavedPreferences();
+        const syncAccordionForSwap = (targetDoc) => {
+          const accordion = targetDoc?.querySelector?.('[data-atlas-accordion]');
+          if (!accordion) return;
+          let savedSection = null;
+          try {
+            savedSection = window.localStorage.getItem('estudemarxismo:last-section');
+          } catch {
+            // localStorage indisponível
+          }
+          if (!savedSection) return;
+          const sections = Array.from(accordion.querySelectorAll(':scope > section'));
+          const hasMatch = sections.some((sec) => {
+            const btn = sec.querySelector('button[aria-controls]');
+            return btn && btn.getAttribute('aria-controls') === `panel-${savedSection}`;
+          });
+          if (!hasMatch) return;
+          accordion.dataset.instant = 'true';
+          accordion.dataset.noneOpen = 'false';
+          sections.forEach((sec) => {
+            const btn = sec.querySelector('button[aria-controls]');
+            const panel = sec.querySelector('[role="region"]');
+            const isActive = Boolean(
+              btn && btn.getAttribute('aria-controls') === `panel-${savedSection}`,
+            );
+            sec.dataset.active = String(isActive);
+            if (btn) btn.setAttribute('aria-expanded', String(isActive));
+            if (panel) {
+              if (isActive) panel.removeAttribute('inert');
+              else panel.setAttribute('inert', '');
+            }
+            sec.querySelectorAll('[data-study-title-slug]').forEach((titleEl) => {
+              const slug = titleEl.getAttribute('data-study-title-slug');
+              if (isActive && slug) {
+                titleEl.style.viewTransitionName = `study-title-${slug}`;
+                titleEl.classList.add('study-title-morph');
+              } else {
+                titleEl.style.viewTransitionName = '';
+                titleEl.classList.remove('study-title-morph');
+              }
+            });
+          });
+        };
         if (!window.__estudeThemeBound) {
           window.__estudeThemeBound = true;
           document.addEventListener('astro:before-swap', (ev) => {
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               applySavedPreferences(ev.newDocument.documentElement);
+              syncAccordionForSwap(ev.newDocument);
             }
           });
           document.addEventListener('astro:after-swap', () => applySavedPreferences());

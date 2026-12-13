@@ -1,3 +1,4 @@
+// Collections tipadas da Content Layer (Zod em src/lib/content-schemas.ts — inclui quiz/reflexão nas trilhas)
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import {

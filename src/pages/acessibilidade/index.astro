@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+
+const SHORTCUTS = [
+  { keys: '⌘K / Ctrl+K', action: 'Abrir busca global em todo o acervo' },
+  { keys: 'T', action: 'Abrir ou fechar o Sumário das seções na página de leitura' },
+  { keys: 'N', action: 'Abrir ou fechar o Caderno de Anotações na página de leitura' },
+  { keys: 'F', action: 'Ativar ou desativar o Modo Foco (oculta menus durante a leitura)' },
+  { keys: 'L', action: 'Ativar ou desativar a Lanterna de Leitura (destaca o parágrafo atual)' },
+  { keys: 'Esc', action: 'Fechar modais, balões de glossário, notas ou menus abertos' },
+  { keys: '← / → / ↑ / ↓', action: 'Navegar entre seções na Home, resultados da busca e marcos da Linha do Tempo' },
+] as const;
+---
+
+<BaseLayout
+  title="Declaração de Acessibilidade — Estude Marxismo"
+  description="Compromisso do Estude Marxismo com WCAG 2.2 AA/AAA, leitura confortável sem branco puro, navegação por teclado, atalhos e canal para relatar barreiras."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Acessibilidade', href: '/acessibilidade/' },
+      ]}
+    />
+
+    <article
+      data-pagefind-body
+      data-pagefind-filter="tipo:Institucional"
+      data-pagefind-meta="title:Declaração de Acessibilidade, tipo:Institucional, autor:Equipe Estude Marxismo"
+    >
+      <header>
+        <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          WCAG 2.2 AA / AAA · Inclusão Editorial
+        </p>
+        <h1
+          class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          Declaração de Acessibilidade
+        </h1>
+        <p class="mt-4 font-serif text-xl leading-relaxed text-[var(--color-ink-secondary)]">
+          Acreditamos que o conhecimento emancipatório precisa ser legível e operável por todas as
+          pessoas, em qualquer dispositivo e com tecnologias assistivas.
+        </p>
+      </header>
+
+      <div class="mt-10 space-y-10 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        <section aria-labelledby="titulo-medidas">
+          <h2 id="titulo-medidas" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            Medidas implementadas
+          </h2>
+          <ul class="mt-3 list-disc space-y-2 pl-6">
+            <li>
+              <strong>Contraste e conforto visual:</strong> todos os 3 temas — <em>Papel</em>,{' '}
+              <em>Arquivo (escuro)</em> e <em>Sépia</em> — evitam branco puro (<code>#ffffff</code>)
+              para reduzir fadiga ocular em leituras longas e passam em verificação de contraste
+              WCAG 2.2 AA/AAA.
+            </li>
+            <li>
+              <strong>Tipografia ajustável:</strong> controles persistentes permitem ampliar o
+              tamanho da fonte, ajustar o espaçamento entre linhas e ativar o Modo Foco ou a
+              Lanterna de Leitura.
+            </li>
+            <li>
+              <strong>Navegação integral por teclado e leitores de tela:</strong> link "Pular para o
+              conteúdo", hierarquia semântica de títulos, marcos ARIA, modais nativos (
+              <code>&lt;dialog&gt;</code>) com gerenciamento de foco e descrições em português.
+            </li>
+            <li>
+              <strong>Respeito a movimento reduzido:</strong> a plataforma detecta automaticamente a
+              preferência do sistema <code>prefers-reduced-motion</code> e desativa animações de
+              transição e inércia.
+            </li>
+            <li>
+              <strong>Auditoria contínua automatizada:</strong> cada atualização publicada passa por
+              testes automatizados de acessibilidade com <code>axe-core</code> nos 3 temas antes de
+              ir ao ar.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="titulo-atalhos">
+          <h2 id="titulo-atalhos" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            Atalhos de teclado disponíveis
+          </h2>
+          <div class="mt-4 overflow-x-auto rounded-sm border border-[color:var(--color-border-strong)]">
+            <table class="w-full border-collapse text-left font-sans text-sm">
+              <thead class="border-b border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] font-mono text-xs uppercase text-[var(--color-ink-muted)]">
+                <tr>
+                  <th scope="col" class="px-4 py-3">Atalho</th>
+                  <th scope="col" class="px-4 py-3">Ação</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)]">
+                {
+                  SHORTCUTS.map((item) => (
+                    <tr>
+                      <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-[var(--color-ink)]">
+                        <kbd class="rounded border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg)] px-1.5 py-0.5">
+                          {item.keys}
+                        </kbd>
+                      </td>
+                      <td class="px-4 py-3 text-[var(--color-ink-secondary)]">{item.action}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="titulo-relatar"
+          class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-6"
+        >
+          <h2 id="titulo-relatar" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            Encontrou uma barreira de acessibilidade?
+          </h2>
+          <p class="mt-2 text-base">
+            Se algum texto, diagrama, controle ou contraste dificultou seu estudo com leitor de
+            tela, teclado ou ampliação, avise-nos abrindo uma issue no GitHub. Priorizamos correções
+            de acessibilidade em todas as atualizações.
+          </p>
+          <p class="mt-4 font-sans text-sm">
+            <a
+              href="https://github.com/opedropontes/estudemarxismo/issues/new?title=Acessibilidade%3A+"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-10 items-center rounded-sm bg-[var(--color-accent)] px-4 font-semibold text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-hover)]"
+            >
+              Relatar barreira de acessibilidade →
+            </a>
+          </p>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

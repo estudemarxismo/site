@@ -1,6 +1,6 @@
 {
   "titulo": "Guia para O Capital",
-  "resumo": "Acompanhamento estruturado do Livro I de O Capital, conectando a exposição de Marx aos diagramas ISOTYPE e ao glossário crítico.",
+  "resumo": "Acompanhamento estruturado do Livro I de O Capital, conectando a exposição de Marx aos diagramas didáticos, ao texto original em alemão e ao glossário crítico.",
   "perfil": "intermediario",
   "ritmo_sugerido": "30 min/dia · conclua em 4 semanas",
   "tempo_total_min": 2400,
@@ -13,21 +13,54 @@
       "titulo": "Roteiro metodológico de leitura",
       "ref": "como-ler-o-capital",
       "tempo_min": 8,
-      "objetivo": "Compreender por que Marx inicia a crítica pela forma mercadoria."
+      "objetivo": "Compreender por que Marx inicia a crítica pela forma mercadoria e como organizar suas notas.",
+      "pergunta_reflexao": "Por que a aparência imediata das trocas no mercado oculta o que acontece na esfera da produção?",
+      "quiz": {
+        "pergunta": "Qual advertência Marx faz no prefácio à edição francesa de O Capital?",
+        "opcoes": [
+          "Que os primeiros capítulos podem ser pulados sem prejuízo",
+          "Que todo começo é difícil em qualquer ciência e a Seção I exige paciência redobrada",
+          "Que a obra só deve ser lida por economistas profissionais"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Marx reconhece a densidade analítica da Seção I (mercadoria e dinheiro), justamente porque nela se estabelece toda a arquitetura conceitual do livro."
+      }
     },
     {
       "ordem": 2,
       "titulo": "Ponte preparatória: Salário, Preço e Lucro",
       "ref": "salario-preco-e-lucro",
       "tempo_min": 15,
-      "objetivo": "Revisar força de trabalho, valor e jornada antes da Seção I."
+      "objetivo": "Revisar força de trabalho, valor e jornada antes de enfrentar a Seção I.",
+      "pergunta_reflexao": "Como a distinção entre trabalho necessário e mais-trabalho esclarece a origem do lucro mesmo quando todas as mercadorias são vendidas pelo seu valor?",
+      "quiz": {
+        "pergunta": "Na fórmula geral do capital (D — M — D'), de onde surge o acréscimo ΔD (mais-valia)?",
+        "opcoes": [
+          "Exclusivamente de enganar o consumidor vendendo acima do valor",
+          "Do consumo produtivo de uma mercadoria especial — a força de trabalho — capaz de criar mais valor do que custa",
+          "Apenas da impressão de papel-moeda pelo Estado"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Mesmo com trocas equivalentes no mercado, a força de trabalho produz na esfera da produção valor superior ao necessário para sua própria reprodução."
+      }
     },
     {
       "ordem": 3,
       "titulo": "O Capital, Livro I — Capítulo I: A Mercadoria",
       "ref": "o-capital-a-mercadoria",
       "tempo_min": 18,
-      "objetivo": "Aprofundar valor de uso, valor de troca, duplo caráter do trabalho e fetichismo."
+      "objetivo": "Aprofundar valor de uso, valor de troca, duplo caráter do trabalho e fetichismo.",
+      "pergunta_reflexao": "Em quais situações do cotidiano você percebe relações entre pessoas aparecendo como se fossem propriedades naturais de coisas ou preços?",
+      "quiz": {
+        "pergunta": "O que caracteriza o fetichismo da mercadoria analisado no Capítulo I?",
+        "opcoes": [
+          "O gosto pessoal por objetos de luxo",
+          "A inversão pela qual relações sociais entre produtores aparecem como qualidades naturais das mercadorias",
+          "A proibição religiosa do comércio"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "No fetichismo, o caráter social do trabalho humano aparece espelhado como atributo objetivo e natural dos próprios produtos trocados no mercado."
+      }
     }
   ],
   "status": "publicado",

@@ -137,37 +137,48 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                   />
 
                   <ul className="grid gap-3 sm:grid-cols-2">
-                    {section.entries.map((entry) => (
-                      <li key={entry.title}>
-                        <a
-                          href={entry.href}
-                          style={{ '--hov': `var(${textVar})` } as CSSProperties}
-                          className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
-                        >
-                          <span
-                            style={
-                              entry.href.startsWith('/estudo/')
-                                ? ({
-                                    viewTransitionName: `study-title-${entry.href.replace(/^\/estudo\/|\/$/g, '')}`,
-                                  } as CSSProperties)
-                                : undefined
-                            }
-                            className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]"
+                    {section.entries.map((entry) => {
+                      const isReadingRoute =
+                        entry.href.startsWith('/estudo/') || entry.href.startsWith('/analises/');
+                      const morphSlug = isReadingRoute
+                        ? entry.href.replace(/^\/(estudo|analises)\/|\/$/g, '')
+                        : undefined;
+                      const shouldMorph = Boolean(active && morphSlug);
+                      return (
+                        <li key={entry.title}>
+                          <a
+                            href={entry.href}
+                            style={{ '--hov': `var(${textVar})` } as CSSProperties}
+                            className="group block h-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-ui)] ease-[var(--ease-swiss-out)] hover:-translate-y-1 hover:border-[color:var(--hov)] hover:bg-[var(--color-bg-subtle)] hover:shadow-[var(--shadow-card)] focus-visible:-translate-y-1 focus-visible:border-[color:var(--hov)]"
                           >
-                            {entry.title}
-                            <span
-                              aria-hidden="true"
-                              className="translate-x-[-4px] text-[color:var(--hov)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                            >
-                              →
+                            <span className="flex items-start justify-between gap-3 font-display text-lg leading-tight text-[var(--color-ink)]">
+                              <span
+                                data-study-title-slug={morphSlug}
+                                className={`w-fit${shouldMorph ? ' study-title-morph' : ''}`}
+                                style={
+                                  shouldMorph
+                                    ? ({
+                                        viewTransitionName: `study-title-${morphSlug}`,
+                                      } as CSSProperties)
+                                    : undefined
+                                }
+                              >
+                                {entry.title}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="translate-x-[-4px] text-[color:var(--hov)] opacity-0 transition-[opacity,transform] duration-[var(--duration-ui)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                              >
+                                →
+                              </span>
                             </span>
-                          </span>
-                          <span className="mt-1 block font-mono text-xs text-[var(--color-ink-muted)]">
-                            {entry.meta}
-                          </span>
-                        </a>
-                      </li>
-                    ))}
+                            <span className="mt-1 block font-mono text-xs text-[var(--color-ink-muted)]">
+                              {entry.meta}
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

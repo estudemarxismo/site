@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Apoie o Projeto — Estude Marxismo"
+  description="Como ajudar a manter o Estude Marxismo livre, gratuito, sem anúncios e sem paywalls com trabalho editorial, técnico ou divulgação."
+>
+  <SiteHeader />
+
+  <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Apoie', href: '/apoie/' },
+      ]}
+    />
+
+    <article
+      data-pagefind-body
+      data-pagefind-filter="tipo:Institucional"
+      data-pagefind-meta="title:Apoie o Estude Marxismo, tipo:Institucional, autor:Equipe Estude Marxismo"
+    >
+      <header>
+        <p class="font-mono text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          Sustentabilidade Aberta &amp; Sem Fins Lucrativos
+        </p>
+        <h1
+          class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          Apoie o Estude Marxismo
+        </h1>
+        <p class="mt-4 font-serif text-xl leading-relaxed text-[var(--color-ink-secondary)]">
+          Este projeto é 100% gratuito, sem anúncios, sem rastreadores e sem paywalls. Todo o
+          conteúdo permanece aberto para leitura, impressão em apostila e uso coletivo em grupos de
+          estudo.
+        </p>
+      </header>
+
+      <section aria-labelledby="titulo-como-ajudar" class="mt-10 grid gap-4 sm:grid-cols-2">
+        <h2 id="titulo-como-ajudar" class="sr-only">Formas de apoiar o projeto</h2>
+
+        <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6">
+          <p class="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-accent)]">
+            01 // Curadoria &amp; Revisão
+          </p>
+          <h3 class="mt-2 font-display text-xl font-semibold text-[var(--color-ink)]">
+            Contribua com textos e glossário
+          </h3>
+          <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+            Ajude a revisar traduções livres, sugerir novos verbetes críticos, propor perguntas de
+            reflexão para trilhas ou indicar videoaulas e podcasts confiáveis em português.
+          </p>
+        </div>
+
+        <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6">
+          <p class="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-accent)]">
+            02 // Divulgação Coletiva
+          </p>
+          <h3 class="mt-2 font-display text-xl font-semibold text-[var(--color-ink)]">
+            Use em grupos de estudo e aulas
+          </h3>
+          <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+            Compartilhe as trilhas de estudo com círculos de leitura, sindicatos, cursinhos
+            populares e disciplinas universitárias. Todo texto conta com modo impressão limpo em
+            formato de apostila.
+          </p>
+        </div>
+
+        <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6">
+          <p class="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-accent)]">
+            03 // Código &amp; Acessibilidade
+          </p>
+          <h3 class="mt-2 font-display text-xl font-semibold text-[var(--color-ink)]">
+            Melhore a plataforma no GitHub
+          </h3>
+          <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+            Reporte bugs, sugira melhorias de leitura no celular, teste com leitores de tela ou
+            contribua com código aberto e testes automatizados.
+          </p>
+        </div>
+
+        <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6">
+          <p class="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-accent)]">
+            04 // Apoie também o MIA
+          </p>
+          <h3 class="mt-2 font-display text-xl font-semibold text-[var(--color-ink)]">
+            Fortaleça arquivos livres
+          </h3>
+          <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+            Grande parte do patrimônio histórico em português preservado na internet existe graças
+            aos voluntários do{' '}
+            <a
+              href="https://www.marxists.org/portugues/"
+              rel="noopener noreferrer"
+              class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-hover)]"
+            >
+              Marxists Internet Archive
+            </a>
+            . Valorize e apoie iniciativas de preservação pública do conhecimento.
+          </p>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="titulo-transparencia"
+        class="mt-10 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-6"
+      >
+        <h2 id="titulo-transparencia" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+          Transparência de custos e independência
+        </h2>
+        <p class="mt-3 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
+          Por ser construído como site estático leve (sem bancos de dados centrais pesados nem
+          servidores caros), o custo operacional do <strong>Estude Marxismo</strong> resume-se ao
+          registro anual do domínio e à infraestrutura estática de baixo custo. Não aceitamos
+          patrocínios comerciais, venda de dados nem anúncios.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3 font-sans text-sm">
+          <a
+            href="https://github.com/opedropontes/estudemarxismo/issues/new"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-10 items-center rounded-sm bg-[var(--color-accent)] px-4 font-semibold text-[var(--color-accent-ink)] transition-colors hover:bg-[var(--color-accent-hover)]"
+          >
+            Colaborar no GitHub →
+          </a>
+          <a
+            href="/sobre/#contribuir"
+            class="inline-flex min-h-10 items-center rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-4 font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+          >
+            Ler guia de contribuição
+          </a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

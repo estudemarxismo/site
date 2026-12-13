@@ -2,15 +2,22 @@
 import BrandLogo from './BrandLogo.astro';
 
 const year = new Date().getFullYear();
+const currentPath = Astro.url.pathname;
+const suggestHref = `https://github.com/opedropontes/estudemarxismo/issues/new?title=${encodeURIComponent(
+  `Sugestão editorial (${currentPath})`,
+)}`;
 
 const groups = [
   {
     title: 'Estudar',
     links: [
       { label: 'Início', href: '/' },
+      { label: 'Acervo de textos', href: '/textos/' },
+      { label: 'Guias, dossiês e perfis', href: '/analises/' },
       { label: 'Trilhas de estudo', href: '/trilhas/' },
-      { label: 'Mapa do Conhecimento', href: '/mapa-do-conhecimento/' },
+      { label: 'Glossário crítico', href: '/glossario/' },
       { label: 'Linha do Tempo', href: '/linha-do-tempo/' },
+      { label: 'Mapa do Conhecimento', href: '/mapa-do-conhecimento/' },
     ],
   },
   {
@@ -18,7 +25,9 @@ const groups = [
     links: [
       { label: 'Sobre', href: '/sobre/' },
       { label: 'Apoie', href: '/apoie/' },
-      { label: 'Perguntas frequentes', href: '/estudantes/faq/' },
+      { label: 'Guia do estudante', href: '/estudantes/' },
+      { label: 'Perguntas frequentes (FAQ)', href: '/estudantes/faq/' },
+      { label: 'Acessibilidade', href: '/acessibilidade/' },
       { label: 'Privacidade', href: '/privacidade/' },
     ],
   },
@@ -77,7 +86,17 @@ const groups = [
           class="underline underline-offset-2 hover:text-[var(--color-accent)]">CC BY-SA 4.0</a
         >.
       </p>
-      <p>Sem cookies de rastreamento · Seu progresso fica apenas no seu navegador.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>Sem cookies de rastreamento · Seu progresso fica apenas no seu navegador.</span>
+        <a
+          href={suggestHref}
+          rel="noopener noreferrer"
+          data-testid="footer-contribute-link"
+          class="font-medium text-[var(--color-ink-secondary)] underline underline-offset-2 transition-colors hover:text-[var(--color-accent)]"
+        >
+          Sugerir melhoria / contribuir (GitHub)
+        </a>
+      </p>
     </div>
   </div>
 </footer>

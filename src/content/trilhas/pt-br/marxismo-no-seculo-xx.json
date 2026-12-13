@@ -1,6 +1,6 @@
 {
-  "titulo": "Marxismo no Século XX",
-  "resumo": "Percurso avançado investigando os desdobramentos do fetichismo, da crítica da ideologia, da hegemonia e da questão colonial a partir da crítica da economia política.",
+  "titulo": "Marxismo no Século XX e Sul Global",
+  "resumo": "Percurso avançado conectando Estado, revolução, reforma, imperialismo, hegemonia em Gramsci e o marxismo brasileiro diante da questão colonial e da dependência.",
   "perfil": "avancado",
   "ritmo_sugerido": "45 min/dia",
   "tempo_total_min": 3600,
@@ -10,17 +10,93 @@
   "etapas": [
     {
       "ordem": 1,
-      "titulo": "Raízes da reificação: Capítulo I de O Capital",
-      "ref": "o-capital-a-mercadoria",
-      "tempo_min": 18,
-      "objetivo": "Religar o debate sobre reificação e cultura ao fetichismo da mercadoria."
+      "titulo": "Comuna de Paris e refundação do Estado",
+      "ref": "a-guerra-civil-na-franca",
+      "tempo_min": 15,
+      "objetivo": "Examinar a crítica de Marx à máquina estatal burocrática a partir das medidas da Comuna de 1871.",
+      "pergunta_reflexao": "Quais mecanismos democráticos da Comuna de Paris (revogabilidade, transparência salarial) seguem desafiando a política institucional contemporânea?",
+      "quiz": {
+        "pergunta": "Qual foi a principal lição teórica que Marx extraiu da experiência da Comuna de Paris?",
+        "opcoes": [
+          "Que a classe trabalhadora não pode simplesmente tomar a máquina estatal pronta sem transformá-la radicalmente",
+          "Que basta vencer uma eleição parlamentar mantendo intacto o aparato burocrático",
+          "Que toda organização coletiva de trabalhadores é desnecessária"
+        ],
+        "resposta_correta": 0,
+        "explicacao": "Marx destacou essa lição no prefácio de 1872 ao Manifesto como a principal atualização política imposta pela Comuna."
+      }
     },
     {
       "ordem": 2,
-      "titulo": "Verbete crítico: Fetichismo da mercadoria",
-      "ref": "fetichismo",
-      "tempo_min": 4,
-      "objetivo": "Consolidar o conceito-ponte entre economia política e teoria crítica."
+      "titulo": "Estado, democracia e transição em 1917",
+      "ref": "o-estado-e-a-revolucao",
+      "tempo_min": 16,
+      "objetivo": "Comparar a teoria do Estado em Lênin com o debate entre reforma e revolução na Segunda Internacional.",
+      "pergunta_reflexao": "Como articular a crítica de Lênin ao Estado burguês com a defesa da democracia socialista feita por Rosa Luxemburgo?",
+      "quiz": {
+        "pergunta": "Para Lênin em O Estado e a Revolução, o que explica historicamente a existência do Estado?",
+        "opcoes": [
+          "Um contrato neutro que concilia harmoniosamente todas as classes",
+          "O caráter objetivamente irreconciliável dos antagonismos de classe",
+          "Uma invenção exclusiva do século XX"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Retomando Engels, Lênin demonstra que o Estado surge onde os antagonismos de classe não podem ser conciliados espontaneamente."
+      }
+    },
+    {
+      "ordem": 3,
+      "titulo": "Capitalismo monopolista e imperialismo",
+      "ref": "imperialismo-fase-superior-do-capitalismo",
+      "tempo_min": 16,
+      "objetivo": "Compreender os cinco traços econômicos do imperialismo e sua relação com a periferia global.",
+      "pergunta_reflexao": "De que formas a exportação de capitais e o capital financeiro continuam estruturando a divisão internacional do trabalho hoje?",
+      "quiz": {
+        "pergunta": "O que caracteriza o capital financeiro na análise de Lênin sobre o imperialismo?",
+        "opcoes": [
+          "A separação absoluta entre bancos e grandes indústrias",
+          "A fusão entre capital bancário concentrado e capital industrial monopolista",
+          "O desaparecimento do investimento externo em países periféricos"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "O imperialismo articula monopólios produtivos e grandes bancos em oligarquias financeiras que operam em escala global."
+      }
+    },
+    {
+      "ordem": 4,
+      "titulo": "Hegemonia e sociedade civil (Antonio Gramsci)",
+      "ref": "como-ler-cadernos-do-carcere",
+      "tempo_min": 11,
+      "objetivo": "Dominar os conceitos de Estado ampliado, hegemonia, intelectuais orgânicos e guerra de posição.",
+      "pergunta_reflexao": "Por que disputar o senso comum, a cultura e as instituições da sociedade civil é decisivo para qualquer projeto emancipatório?",
+      "quiz": {
+        "pergunta": "Nos Cadernos do Cárcere, o que significa hegemonia?",
+        "opcoes": [
+          "Domínio baseado exclusivamente no uso aberto da força policial",
+          "Direção política, moral e intelectual que conquista consenso ativo articulado à coerção",
+          "Rejeição completa da disputa cultural e educativa"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Gramsci mostra que classes dominantes combinam coerção estatal com direção ideológica e cultural na sociedade civil."
+      }
+    },
+    {
+      "ordem": 5,
+      "titulo": "Brasil, escravismo e dependência (Caio Prado Jr. & Clóvis Moura)",
+      "ref": "dossie-brasil-dependencia-e-desigualdade",
+      "tempo_min": 13,
+      "objetivo": "Integrar a crítica da economia política à formação colonial, ao racismo estrutural e à superexploração no Brasil.",
+      "pergunta_reflexao": "Como as obras de Caio Prado Jr. e Clóvis Moura ajudam a explicar simultaneamente a concentração de renda e o racismo estrutural no Brasil atual?",
+      "quiz": {
+        "pergunta": "Qual foi uma das principais contribuições de Clóvis Moura ao marxismo brasileiro?",
+        "opcoes": [
+          "Defender que o escravismo não teve impacto na formação do capitalismo brasileiro",
+          "Mostrar que a resistência negra (quilombos e rebeliões) foi eixo central da luta de classes e que o racismo foi reestruturado como engrenagem do capitalismo dependente",
+          "Copiar modelos feudais europeus sem estudar o passado colonial"
+        ],
+        "resposta_correta": 1,
+        "explicacao": "Clóvis Moura rompeu com o mito da democracia racial e demonstrou o papel ativo da população negra escravizada na história e na luta de classes no Brasil."
+      }
     }
   ],
   "status": "publicado",

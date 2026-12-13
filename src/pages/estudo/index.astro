@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+---
+
+<BaseLayout
+  title="Textos Clássicos — Estude Marxismo"
+  description="Redirecionamento para o índice de Textos Clássicos do Estude Marxismo."
+>
+  <Fragment slot="head">
+    <link rel="canonical" href="https://estudemarxismo.com.br/classicos/" />
+    <meta http-equiv="refresh" content="0;url=/classicos/" />
+  </Fragment>
+
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+      Alias de rota
+    </p>
+    <h1 class="mt-3 font-display text-4xl font-semibold text-[var(--color-ink)]">
+      Textos Clássicos
+    </h1>
+    <p class="mt-4 font-serif text-lg text-[var(--color-ink-secondary)]">
+      O índice dos textos clássicos de estudo está organizado em <strong>/classicos/</strong>. Caso
+      o redirecionamento automático não aconteça, clique abaixo.
+    </p>
+    <a
+      href="/classicos/"
+      class="mt-8 inline-flex min-h-11 items-center justify-center rounded-md bg-[color:var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-ink)] hover:bg-[color:var(--color-accent-hover)]"
+    >
+      Ir para Textos Clássicos →
+    </a>
+  </main>
+  <SiteFooter />
+</BaseLayout>
