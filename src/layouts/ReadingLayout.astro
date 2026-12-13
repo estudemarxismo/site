@@ -117,6 +117,9 @@ const accentText = `var(--cat-${token}-text)`;
         <slot />
       </div>
 
+      <!-- Apoio visual/multimídia opcional (diagramas ISOTYPE, videoaulas click-to-load, podcasts) -->
+      <slot name="study-media" />
+
       <!-- Navegação de capítulo anterior / próximo -->
       {
         (prevChapter || nextChapter) && (

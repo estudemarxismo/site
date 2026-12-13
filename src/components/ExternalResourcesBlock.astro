@@ -1,0 +1,66 @@
+---
+export interface ExternalResource {
+  title: string;
+  kind: 'Podcast' | 'Aula' | 'Acervo';
+  source: string;
+  duration?: string;
+  description: string;
+  href: string;
+}
+
+interface Props {
+  id?: string;
+  heading?: string;
+  resources: readonly ExternalResource[];
+}
+
+const { id, heading = 'Podcasts, aulas e referências externas', resources } = Astro.props;
+---
+
+{
+  resources.length > 0 && (
+    <section
+      id={id}
+      aria-label={heading}
+      data-testid="external-resources"
+      class="no-print my-10 scroll-mt-32 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-5"
+    >
+      <p class="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--color-ink-muted)]">
+        Curadoria externa · Sem rastreadores embutidos
+      </p>
+      <h3 class="mt-1 font-display text-xl font-semibold text-[var(--color-ink)]">{heading}</h3>
+
+      <ul class="mt-4 divide-y divide-[var(--color-border)]">
+        {resources.map((item) => (
+          <li class="py-3.5 first:pt-1 last:pb-0">
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex flex-col gap-1 transition-colors duration-[var(--duration-micro)]"
+            >
+              <span class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">
+                <span class="rounded-sm border border-[var(--color-border-strong)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-accent)]">
+                  {item.kind}
+                </span>
+                <span>{item.source}</span>
+                {item.duration && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.duration}</span>
+                  </>
+                )}
+              </span>
+              <span class="font-display text-base font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)] group-hover:underline">
+                {item.title} ↗
+              </span>
+              <span class="font-sans text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                {item.description}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

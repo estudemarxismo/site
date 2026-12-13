@@ -296,18 +296,35 @@ body {
     line-height: 1.6 !important;
   }
 
-  .reading-prose h2,
-  .reading-prose h3,
-  .reading-prose blockquote,
-  .provenance-block {
+  p,
+  li {
+    orphans: 4;
+    widows: 4;
+  }
+
+  /* Mantém título + 1º parágrafo inseparáveis na impressão (inclusive no Firefox via .print-heading-group) */
+  .reading-prose h2 + p,
+  .reading-prose h3 + p,
+  .print-heading-group {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .reading-prose h2,
-  .reading-prose h3 {
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-inside: avoid;
+    page-break-inside: avoid;
     break-after: avoid;
     page-break-after: avoid;
+  }
+
+  .reading-prose blockquote,
+  .provenance-block,
+  figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   a[href^="http"]::after {

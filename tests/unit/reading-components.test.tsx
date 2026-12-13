@@ -67,6 +67,29 @@ describe('ReadingActions', () => {
     window.removeEventListener(TOGGLE_TOC_EVENT, tocSpy);
     printSpy.mockRestore();
   });
+
+  it('agrupa h2/h3 + 1º parágrafo no beforeprint e restaura o DOM no afterprint (proteção contra títulos órfãos)', () => {
+    render(
+      <article id="texto-estudo">
+        <ReadingActions author="Karl Marx" title="O Capital" year={1867} />
+        <div className="reading-prose">
+          <h2>Seção A</h2>
+          <p>Primeiro parágrafo da seção A.</p>
+          <p>Segundo parágrafo.</p>
+        </div>
+      </article>,
+    );
+
+    window.dispatchEvent(new Event('beforeprint'));
+    const groups = document.querySelectorAll('.print-heading-group');
+    expect(groups).toHaveLength(1);
+    expect(groups[0].querySelector('h2')).not.toBeNull();
+    expect(groups[0].querySelector('p')?.textContent).toBe('Primeiro parágrafo da seção A.');
+
+    window.dispatchEvent(new Event('afterprint'));
+    expect(document.querySelectorAll('.print-heading-group')).toHaveLength(0);
+    expect(document.querySelector('.reading-prose > h2')).not.toBeNull();
+  });
 });
 
 describe('SectionMinimap', () => {

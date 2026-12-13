@@ -62,6 +62,45 @@ export function ReadingActions({
     return () => article.removeEventListener('click', onAnchorClick);
   }, [articleId]);
 
+  // Agrupa cada h2/h3 + 1º parágrafo em .print-heading-group no beforeprint (corrige bug do Firefox que ignora break-after: avoid)
+  useEffect(() => {
+    const wrapForPrint = () => {
+      const prose = document.querySelector<HTMLElement>(`#${articleId} .reading-prose`);
+      if (!prose) return;
+      const headings = Array.from(prose.querySelectorAll<HTMLElement>(':scope > h2, :scope > h3'));
+      for (const heading of headings) {
+        const next = heading.nextElementSibling;
+        if (!next || next.tagName !== 'P') continue;
+        const group = document.createElement('div');
+        group.className = 'print-heading-group';
+        heading.parentNode?.insertBefore(group, heading);
+        group.appendChild(heading);
+        group.appendChild(next);
+      }
+    };
+
+    const unwrapAfterPrint = () => {
+      const prose = document.querySelector<HTMLElement>(`#${articleId} .reading-prose`);
+      if (!prose) return;
+      prose.querySelectorAll<HTMLElement>(':scope > .print-heading-group').forEach((group) => {
+        const parent = group.parentNode;
+        if (!parent) return;
+        while (group.firstChild) {
+          parent.insertBefore(group.firstChild, group);
+        }
+        parent.removeChild(group);
+      });
+    };
+
+    window.addEventListener('beforeprint', wrapForPrint);
+    window.addEventListener('afterprint', unwrapAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', wrapForPrint);
+      window.removeEventListener('afterprint', unwrapAfterPrint);
+      unwrapAfterPrint();
+    };
+  }, [articleId]);
+
   const handleCopyAbnt = async () => {
     const citation = formatAbntCitation({
       author,

@@ -1,6 +1,9 @@
 ---
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import Termo from '../../components/Termo.astro';
+import ExternalResourcesBlock from '../../components/ExternalResourcesBlock.astro';
+import { IsotypeDiagram } from '../../components/islands/IsotypeDiagram';
+import { VideoCard } from '../../components/islands/VideoCard';
 import type { ReadingHeading } from '../../lib/reading';
 
 const headings: readonly ReadingHeading[] = [
@@ -10,6 +13,15 @@ const headings: readonly ReadingHeading[] = [
   { id: 'duplo-carater-do-trabalho', text: 'O duplo caráter do trabalho', depth: 2 },
   { id: 'forma-de-valor-e-fetichismo', text: 'Forma de valor e fetichismo', depth: 2 },
   { id: 'sintese-para-estudo', text: 'Síntese para o estudo continuado', depth: 2 },
+  {
+    id: 'diagramas-e-apoio-multimidia',
+    text: 'Diagramas didáticos & apoio multimídia',
+    depth: 2,
+  },
+  { id: 'diagrama-d-m-d', text: "Fórmula Geral do Capital (D — M — D')", depth: 3 },
+  { id: 'diagrama-jornada-trabalho', text: 'Jornada de Trabalho & Mais-Valia (8h)', depth: 3 },
+  { id: 'videoaula-complementar', text: 'Videoaula complementar', depth: 3 },
+  { id: 'recursos-externos', text: 'Podcasts, aulas e referências externas', depth: 3 },
 ];
 ---
 
@@ -175,7 +187,7 @@ const headings: readonly ReadingHeading[] = [
     É a esse fenômeno que Marx chama de <Termo id="fetichismo">fetichismo da mercadoria</Termo>:
     características propriamente sociais do trabalho humano aparecem como propriedades naturais dos
     objetos trocados. Desvendar esse véu é indispensável para compreender, nos capítulos seguintes,
-    como o dinheiro se transforma em capital e como surge a <Termo id="mais-valia">mais-valia</Termo>
+    como o dinheiro se transforma em capital e como surge a <Termo id="mais-valia">mais-valia</Termo>{' '}
     na esfera da produção.<sup id="ref-1"
       ><a
         href="#nota-1"
@@ -218,4 +230,69 @@ const headings: readonly ReadingHeading[] = [
       </li>
     </ol>
   </section>
+
+  <div slot="study-media" class="mt-12 print:mt-0 print:break-before-page">
+    <h2
+      id="diagramas-e-apoio-multimidia"
+      class="scroll-mt-32 font-display text-2xl font-semibold text-[var(--color-ink)]"
+    >
+      Diagramas didáticos <span class="no-print">&amp; apoio multimídia</span>
+      <a
+        href="#diagramas-e-apoio-multimidia"
+        class="heading-anchor no-print ml-1.5 font-mono text-sm font-medium text-[var(--color-ink-muted)] opacity-50 transition-opacity hover:text-[var(--color-accent)] hover:opacity-100"
+        data-tooltip="Copiar link desta seção"
+        aria-label="Copiar link direto para a seção Diagramas didáticos e apoio multimídia"
+      >
+        #
+      </a>
+    </h2>
+    <p class="no-print mt-1 font-sans text-sm text-[var(--color-ink-secondary)]">
+      Explore os esquemas passo a passo ou carregue a videoaula complementar sob demanda.
+    </p>
+
+    <IsotypeDiagram client:visible id="diagrama-d-m-d" diagram="dmd" />
+    <IsotypeDiagram client:visible id="diagrama-jornada-trabalho" diagram="jornada" />
+
+    <VideoCard
+      client:visible
+      id="videoaula-complementar"
+      youtubeId="dQw4w9WgXcQ"
+      title="Introdução à Mercadoria, Valor e Duplo Caráter do Trabalho"
+      speaker="Curadoria Estude Marxismo"
+      duration="18 min"
+      summary="Síntese visual do Capítulo I de O Capital conectando valor de uso, valor de troca, trabalho abstrato e fetichismo."
+    />
+
+    <ExternalResourcesBlock
+      id="recursos-externos"
+      resources={[
+        {
+          kind: 'Acervo',
+          title: 'O Capital — Livro I (texto integral em português)',
+          source: 'Marxists Internet Archive',
+          description:
+            'Edição aberta para consulta direta, comparação de capítulos e referência bibliográfica completa.',
+          href: 'https://www.marxists.org/portugues/marx/1867/ocapital-v1/index.htm',
+        },
+        {
+          kind: 'Podcast',
+          title: 'Guia de Leitura — O Capital, Capítulo I: A Mercadoria',
+          source: 'Curadoria de Podcasts em Português',
+          duration: '42 min',
+          description:
+            'Episódio introdutório para ouvir no trajeto e revisar os conceitos centrais antes ou depois da leitura.',
+          href: 'https://www.marxists.org/portugues/index.htm',
+        },
+        {
+          kind: 'Aula',
+          title: 'Como ler O Capital sem se perder na Seção I',
+          source: 'Roteiro de Estudo Coletivo',
+          duration: '25 min',
+          description:
+            'Orientações metodológicas sobre a ordem de exposição dialética adotada por Marx em 1867.',
+          href: 'https://www.marxists.org/portugues/marx/1867/ocapital-v1/prefacios/index.htm',
+        },
+      ]}
+    />
+  </div>
 </ReadingLayout>
