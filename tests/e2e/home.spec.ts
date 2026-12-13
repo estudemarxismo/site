@@ -149,7 +149,7 @@ test.describe('Home — Acordeão Espacial', () => {
 
   test('navegação por teclado entre seções', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
     const first = page.getByRole('button', { name: /Materialismo Histórico/ });
     await first.focus();
     await page.keyboard.press('ArrowDown');

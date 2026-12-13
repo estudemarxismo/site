@@ -1,0 +1,43 @@
+---
+import { lookupGlossaryEntry } from '../data/glossary';
+
+interface Props {
+  /** ID de um verbete em src/data/glossary.ts (reutilizável em vários textos). */
+  id?: string;
+  /** Definição pontual inline para palavras incomuns ou termos locais do texto. */
+  definicao?: string;
+  /** Título opcional exibido no cabeçalho do balão (padrão: verbete do glossário ou a própria palavra). */
+  titulo?: string;
+  /** Categoria opcional exibida acima do título do balão. */
+  categoria?: string;
+  /** Link opcional "Ver verbete →". */
+  href?: string;
+}
+
+const { id, definicao, titulo, categoria, href } = Astro.props;
+
+const entry = id ? lookupGlossaryEntry(id) : undefined;
+const resolvedDef = definicao ?? entry?.summary ?? '';
+const resolvedTitle = titulo ?? entry?.term ?? '';
+const resolvedCategory = categoria ?? entry?.category ?? 'Significado';
+const resolvedHref = href ?? entry?.href ?? '';
+---
+
+<span class="glossary-wrapper"
+  ><span class="glossary-term"><slot /></span><button
+    type="button"
+    class="glossary-trigger"
+    data-glossary-trigger
+    data-glossary-id={id ?? ''}
+    data-glossary-title={resolvedTitle}
+    data-glossary-category={resolvedCategory}
+    data-glossary-def={resolvedDef}
+    data-glossary-href={resolvedHref}
+    data-tooltip="Ver significado"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    >?<span class="sr-only">
+      {resolvedTitle ? ` Ver significado de ${resolvedTitle}` : ' Ver significado do termo'}</span
+    ></button
+  ></span
+>

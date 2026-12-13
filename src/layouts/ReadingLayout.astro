@@ -6,6 +6,7 @@ import { ChronoRuler } from '../components/islands/ChronoRuler';
 import { ReadingActions } from '../components/islands/ReadingActions';
 import { SectionMinimap } from '../components/islands/SectionMinimap';
 import { FocusModeController } from '../components/islands/FocusModeController';
+import { ReadingPopovers } from '../components/islands/ReadingPopovers';
 import type { ReadingHeading } from '../lib/reading';
 
 interface ChapterLink {
@@ -206,6 +207,7 @@ const accentText = `var(--cat-${token}-text)`;
   </main>
 
   <FocusModeController client:load />
+  <ReadingPopovers client:load />
 
   <SiteFooter />
 </BaseLayout>

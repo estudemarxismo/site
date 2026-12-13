@@ -1,5 +1,6 @@
 ---
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import Termo from '../../components/Termo.astro';
 import type { ReadingHeading } from '../../lib/reading';
 
 const headings: readonly ReadingHeading[] = [
@@ -78,11 +79,12 @@ const headings: readonly ReadingHeading[] = [
   </h3>
 
   <p>
-    A utilidade de uma coisa faz dela um valor de uso. Essa utilidade não paira no ar: condicionada
-    pelas propriedades físicas do corpo da mercadoria, ela não existe sem ele. O valor de uso só se
-    realiza no uso ou no consumo e constitui o conteúdo material da riqueza, qualquer que seja a
-    forma social desta. Na forma de sociedade que examinamos, porém, os valores de uso são ao mesmo
-    tempo os suportes materiais do valor de troca.
+    A utilidade de uma coisa faz dela um <Termo id="valor-de-uso">valor de uso</Termo>. Essa
+    utilidade não paira no ar: condicionada pelas propriedades físicas do corpo da mercadoria, ela
+    não existe sem ele. O <Termo id="valor-de-uso">valor de uso</Termo> só se realiza no uso ou no
+    consumo e constitui o conteúdo material da riqueza, qualquer que seja a forma social desta. Na
+    forma de sociedade que examinamos, porém, os valores de uso são ao mesmo tempo os suportes
+    materiais do <Termo id="valor-de-troca">valor de troca</Termo>.
   </p>
 
   <h3 id="valor-de-troca">
@@ -113,8 +115,10 @@ const headings: readonly ReadingHeading[] = [
   <p>
     A grandeza desse valor mede-se pela quantidade de substância criadora de valor — o trabalho —
     contida na mercadoria. Mas não pelo tempo individual de um produtor mais lento ou inábil: o que
-    determina a grandeza do valor é o tempo de trabalho socialmente necessário sob as condições
-    normais de produção e o grau médio de destreza e intensidade vigentes na sociedade.
+    determina a grandeza do valor é o <Termo id="tempo-de-trabalho-socialmente-necessario"
+      >tempo de trabalho socialmente necessário</Termo
+    > sob as condições normais de produção e o grau médio de destreza e intensidade vigentes na
+    sociedade.
   </p>
 
   <h2 id="duplo-carater-do-trabalho">
@@ -139,9 +143,10 @@ const headings: readonly ReadingHeading[] = [
   <p>
     Como trabalho concreto (alfaiataria, tecelagem, carpintaria), ele cria valores de uso
     qualitativamente distintos e é condição eterna da vida humana em qualquer sociedade. Como
-    trabalho abstrato — dispêndio de força humana de trabalho em sentido fisiológico, abstraído de
-    sua forma útil específica — ele forma o valor das mercadorias e permite que produtos
-    completamente diferentes sejam comparados e trocados no mercado.
+    <Termo id="trabalho-abstrato">trabalho abstrato</Termo> — dispêndio de força humana de trabalho
+    em sentido fisiológico, abstraído de sua forma útil específica — ele forma o valor das
+    mercadorias e permite que produtos completamente diferentes sejam comparados e trocados no
+    mercado.
   </p>
 
   <h2 id="forma-de-valor-e-fetichismo">
@@ -160,15 +165,23 @@ const headings: readonly ReadingHeading[] = [
     À primeira vista, uma mercadoria parece uma coisa trivial e óbvia. Sua análise, contudo, mostra
     que ela é uma coisa cheia de sutilezas sociais. Quando os produtores só entram em contato social
     ao trocar os produtos de seus trabalhos privados, as relações sociais entre pessoas assumem aos
-    seus olhos a forma fantasmagórica de uma relação entre coisas.
+    seus olhos a forma <Termo
+      definicao="Relativo a algo ilusório, espectral ou que oculta sua verdadeira natureza social."
+      >fantasmagórica</Termo
+    > de uma relação entre coisas.
   </p>
 
   <p>
-    É a esse fenômeno que Marx chama de fetichismo da mercadoria: características propriamente
-    sociais do trabalho humano aparecem como propriedades naturais dos objetos trocados. Desvendar
-    esse véu é indispensável para compreender, nos capítulos seguintes, como o dinheiro se transforma
-    em capital e como surge a mais-valia na esfera da produção.<sup id="ref-1"
-      ><a href="#nota-1" data-tooltip="Ir para a nota de rodapé 1">[1]</a></sup
+    É a esse fenômeno que Marx chama de <Termo id="fetichismo">fetichismo da mercadoria</Termo>:
+    características propriamente sociais do trabalho humano aparecem como propriedades naturais dos
+    objetos trocados. Desvendar esse véu é indispensável para compreender, nos capítulos seguintes,
+    como o dinheiro se transforma em capital e como surge a <Termo id="mais-valia">mais-valia</Termo>
+    na esfera da produção.<sup id="ref-1"
+      ><a
+        href="#nota-1"
+        {...({ role: 'doc-noteref' } as Record<string, string>)}
+        data-tooltip="Abrir nota de rodapé 1">[1]</a
+      ></sup
     >
   </p>
 
@@ -194,7 +207,7 @@ const headings: readonly ReadingHeading[] = [
 
   <section class="footnotes" aria-label="Notas de rodapé">
     <ol class="list-decimal space-y-2 pl-5">
-      <li id="nota-1">
+      <li id="nota-1" {...({ role: 'doc-footnote' } as Record<string, string>)}>
         A análise completa da transformação do dinheiro em capital e da produção da mais-valia
         desenvolve-se a partir da Seção II do Livro I de <em>O Capital</em> (1867).{' '}
         <a

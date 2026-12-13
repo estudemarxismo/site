@@ -86,10 +86,54 @@
   line-height: 1.8;
 }
 
+.reading-prose .glossary-wrapper {
+  display: inline;
+  white-space: normal;
+}
+
 .reading-prose .glossary-term {
-  border-bottom: 2px dotted var(--color-accent);
-  cursor: help;
+  border-bottom: 1.5px dotted var(--color-accent);
   text-decoration: none;
+}
+
+.reading-prose .glossary-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: super;
+  margin-left: 0.18rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-accent);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--duration-micro) var(--ease-ui-standard),
+    color var(--duration-micro) var(--ease-ui-standard),
+    transform var(--duration-micro) var(--ease-swiss-out);
+}
+
+.reading-prose .glossary-trigger:hover,
+.reading-prose .glossary-trigger:focus-visible,
+.reading-prose .glossary-trigger[aria-expanded="true"] {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  transform: translateY(-1px);
+}
+
+@media print {
+  .reading-prose .glossary-trigger {
+    display: none !important;
+  }
+
+  .reading-prose .glossary-term {
+    border-bottom: none;
+  }
 }
 
 .reading-prose sup[id] {

@@ -85,22 +85,29 @@ test.describe('Página de Leitura Longa (#5)', () => {
     );
   });
 
-  test('clicar na referência [1] desliza para a nota visível no topo da viewport (abaixo da régua)', async ({
+  test('clicar na referência [1] abre popup e o link interno desliza para a nota abaixo da régua', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(STUDY_URL);
+    await page.goto(STUDY_URL, { waitUntil: 'networkidle' });
 
     await page.locator('#ref-1 a').click();
-    await page.waitForTimeout(500);
+    const popover = page.getByTestId('reading-popover');
+    await expect(popover).toBeVisible();
+    await expect(popover).toContainText('Seção II do Livro I');
 
-    const noteTop = await page.locator('#nota-1').evaluate((el) => el.getBoundingClientRect().top);
+    await popover.getByRole('link', { name: /Ir para a nota no rodapé/i }).click();
+
     const rulerBottom = await page
       .locator('[data-chrono-ruler]')
       .evaluate((el) => el.getBoundingClientRect().bottom);
 
+    await expect
+      .poll(() => page.locator('#nota-1').evaluate((el) => el.getBoundingClientRect().top))
+      .toBeLessThanOrEqual(rulerBottom + 160);
+
+    const noteTop = await page.locator('#nota-1').evaluate((el) => el.getBoundingClientRect().top);
     expect(noteTop).toBeGreaterThanOrEqual(rulerBottom);
-    expect(noteTop).toBeLessThanOrEqual(rulerBottom + 160);
   });
 
   test('Modo Impressão (@media print) oculta chrome/menus e preserva prosa e créditos MIA', async ({
