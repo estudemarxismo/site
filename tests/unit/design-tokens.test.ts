@@ -31,4 +31,15 @@ describe('Design System CSS & self-hosted fonts integrity', () => {
       expect(fs.existsSync(filePath), `Missing font file: ${filePath}`).toBe(true);
     }
   });
+
+  it('provides an SVG favicon without pure white (#ffffff) linked in BaseLayout', () => {
+    const faviconPath = path.resolve('public/favicon.svg');
+    expect(fs.existsSync(faviconPath)).toBe(true);
+    const svg = fs.readFileSync(faviconPath, 'utf-8');
+    expect(svg).toContain('<svg');
+    expect(svg.toLowerCase()).not.toContain('#ffffff');
+
+    const layout = fs.readFileSync(path.resolve('src/layouts/BaseLayout.astro'), 'utf-8');
+    expect(layout).toContain('href="/favicon.svg"');
+  });
 });
