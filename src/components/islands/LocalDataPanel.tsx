@@ -22,8 +22,16 @@ import {
   type ReadingProgressRecord,
   type StudyAnnotationRecord,
 } from '../../lib/study-storage';
-import { DEFAULT_READING_PREFS, applyReadingPrefsToDocument } from '../../lib/reading-prefs';
-import { applyThemeToDocument } from '../../lib/theme';
+import {
+  DEFAULT_READING_PREFS,
+  applyReadingPrefsToDocument,
+  readReadingPrefs,
+} from '../../lib/reading-prefs';
+import {
+  applyThemeToDocument,
+  readThemePreference,
+  resolveSystemDefaultTheme,
+} from '../../lib/theme';
 
 function triggerFileDownload(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -77,7 +85,7 @@ export function LocalDataPanel() {
       if (action === 'confirm-clear') {
         void (async () => {
           await studyStorage.clearAllLocalData();
-          applyThemeToDocument('papel');
+          applyThemeToDocument(resolveSystemDefaultTheme());
           applyReadingPrefsToDocument(DEFAULT_READING_PREFS);
           await refresh();
           setFeedback({
@@ -140,6 +148,11 @@ export function LocalDataPanel() {
         setFeedback({ kind: 'error', text: result.error });
         return;
       }
+      const restoredTheme = readThemePreference();
+      if (restoredTheme) {
+        applyThemeToDocument(restoredTheme);
+      }
+      applyReadingPrefsToDocument(readReadingPrefs());
       await refresh();
       setFeedback({
         kind: 'success',

@@ -51,31 +51,54 @@ test.describe('Home — Acordeão Espacial', () => {
     await expect(acc.getByRole('button', { expanded: true })).toHaveCount(0);
   });
 
-  test('mobile: cadeia de conceitos em coluna com setas para baixo', async ({ page }) => {
+  test('mobile: mini-grafo da categoria renderiza nós reais dentro da largura da viewport', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
-    await page.getByRole('button', { name: /Materialismo Histórico/ }).click();
-    const chips = page.locator('#panel-materialismo-historico [data-chip]');
-    await expect(chips).toHaveCount(5);
-    const xs = new Set<number>();
-    for (let i = 0; i < 5; i++) xs.add(Math.round((await chips.nth(i).boundingBox())!.x));
-    expect(xs.size).toBe(1);
-    const w = (await chips.nth(1).boundingBox())!.width;
-    const panelW = (await page.locator('#panel-materialismo-historico').boundingBox())!.width;
-    expect(w).toBeGreaterThan(panelW * 0.7);
+    const graph = page.locator('#panel-materialismo-historico [data-testid="category-mini-graph"]');
+    await expect(graph).toBeVisible();
+    const nodes = graph.locator('a[data-graph-node]');
+    expect(await nodes.count()).toBeGreaterThanOrEqual(8);
+    const graphBox = (await graph.boundingBox())!;
+    const panelBox = (await page.locator('#panel-materialismo-historico').boundingBox())!;
+    expect(graphBox.width).toBeLessThanOrEqual(panelBox.width + 1);
   });
 
-  test('hover do conceito mantém o texto legível (cor diferente do fundo)', async ({ page }) => {
+  test('desktop: hover em nó do mini-grafo atualiza inspetor e mantém contraste no botão Abrir', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const chip = page.locator('#panel-materialismo-historico [data-chip]').first();
-    await chip.hover();
-    await page.waitForTimeout(400);
-    const [bg, fg] = await chip.evaluate((el) => {
+    const nodeLink = page.locator('#panel-materialismo-historico a[data-graph-node="luta-de-classes"]');
+    await expect(nodeLink).toBeVisible();
+    await nodeLink.hover();
+    const inspector = page.getByTestId('category-graph-inspector-materialismo-historico');
+    await expect(inspector).toContainText('Luta de classes');
+
+    const openLink = inspector.getByRole('link', { name: /Abrir/ });
+    await openLink.hover();
+    await page.waitForTimeout(250);
+    const [bg, fg] = await openLink.evaluate((el) => {
       const s = getComputedStyle(el);
       return [s.backgroundColor, s.color];
     });
     expect(bg).not.toBe(fg);
+  });
+
+  test('atalho "Mapa completo" da seção abre /mapa-do-conhecimento/ já filtrado na categoria', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Economia Política/ }).click();
+    const ecoGraph = page.locator('#panel-economia-politica [data-testid="category-mini-graph"]');
+    await expect(ecoGraph).toBeVisible();
+    expect(await ecoGraph.locator('a[data-graph-node]').count()).toBeGreaterThanOrEqual(15);
+
+    await page.getByTestId('open-map-category-economia-politica').click();
+    await expect(page).toHaveURL(/\/mapa-do-conhecimento\/\?categoria=economia-politica/);
+    await expect(page.getByTestId('graph-active-filter-chips')).toContainText('Economia Política');
   });
 
   test('todas fechadas: rótulos ampliados', async ({ page }) => {
@@ -127,16 +150,17 @@ test.describe('Home — Acordeão Espacial', () => {
     );
   });
 
-  test('mobile: botões de conceito já vêm com tom suave da cor da seção', async ({ page }) => {
+  test('mobile: mini-grafo traz nós coloridos no tom da categoria e zero overflow', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
-    const chip = page.locator('#panel-materialismo-historico [data-chip]').first();
-    const [bg, border] = await chip.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return [s.backgroundColor, s.borderTopColor];
-    });
-    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
-    expect(border).not.toBe('rgb(26, 25, 24)');
+    const firstCircle = page
+      .locator('#panel-materialismo-historico a[data-graph-node] circle')
+      .last();
+    const fill = await firstCircle.evaluate((el) => getComputedStyle(el).fill);
+    expect(fill).not.toBe('none');
+    expect(fill).not.toBe('rgb(26, 25, 24)');
   });
 
   test('sem erros de console na hidratação', async ({ page }) => {

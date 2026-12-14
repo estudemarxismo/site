@@ -874,3 +874,369 @@ export function computeLocalGraphLayout(
 
   return positioned;
 }
+
+export interface CategoryGraphNode extends PositionedGraphNode {
+  /** Rótulo curto editorial exibido diretamente sobre o diagrama. */
+  displayLabel: string;
+  /** Número de conexões distintas dentro da categoria. */
+  localDegree: number;
+  /** Se o rótulo deve ser exibido em repouso sem colidir com rótulos vizinhos. */
+  showLabelByDefault: boolean;
+}
+
+export interface CategoryGraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: GraphEdgeType;
+}
+
+export interface CategorySubgraph {
+  nodes: GraphNode[];
+  edges: CategoryGraphEdge[];
+}
+
+const NODE_TYPE_PRIORITY: Record<GraphNodeType, number> = {
+  glossario: 3,
+  texto: 3,
+  analise: 2,
+  trilha: 1,
+  timeline: 1,
+};
+
+/**
+ * Extrai os nós reais pertencentes a uma categoria e deduplica as arestas internas
+ * (pares não-direcionados) preservando o tipo de relação principal.
+ */
+export function extractCategorySubgraph(
+  allNodes: readonly GraphNode[],
+  allEdges: readonly GraphEdge[],
+  category: CategoriaPrincipal,
+): CategorySubgraph {
+  const nodes = allNodes.filter((n) => n.category === category);
+  const slugSet = new Set(nodes.map((n) => n.slug));
+  const seenPairs = new Set<string>();
+  const edges: CategoryGraphEdge[] = [];
+
+  for (const edge of allEdges) {
+    if (edge.source === edge.target) continue;
+    if (!slugSet.has(edge.source) || !slugSet.has(edge.target)) continue;
+    const pairKey =
+      edge.source < edge.target
+        ? `${edge.source}::${edge.target}`
+        : `${edge.target}::${edge.source}`;
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+    edges.push({
+      id: pairKey,
+      source: edge.source,
+      target: edge.target,
+      type: edge.type,
+    });
+  }
+
+  return { nodes, edges };
+}
+
+/**
+ * Layout 2D determinístico force-directed anisotrópico pensado para o painel amplo
+ * da página inicial (~3:1): posiciona hubs mais referenciados na faixa central,
+ * espalha vizinhos sem sobreposição de caixas de texto e calcula visibilidade
+ * padrão de rótulos sem colisões.
+ */
+export function computeCategoryGraphLayout(
+  categoryNodes: readonly GraphNode[],
+  categoryEdges: readonly CategoryGraphEdge[],
+  allEdges: readonly GraphEdge[] = [],
+  width = 760,
+  height = 250,
+): CategoryGraphNode[] {
+  if (categoryNodes.length === 0) return [];
+
+  const inCount = new Map<string, number>();
+  const outCount = new Map<string, number>();
+  const degreeSource = allEdges.length > 0 ? allEdges : categoryEdges;
+  for (const e of degreeSource) {
+    if (e.source === e.target) continue;
+    outCount.set(e.source, (outCount.get(e.source) ?? 0) + 1);
+    inCount.set(e.target, (inCount.get(e.target) ?? 0) + 1);
+  }
+
+  const localDeg = new Map<string, number>();
+  for (const n of categoryNodes) localDeg.set(n.slug, 0);
+  for (const e of categoryEdges) {
+    localDeg.set(e.source, (localDeg.get(e.source) ?? 0) + 1);
+    localDeg.set(e.target, (localDeg.get(e.target) ?? 0) + 1);
+  }
+
+  const sorted = [...categoryNodes].sort((a, b) => {
+    const scoreA =
+      (inCount.get(a.slug) ?? 0) * 2 +
+      (outCount.get(a.slug) ?? 0) +
+      (localDeg.get(a.slug) ?? 0) * 1.5;
+    const scoreB =
+      (inCount.get(b.slug) ?? 0) * 2 +
+      (outCount.get(b.slug) ?? 0) +
+      (localDeg.get(b.slug) ?? 0) * 1.5;
+    return scoreB - scoreA || a.slug.localeCompare(b.slug, 'pt-BR');
+  });
+
+  const padX = 72;
+  const padTop = 26;
+  const padBottom = 36;
+  const cx = width / 2;
+  const cy = (padTop + (height - padBottom)) / 2;
+  const usableW = Math.max(120, width - padX * 2);
+  const usableH = Math.max(90, height - padTop - padBottom);
+  const denseScale = sorted.length > 14 ? 0.88 : 1;
+
+  interface Body2D {
+    node: GraphNode;
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    inDegree: number;
+    outDegree: number;
+    localDegree: number;
+    isHub: boolean;
+  }
+
+  const bodies: Body2D[] = sorted.map((node, index) => {
+    const nIn = inCount.get(node.slug) ?? 0;
+    const nOut = outCount.get(node.slug) ?? 0;
+    const nLocal = localDeg.get(node.slug) ?? 0;
+    const baseR = computeReferenceNodeRadius(nIn, nOut) * denseScale;
+    const radius = Math.round(Math.max(6.2, Math.min(13.5, baseR)) * 10) / 10;
+
+    let x: number;
+    let y: number;
+    if (sorted.length <= 5) {
+      // Cadeia orgânica escalonada para subgrafos pequenos (ex.: fallback)
+      const frac = sorted.length === 1 ? 0.5 : index / (sorted.length - 1);
+      x = padX + frac * usableW;
+      y = cy + (index % 2 === 0 ? -1 : 1) * (usableH * 0.22);
+    } else if (index === 0) {
+      x = cx + (seededUnit(node.slug, 1) - 0.5) * 36;
+      y = cy + (seededUnit(node.slug, 2) - 0.5) * 22;
+    } else {
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const angle = index * goldenAngle + seededUnit(node.slug, 3) * 0.45;
+      const ring = Math.sqrt(index / sorted.length);
+      x = cx + Math.cos(angle) * (usableW * 0.46) * (0.36 + 0.64 * ring);
+      y = cy + Math.sin(angle) * (usableH * 0.46) * (0.36 + 0.64 * ring);
+    }
+
+    return {
+      node,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      radius,
+      inDegree: nIn,
+      outDegree: nOut,
+      localDegree: nLocal,
+      isHub: index < Math.min(3, sorted.length),
+    };
+  });
+
+  const indexBySlug = new Map(bodies.map((b, i) => [b.node.slug, i]));
+  const links: Array<{ a: number; b: number }> = [];
+  for (const edge of categoryEdges) {
+    const a = indexBySlug.get(edge.source);
+    const b = indexBySlug.get(edge.target);
+    if (a !== undefined && b !== undefined && a !== b) {
+      links.push({ a, b });
+    }
+  }
+
+  // Relaxamento force-directed 2D anisotrópico (preserva espaçamento horizontal para rótulos)
+  const iterations = 130;
+  const idealSpacingX = sorted.length > 14 ? 98 : 118;
+  const idealSpacingY = sorted.length > 14 ? 46 : 54;
+
+  for (let iter = 0; iter < iterations; iter += 1) {
+    const cooling = 1 - iter / (iterations * 1.15);
+
+    for (let i = 0; i < bodies.length; i += 1) {
+      for (let j = i + 1; j < bodies.length; j += 1) {
+        const a = bodies[i];
+        const b = bodies[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        // Normaliza pela proporção horizontal/vertical desejada para evitar colisões de texto
+        let nx = dx / idealSpacingX;
+        let ny = dy / idealSpacingY;
+        let nDistSq = nx * nx + ny * ny;
+        if (nDistSq < 0.01) {
+          nx = (seededUnit(a.node.slug, iter + 11) - 0.5) * 0.2;
+          ny = (seededUnit(b.node.slug, iter + 17) - 0.5) * 0.2;
+          nDistSq = nx * nx + ny * ny + 0.01;
+        }
+        const nDist = Math.sqrt(nDistSq);
+        const rep = 0.55 / nDistSq + (nDist < 1 ? (1 - nDist) * 1.45 : 0);
+        const fx = (nx / nDist) * rep * (idealSpacingX * 0.12);
+        const fy = (ny / nDist) * rep * (idealSpacingY * 0.14);
+        a.vx -= fx;
+        a.vy -= fy;
+        b.vx += fx;
+        b.vy += fy;
+      }
+    }
+
+    // Molas suaves nas arestas reais
+    for (const link of links) {
+      const a = bodies[link.a];
+      const b = bodies[link.b];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const ideal = sorted.length > 14 ? 128 : 148;
+      const spring = (dist - ideal) * 0.014;
+      const fx = (dx / dist) * spring;
+      const fy = (dy / dist) * spring;
+      a.vx += fx;
+      a.vy += fy;
+      b.vx -= fx;
+      b.vy -= fy;
+    }
+
+    // Gravidade elíptica suave mantendo o grafo centrado e bem distribuído na caixa
+    for (const b of bodies) {
+      const pullX = b.isHub ? 0.018 : 0.008;
+      const pullY = b.isHub ? 0.022 : 0.012;
+      b.vx += (cx - b.x) * pullX;
+      b.vy += (cy - b.y) * pullY;
+
+      const maxStep = 10 * cooling;
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > maxStep && speed > 0) {
+        b.vx = (b.vx / speed) * maxStep;
+        b.vy = (b.vy / speed) * maxStep;
+      }
+
+      b.x = Math.max(padX, Math.min(width - padX, b.x + b.vx));
+      b.y = Math.max(padTop, Math.min(height - padBottom, b.y + b.vy));
+      b.vx *= 0.55;
+      b.vy *= 0.55;
+    }
+  }
+
+  // Normaliza suavemente a nuvem resultante para aproveitar bem o palco retangular
+  if (bodies.length >= 3) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const b of bodies) {
+      if (b.x < minX) minX = b.x;
+      if (b.x > maxX) maxX = b.x;
+      if (b.y < minY) minY = b.y;
+      if (b.y > maxY) maxY = b.y;
+    }
+    const spanX = Math.max(1, maxX - minX);
+    const spanY = Math.max(1, maxY - minY);
+    const targetSpanX = usableW * 0.94;
+    const targetSpanY = usableH * 0.92;
+    const curCx = (minX + maxX) / 2;
+    const curCy = (minY + maxY) / 2;
+    const scaleX = Math.min(1.45, targetSpanX / spanX);
+    const scaleY = Math.min(1.35, targetSpanY / spanY);
+
+    for (const b of bodies) {
+      b.x = Math.max(padX, Math.min(width - padX, cx + (b.x - curCx) * scaleX));
+      b.y = Math.max(padTop, Math.min(height - padBottom, cy + (b.y - curCy) * scaleY));
+    }
+  }
+
+  // Passada final de descolisão de caixas de rótulos (mantém distância limpa)
+  for (let pass = 0; pass < 24; pass += 1) {
+    for (let i = 0; i < bodies.length; i += 1) {
+      for (let j = i + 1; j < bodies.length; j += 1) {
+        const a = bodies[i];
+        const b = bodies[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minW = 86;
+        const minH = 30;
+        if (Math.abs(dx) < minW && Math.abs(dy) < minH) {
+          const pushX = dx === 0 ? (i % 2 === 0 ? -4 : 4) : Math.sign(dx) * ((minW - Math.abs(dx)) * 0.16);
+          const pushY = dy === 0 ? (i % 2 === 0 ? -3 : 3) : Math.sign(dy) * ((minH - Math.abs(dy)) * 0.24);
+          a.x = Math.max(padX, Math.min(width - padX, a.x - pushX));
+          b.x = Math.max(padX, Math.min(width - padX, b.x + pushX));
+          a.y = Math.max(padTop, Math.min(height - padBottom, a.y - pushY));
+          b.y = Math.max(padTop, Math.min(height - padBottom, b.y + pushY));
+        }
+      }
+    }
+  }
+
+  // Seleção gulosa de rótulos visíveis em repouso (zero sobreposição de texto)
+  const placedBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+  const labelVisible = new Set<string>();
+  const labelPriority = [...bodies].sort((a, b) => {
+    const pA =
+      a.inDegree * 2 +
+      a.outDegree +
+      a.localDegree * 1.5 +
+      NODE_TYPE_PRIORITY[a.node.type] * 2;
+    const pB =
+      b.inDegree * 2 +
+      b.outDegree +
+      b.localDegree * 1.5 +
+      NODE_TYPE_PRIORITY[b.node.type] * 2;
+    return pB - pA || a.node.slug.localeCompare(b.node.slug, 'pt-BR');
+  });
+
+  for (const b of labelPriority) {
+    const baseLabel = b.node.shortTitle ?? b.node.title;
+    const rawLabel =
+      b.node.type === 'timeline' && b.node.year ? `${b.node.year} · ${baseLabel}` : baseLabel;
+    const estChars = Math.min(24, rawLabel.length);
+    const halfW = Math.max(40, estChars * 3.15 + 6);
+    const labelY = b.y + b.radius + 12;
+    const box = {
+      x1: b.x - halfW,
+      x2: b.x + halfW,
+      y1: labelY - 9,
+      y2: labelY + 5,
+    };
+    const collides = placedBoxes.some(
+      (o) => !(box.x2 < o.x1 || box.x1 > o.x2 || box.y2 < o.y1 || box.y1 > o.y2),
+    );
+    if (!collides) {
+      placedBoxes.push(box);
+      labelVisible.add(b.node.slug);
+    }
+  }
+
+  const hubSlug = bodies[0]?.node.slug ?? '';
+
+  return bodies.map((b) => {
+    const baseLabel = b.node.shortTitle ?? b.node.title;
+    const displayLabel =
+      b.node.type === 'timeline' && b.node.year ? `${b.node.year} · ${baseLabel}` : baseLabel;
+    return {
+      ...b.node,
+      x: Math.round(b.x * 10) / 10,
+      y: Math.round(b.y * 10) / 10,
+      z: 0,
+      radius: b.radius,
+      degree: b.inDegree + b.outDegree,
+      inDegree: b.inDegree,
+      outDegree: b.outDegree,
+      localDegree: b.localDegree,
+      clusterHubSlug: hubSlug,
+      isHub: b.isHub,
+      displayLabel,
+      showLabelByDefault: labelVisible.has(b.node.slug),
+      driftPhase: 0,
+      driftAmpX: 0,
+      driftAmpY: 0,
+      driftAmpZ: 0,
+      driftSpeed: 0,
+    };
+  });
+}

@@ -4,7 +4,9 @@ import {
   applyThemeToDocument,
   isValidTheme,
   readThemePreference,
+  resolveEffectiveTheme,
   resolveInitialTheme,
+  resolveSystemDefaultTheme,
   saveThemePreference,
 } from '../../src/lib/theme';
 
@@ -69,5 +71,19 @@ describe('theme utilities', () => {
     };
     expect(saveThemePreference('dark', brokenStorage)).toBe(false);
     expect(readThemePreference(brokenStorage)).toBeNull();
+  });
+
+  it('resolves system default and effective theme consistently when storage is cleared', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn(() => ({ matches: true })),
+    });
+    expect(resolveSystemDefaultTheme()).toBe('dark');
+    expect(resolveEffectiveTheme()).toBe('dark');
+    saveThemePreference('sepia');
+    expect(resolveEffectiveTheme()).toBe('sepia');
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    expect(resolveEffectiveTheme()).toBe('dark');
   });
 });

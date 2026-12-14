@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AtlasAccordionHome } from '../../src/components/islands/AtlasAccordionHome';
 import { SECTIONS } from '../../src/data/sections';
@@ -59,13 +59,61 @@ describe('AtlasAccordionHome', () => {
     expect(eco).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cadeia de conceitos é uma lista ordenada com setas decorativas (aria-hidden)', () => {
+  it('exibe mini-grafo SVG por seção com nós clicáveis, arestas decorativas e link para o Mapa', () => {
     const { container } = render(<AtlasAccordionHome />);
-    const items = container.querySelectorAll('ol > li');
-    expect(items.length).toBeGreaterThanOrEqual(30);
-    container.querySelectorAll('ol li > span[aria-hidden="true"]').forEach((a) => {
-      expect(a).toHaveAttribute('aria-hidden', 'true');
-    });
+    const graphs = container.querySelectorAll('[data-testid="category-mini-graph"]');
+    expect(graphs).toHaveLength(6);
+    const nodes = container.querySelectorAll('a[data-graph-node]');
+    expect(nodes.length).toBeGreaterThanOrEqual(30);
+    // Camadas de arestas e rótulos ficam ocultas da árvore de acessibilidade para evitar ruído e WCAG 2.5.3
+    const hiddenLayers = container.querySelectorAll('svg g[aria-hidden="true"]');
+    expect(hiddenLayers.length).toBeGreaterThanOrEqual(12);
+    expect(
+      screen.getByTestId('open-map-category-materialismo-historico'),
+    ).toHaveAttribute('href', '/mapa-do-conhecimento/?categoria=materialismo-historico');
+  });
+
+  it('consome nós reais da categoria e atualiza o inspetor ao focar um nó do grafo', async () => {
+    const sampleNodes = [
+      {
+        id: 'texto:manifesto-do-partido-comunista',
+        slug: 'manifesto-do-partido-comunista',
+        type: 'texto' as const,
+        title: 'Manifesto do Partido Comunista — Estudo Introdutório',
+        shortTitle: 'Manifesto Comunista',
+        summary: 'Síntese fundacional da concepção materialista da história.',
+        href: '/estudo/manifesto-do-partido-comunista/',
+        category: 'materialismo-historico' as const,
+        categoryTitle: 'Materialismo Histórico',
+        token: 'materialismo' as const,
+      },
+      {
+        id: 'glossario:luta-de-classes',
+        slug: 'luta-de-classes',
+        type: 'glossario' as const,
+        title: 'Luta de classes',
+        summary: 'Motor das transformações históricas nas sociedades de classe.',
+        href: '/glossario/#luta-de-classes',
+        category: 'materialismo-historico' as const,
+        categoryTitle: 'Materialismo Histórico',
+        token: 'materialismo' as const,
+      },
+    ];
+    const sampleEdges = [
+      {
+        source: 'manifesto-do-partido-comunista',
+        target: 'luta-de-classes',
+        type: 'conceito_chave' as const,
+      },
+    ];
+
+    render(<AtlasAccordionHome graphNodes={sampleNodes} graphEdges={sampleEdges} />);
+    const workLink = screen.getByRole('link', { name: 'Manifesto Comunista' });
+    expect(workLink).toHaveAttribute('href', '/estudo/manifesto-do-partido-comunista/');
+    fireEvent.focus(workLink);
+    expect(screen.getByTestId('category-graph-inspector-materialismo-historico')).toHaveTextContent(
+      'Manifesto do Partido Comunista — Estudo Introdutório',
+    );
   });
 
   it('navega entre seções com setas, Home e End', async () => {

@@ -22,6 +22,10 @@ describe('Design System CSS & self-hosted fonts integrity', () => {
     expect(globalCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 
+  it('styles native text selection with editorial crimson accent tokens', () => {
+    expect(globalCss).toMatch(/::selection\s*\{[\s\S]*background-color:\s*var\(--color-accent\);[\s\S]*color:\s*var\(--color-accent-ink\);/);
+  });
+
   it('references only existing local woff2 files in public/fonts/ (zero external URLs)', () => {
     expect(fontsCss).not.toMatch(/https?:\/\//i);
     const matches = [...fontsCss.matchAll(/url\(\/fonts\/([^)]+\.woff2)\)/g)];

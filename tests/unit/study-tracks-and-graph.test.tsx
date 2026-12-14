@@ -14,10 +14,12 @@ import {
 import {
   IDENTITY_QUATERNION,
   applyTrackballDrag,
+  computeCategoryGraphLayout,
   computeGlobalGraphLayout,
   computeGlobeGraphLayout,
   computeLocalGraphLayout,
   computeReferenceNodeRadius,
+  extractCategorySubgraph,
   extractLocalSubgraph,
   filterKnowledgeGraph,
   quaternionToFacePoint,
@@ -477,5 +479,28 @@ describe('Knowledge Graph layout engine & interactive views', () => {
       'href',
       '/glossario/#mercadoria',
     );
+  });
+
+  it('extractCategorySubgraph e computeCategoryGraphLayout posicionam nós reais sem sair dos limites', () => {
+    const sub = extractCategorySubgraph(SAMPLE_NODES, SAMPLE_EDGES, 'economia-politica');
+    expect(sub.nodes.map((n) => n.slug)).toEqual([
+      'o-capital-a-mercadoria',
+      'salario-preco-e-lucro',
+      'mercadoria',
+      'guia-o-capital',
+    ]);
+    // Aresta duplicada (o-capital <-> salario-preco-e-lucro em duas direções) é deduplicada visualmente
+    expect(sub.edges).toHaveLength(3);
+
+    const layout = computeCategoryGraphLayout(sub.nodes, sub.edges, SAMPLE_EDGES, 760, 250);
+    expect(layout).toHaveLength(4);
+    for (const node of layout) {
+      expect(node.x).toBeGreaterThanOrEqual(60);
+      expect(node.x).toBeLessThanOrEqual(700);
+      expect(node.y).toBeGreaterThanOrEqual(20);
+      expect(node.y).toBeLessThanOrEqual(220);
+      expect(node.displayLabel.length).toBeGreaterThan(0);
+    }
+    expect(layout.some((n) => n.showLabelByDefault)).toBe(true);
   });
 });

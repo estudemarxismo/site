@@ -6,6 +6,9 @@ import { AtlasAccordionHome } from '../components/islands/AtlasAccordionHome';
 import { ContinueStudyingBanner } from '../components/islands/ContinueStudyingBanner';
 import { TRACKS } from '../data/tracks';
 import { START_CTA } from '../data/navigation';
+import { getContentBundle } from '../lib/content-store';
+
+const { graph } = await getContentBundle();
 ---
 
 <BaseLayout title="Estude Marxismo — Plataforma Livre de Estudo">
@@ -38,7 +41,7 @@ import { START_CTA } from '../data/navigation';
 
     <section aria-labelledby="titulo-secoes">
       <h2 id="titulo-secoes" class="sr-only">Seções do acervo</h2>
-      <AtlasAccordionHome client:load />
+      <AtlasAccordionHome client:load graphNodes={graph.nodes} graphEdges={graph.edges} />
     </section>
 
     <section aria-labelledby="titulo-trilhas" class="mt-16">

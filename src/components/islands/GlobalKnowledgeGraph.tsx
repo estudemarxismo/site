@@ -194,7 +194,7 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
 
   // Refs mutáveis para renderização 60fps no <canvas> com ZERO re-renders React por frame
   const paletteRef = useRef<ResolvedThemePalette>(DEFAULT_PALETTE);
-  const dotPatternRef = useRef<CanvasPattern | null>(null);
+  const gridPatternRef = useRef<CanvasPattern | null>(null);
   const canvasSizeRef = useRef<{ width: number; height: number }>({ width: 960, height: 640 });
   const rotationRef = useRef<Quaternion>(INITIAL_ROTATION);
   const breathTimeRef = useRef(0);
@@ -270,7 +270,7 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
   useEffect(() => {
     const refreshPalette = () => {
       paletteRef.current = readThemePaletteFromDom();
-      dotPatternRef.current = null;
+      gridPatternRef.current = null;
       needsDrawRef.current = true;
       wakeLoopRef.current();
     };
@@ -328,9 +328,28 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
     [positionedAll],
   );
 
-  // Seleciona nó inicial via ?conceito=<slug> ou maior hub referenciado
+  // Seleciona nó ou categoria inicial via ?conceito=<slug> / ?categoria=<slug> ou maior hub referenciado
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const paramCategory = params.get('categoria');
+    if (paramCategory && ALL_CATEGORIES.includes(paramCategory as CategoriaPrincipal)) {
+      const validCat = paramCategory as CategoriaPrincipal;
+      setSelectedCategories([validCat]);
+      const catTopHub = positionedAll
+        .filter((n) => n.category === validCat)
+        .sort((a, b) => b.inDegree - a.inDegree || b.degree - a.degree)[0];
+      if (catTopHub) {
+        setSelectedSlug(catTopHub.slug);
+        rotationRef.current = quaternionToFacePoint(catTopHub);
+        needsDrawRef.current = true;
+        wakeLoopRef.current();
+        setStatusMessage(
+          `Categoria filtrada: ${CATEGORY_META[validCat].title}. Destaque em ${catTopHub.title}.`,
+        );
+      }
+      return;
+    }
+
     const paramSlug = params.get('conceito');
     const resolved = resolveGraphSlug(nodes, paramSlug);
     if (resolved) {
@@ -527,7 +546,7 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    dotPatternRef.current = null;
+    gridPatternRef.current = null;
 
     let frameId = 0;
     let running = false;
@@ -547,29 +566,36 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
       startLoop();
     };
 
-    const ensureDotPattern = (pal: ResolvedThemePalette): CanvasPattern | null => {
-      if (dotPatternRef.current) return dotPatternRef.current;
+    const ensureGridPattern = (pal: ResolvedThemePalette): CanvasPattern | null => {
+      if (gridPatternRef.current) return gridPatternRef.current;
       const tile = document.createElement('canvas');
-      const spacing = 22;
-      const size = spacing * 4;
-      tile.width = size;
-      tile.height = size;
+      const spacing = 24;
+      const mid = spacing / 2 + 0.5;
+      tile.width = spacing;
+      tile.height = spacing;
       const tctx = tile.getContext('2d');
       if (!tctx) return null;
 
+      // Grade técnica suíça sutil (mesmo padrão dos mini-grafos das seções e da régua de leitura)
+      tctx.strokeStyle = pal.border;
+      tctx.globalAlpha = 0.28;
+      tctx.lineWidth = 1;
+      tctx.beginPath();
+      tctx.moveTo(mid, 0);
+      tctx.lineTo(mid, spacing);
+      tctx.moveTo(0, mid);
+      tctx.lineTo(spacing, mid);
+      tctx.stroke();
+
+      // Ponto discreto centralizado na interseção (sem corte nas bordas do tile)
       tctx.fillStyle = pal.borderStrong;
-      for (let gx = 0; gx < 4; gx += 1) {
-        for (let gy = 0; gy < 4; gy += 1) {
-          const isMajor = gx === 0 && gy === 0;
-          tctx.globalAlpha = isMajor ? 0.58 : 0.36;
-          tctx.beginPath();
-          tctx.arc(gx * spacing + spacing / 2, gy * spacing + spacing / 2, isMajor ? 1.45 : 1, 0, Math.PI * 2);
-          tctx.fill();
-        }
-      }
+      tctx.globalAlpha = 0.34;
+      tctx.beginPath();
+      tctx.arc(mid, mid, 1, 0, Math.PI * 2);
+      tctx.fill();
 
       const pattern = ctx.createPattern(tile, 'repeat');
-      dotPatternRef.current = pattern;
+      gridPatternRef.current = pattern;
       return pattern;
     };
 
@@ -591,11 +617,11 @@ export function GlobalKnowledgeGraph({ nodes, edges }: Props) {
       ctx.fillStyle = pal.bgElevated;
       ctx.fillRect(0, 0, width, height);
 
-      // Fundo editorial pontilhado (malha tipográfica suíça — 1 único draw call via CanvasPattern)
-      const dotPattern = ensureDotPattern(pal);
-      if (dotPattern) {
+      // Fundo editorial com grade técnica (1 único draw call via CanvasPattern em cache)
+      const gridPattern = ensureGridPattern(pal);
+      if (gridPattern) {
         ctx.save();
-        ctx.fillStyle = dotPattern;
+        ctx.fillStyle = gridPattern;
         ctx.fillRect(0, 0, width, height);
         ctx.restore();
       }

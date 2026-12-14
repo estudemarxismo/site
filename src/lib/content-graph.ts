@@ -24,6 +24,7 @@ export interface GraphNode {
   slug: string;
   type: GraphNodeType;
   title: string;
+  shortTitle?: string;
   summary: string;
   href: string;
   category: CategoriaPrincipal;
@@ -147,6 +148,7 @@ function collectNodesAndRawEdges(input: GraphBuildInput): {
       slug: entry.id,
       type: 'texto',
       title: entry.data.titulo,
+      shortTitle: entry.data.titulo_curto,
       summary: entry.data.resumo,
       href: resolveNodeHref('texto', entry.id),
       category: entry.data.categoria_principal,
@@ -199,6 +201,7 @@ function collectNodesAndRawEdges(input: GraphBuildInput): {
       slug: entry.id,
       type: 'analise',
       title: entry.data.titulo,
+      shortTitle: entry.data.titulo_curto,
       summary: entry.data.resumo,
       href: resolveNodeHref('analise', entry.id),
       category: entry.data.categoria_principal,
@@ -218,6 +221,7 @@ function collectNodesAndRawEdges(input: GraphBuildInput): {
       slug: entry.id,
       type: 'timeline',
       title: entry.data.titulo,
+      shortTitle: entry.data.titulo_curto,
       summary: entry.data.resumo,
       href: resolveNodeHref('timeline', entry.id),
       category: entry.data.categoria_principal,

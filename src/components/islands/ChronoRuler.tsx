@@ -58,7 +58,7 @@ export function ChronoRuler({
 
   return (
     <div
-      className="no-print sticky top-[var(--header-height-mobile)] z-30 border-b border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)]/95 backdrop-blur-xs lg:top-[var(--header-height)]"
+      className="no-print category-graph-grid category-graph-grid--subtle sticky top-[var(--header-height-mobile)] z-30 border-b border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)]/95 backdrop-blur-xs lg:top-[var(--header-height)]"
       data-chrono-ruler
     >
       {/* Linha de progresso de 3px na cor da categoria */}

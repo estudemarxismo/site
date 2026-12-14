@@ -1,24 +1,72 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
 import { SECTIONS, DEFAULT_SECTION_ID, type Section } from '../../data/sections';
+import type { GraphEdge, GraphNode } from '../../lib/content-graph';
+import type { CategoriaPrincipal } from '../../lib/content-schemas';
+import { extractCategorySubgraph, type CategorySubgraph } from '../../lib/graph-layout';
+import { STUDY_DATA_CHANGED_EVENT, studyStorage } from '../../lib/study-storage';
 import { ConceptGraph } from './ConceptGraph';
 import { readLastSection, saveLastSection } from '../../lib/last-section';
 
 interface Props {
   sections?: readonly Section[];
   defaultId?: string;
+  /** Nós reais do grafo de conteúdo (injetados pela Home a partir de `getContentBundle()`). */
+  graphNodes?: readonly GraphNode[];
+  /** Arestas reais do grafo de conteúdo. */
+  graphEdges?: readonly GraphEdge[];
 }
 
-export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SECTION_ID }: Props) {
+export function AtlasAccordionHome({
+  sections = SECTIONS,
+  defaultId = DEFAULT_SECTION_ID,
+  graphNodes,
+  graphEdges,
+}: Props) {
   const [activeId, setActiveId] = useState<string | null>(defaultId);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const [instant, setInstant] = useState(false);
+  const [completedSlugs, setCompletedSlugs] = useState<Set<string>>(() => new Set());
+
+  const syncProgress = useCallback(async () => {
+    const progress = await studyStorage.getAllProgress();
+    const next = new Set(progress.filter((p) => p.completed).map((p) => p.slug));
+    setCompletedSlugs((prev) => {
+      if (prev.size === next.size && [...next].every((slug) => prev.has(slug))) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    void syncProgress();
+    const onChanged = () => {
+      void syncProgress();
+    };
+    window.addEventListener(STUDY_DATA_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(STUDY_DATA_CHANGED_EVENT, onChanged);
+  }, [syncProgress]);
+
+  const subgraphsBySection = useMemo(() => {
+    const map = new Map<string, CategorySubgraph>();
+    if (!graphNodes || graphNodes.length === 0) return map;
+    const safeEdges = graphEdges ?? [];
+    for (const section of sections) {
+      map.set(
+        section.id,
+        extractCategorySubgraph(graphNodes, safeEdges, section.id as CategoriaPrincipal),
+      );
+    }
+    return map;
+  }, [sections, graphNodes, graphEdges]);
 
   // Restaura a última seção visitada (somente no cliente, após a hidratação, para evitar mismatch com o SSR).
   useEffect(() => {
@@ -56,7 +104,7 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
 
   return (
     <div
-      className="flex flex-col gap-px border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] lg:h-[34rem] lg:flex-row"
+      className="flex flex-col gap-px overflow-hidden border border-[var(--color-border-strong)] bg-[var(--color-border-strong)] lg:h-[38.5rem] lg:flex-row"
       data-testid="atlas-accordion"
       data-atlas-accordion
       data-none-open={noneOpen}
@@ -75,7 +123,7 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
             key={section.id}
             data-active={active}
             aria-label={`Seção ${section.number}: ${section.title}`}
-            className="atlas-section flex min-h-14 min-w-0 flex-col overflow-hidden bg-[var(--color-bg-elevated)] lg:flex-row"
+            className="atlas-section relative flex min-h-14 min-w-0 flex-col overflow-hidden bg-[var(--color-bg-elevated)] lg:flex-row"
           >
             <h2 className="m-0 flex lg:contents">
               <button
@@ -117,7 +165,7 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
               className="atlas-panel min-w-0 overflow-hidden"
             >
               <div className="atlas-panel-inner">
-                <div className="flex flex-col gap-6 p-5 sm:p-7 lg:min-w-[34rem] lg:p-8">
+                <div className="flex h-full min-w-0 flex-col justify-between gap-4 p-5 sm:p-6 lg:min-w-[28rem] lg:p-7">
                   <header>
                     <p
                       className="font-mono text-xs tracking-[0.14em] uppercase"
@@ -125,13 +173,19 @@ export function AtlasAccordionHome({ sections = SECTIONS, defaultId = DEFAULT_SE
                     >
                       {section.number} // {section.title}
                     </p>
-                    <p className="mt-2 max-w-xl font-serif text-lg leading-snug text-[var(--color-ink-secondary)]">
+                    <p className="mt-1.5 max-w-2xl font-serif text-base leading-snug text-[var(--color-ink-secondary)] sm:text-lg">
                       {section.summary}
                     </p>
                   </header>
 
                   <ConceptGraph
+                    categoryId={section.id as CategoriaPrincipal}
+                    categoryTitle={section.title}
                     concepts={section.concepts}
+                    nodes={subgraphsBySection.get(section.id)?.nodes}
+                    edges={subgraphsBySection.get(section.id)?.edges}
+                    allEdges={graphEdges}
+                    completedSlugs={completedSlugs}
                     accentVar={textVar}
                     token={section.token}
                   />

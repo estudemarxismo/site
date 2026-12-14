@@ -88,6 +88,12 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
 
     const toolbar = page.getByTestId('annotation-selection-toolbar');
     await expect(toolbar).toBeVisible();
+    // Botão fechar (X) deve permanecer alinhado na mesma linha, à direita de "Nota"
+    const noteBox = (await toolbar.getByTestId('toolbar-note-btn').boundingBox())!;
+    const closeBox = (await toolbar.getByRole('button', { name: 'Fechar barra de grifo' }).boundingBox())!;
+    expect(closeBox.x).toBeGreaterThanOrEqual(noteBox.x + noteBox.width);
+    expect(Math.abs(closeBox.y + closeBox.height / 2 - (noteBox.y + noteBox.height / 2))).toBeLessThanOrEqual(4);
+
     await toolbar.getByTestId('toolbar-highlight-btn').click();
 
     await expect(page.locator('#texto-estudo mark[data-study-highlight-id]')).toHaveCount(1);
@@ -249,5 +255,38 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
     await expect(page.getByTestId('kpi-started-count')).toHaveText('0');
     await expect(page.getByTestId('kpi-annotations-count')).toHaveText('0');
     await expect(page.getByTestId('local-data-feedback')).toContainText('apagados deste navegador');
+  });
+
+  test('/privacidade/: limpar dados locais sincroniza o ThemeToggle com o tema padrão do sistema (inclusive após navegar)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/privacidade/', { waitUntil: 'networkidle' });
+
+    // Seleciona Sépia explicitamente
+    await page.getByRole('radio', { name: 'Sépia' }).click();
+    await expect(page.locator('html')).toHaveClass(/sepia/);
+    await expect(page.getByRole('radio', { name: 'Sépia' })).toHaveAttribute('aria-checked', 'true');
+
+    // Limpa todos os dados locais
+    await page.getByTestId('clear-local-data-btn').click();
+    await page.getByTestId('confirm-clear-submit-btn').click();
+    await expect(page.getByTestId('local-data-feedback')).toContainText('apagados deste navegador');
+
+    // Documento e ThemeToggle devem voltar imediatamente para Arquivo (padrão do SO escuro)
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('radio', { name: 'Arquivo' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('radio', { name: 'Sépia' })).toHaveAttribute('aria-checked', 'false');
+
+    // Navega via View Transitions para a Home e confirma que toggle e tema permanecem sincronizados
+    await page
+      .getByRole('navigation', { name: 'Principal' })
+      .getByRole('link', { name: 'Início', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.getByRole('radio', { name: 'Arquivo' })).toHaveAttribute('aria-checked', 'true');
   });
 });

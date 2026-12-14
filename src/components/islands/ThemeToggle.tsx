@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   THEME_CHANGED_EVENT,
   applyThemeToDocument,
+  isValidTheme,
   readThemePreference,
-  resolveInitialTheme,
+  resolveEffectiveTheme,
   saveThemePreference,
   type ThemeMode,
 } from '../../lib/theme';
@@ -15,24 +16,49 @@ const OPTIONS: ReadonlyArray<{ value: ThemeMode; label: string; swatch: string }
 ];
 
 function currentTheme(): ThemeMode {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return resolveInitialTheme(readThemePreference(), prefersDark);
+  if (typeof document !== 'undefined') {
+    const applied = document.documentElement.dataset.theme;
+    if (isValidTheme(applied)) return applied;
+  }
+  return resolveEffectiveTheme();
 }
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeMode>('papel');
 
   useEffect(() => {
-    setTheme(currentTheme());
+    const syncFromDocument = () => {
+      setTheme(currentTheme());
+    };
+    syncFromDocument();
+
     const onThemeChanged = (e: Event) => {
       const next = (e as CustomEvent<ThemeMode>).detail;
-      if (next) setTheme(next);
+      if (isValidTheme(next)) setTheme(next);
     };
+
+    const mediaQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    const onSystemThemeChange = () => {
+      if (!readThemePreference()) {
+        const next = resolveEffectiveTheme();
+        applyThemeToDocument(next);
+        setTheme(next);
+      }
+    };
+
     window.addEventListener(THEME_CHANGED_EVENT, onThemeChanged);
-    return () => window.removeEventListener(THEME_CHANGED_EVENT, onThemeChanged);
+    document.addEventListener('astro:after-swap', syncFromDocument);
+    document.addEventListener('astro:page-load', syncFromDocument);
+    mediaQuery?.addEventListener('change', onSystemThemeChange);
+    return () => {
+      window.removeEventListener(THEME_CHANGED_EVENT, onThemeChanged);
+      document.removeEventListener('astro:after-swap', syncFromDocument);
+      document.removeEventListener('astro:page-load', syncFromDocument);
+      mediaQuery?.removeEventListener('change', onSystemThemeChange);
+    };
   }, []);
 
   const choose = (value: ThemeMode) => {
@@ -58,7 +84,7 @@ export function ThemeToggle() {
             aria-label={opt.label}
             title={opt.label}
             onClick={() => choose(opt.value)}
-            className={`flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full px-1.5 text-xs font-medium transition-colors duration-[var(--duration-micro)] ${
+            className={`flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full px-1.5 text-xs font-medium ${
               checked
                 ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
                 : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-bg-subtle)]'

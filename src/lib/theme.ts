@@ -18,6 +18,20 @@ export function resolveInitialTheme(
   return prefersDark ? 'dark' : 'papel';
 }
 
+export function resolveSystemDefaultTheme(): ThemeMode {
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return resolveInitialTheme(null, prefersDark);
+}
+
+export function resolveEffectiveTheme(storage?: Pick<Storage, 'getItem'>): ThemeMode {
+  const stored = readThemePreference(storage);
+  if (stored) return stored;
+  return resolveSystemDefaultTheme();
+}
+
 export function applyThemeToDocument(theme: ThemeMode, root: HTMLElement = document.documentElement): void {
   root.classList.remove('dark', 'sepia');
   if (theme === 'dark') {

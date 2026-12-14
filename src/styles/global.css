@@ -212,6 +212,20 @@ body {
   font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "calt" 1;
 }
 
+/* Seleção nativa de texto em carmesim editorial (Papel, Arquivo e Sépia — contraste WCAG >= 5.4:1) */
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  text-shadow: none;
+}
+
+@media (forced-colors: active) {
+  ::selection {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
 /* Foco acessível WCAG 2.2 */
 :focus-visible {
   outline: 2px solid var(--color-focus);
@@ -293,6 +307,34 @@ dialog::backdrop {
   [data-atlas-accordion][data-instant='true'] .atlas-section,
   [data-atlas-accordion][data-instant='true'] .atlas-panel {
     transition-duration: 0ms !important;
+  }
+
+  /* Grade cartográfica técnica para os mini-grafos e régua de leitura (sutil, sem competir com o conteúdo) */
+  .category-graph-grid {
+    --grid-line-alpha: 30%;
+    --grid-dot-alpha: 34%;
+    background-image:
+      radial-gradient(
+        circle at 0 0,
+        color-mix(in srgb, var(--color-border-strong) var(--grid-dot-alpha), transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-border) var(--grid-line-alpha), transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-border) var(--grid-line-alpha), transparent) 1px,
+        transparent 1px
+      );
+    background-size: 24px 24px;
+  }
+
+  .category-graph-grid--subtle {
+    --grid-line-alpha: 22%;
+    --grid-dot-alpha: 25%;
   }
 
   /* Linha do Tempo Dialética — Grid Suíço 1px, régua graduada e scroll fade cues */

@@ -66,6 +66,9 @@ const {
           root.classList.toggle('sepia', theme === 'sepia');
           root.classList.remove('focus-mode', 'focus-lantern-active');
           root.dataset.theme = theme;
+          if (root === document.documentElement) {
+            window.dispatchEvent(new CustomEvent('estude:theme-changed', { detail: theme }));
+          }
         };
         applySavedPreferences();
         const syncAccordionForSwap = (targetDoc) => {

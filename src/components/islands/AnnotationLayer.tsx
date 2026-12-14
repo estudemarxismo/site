@@ -350,7 +350,7 @@ export function AnnotationLayer({
       const contextBefore = fullContainerText.slice(Math.max(0, range.startOffset - 40), range.startOffset);
       const contextAfter = fullContainerText.slice(range.endOffset, range.endOffset + 40);
 
-      const toolbarHalfWidth = 152;
+      const toolbarHalfWidth = Math.min(185, (window.innerWidth - 24) / 2);
       const clampedLeft = Math.min(
         window.innerWidth - toolbarHalfWidth - 12,
         Math.max(toolbarHalfWidth + 12, rect.left + rect.width / 2),
@@ -501,57 +501,59 @@ export function AnnotationLayer({
             top: `${selection.top}px`,
             left: `${selection.left}px`,
           }}
-          className="no-print fixed z-50 w-max max-w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-2.5 shadow-[var(--shadow-popover)]"
+          className="no-print fixed z-50 w-max max-w-[min(26rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-full rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-2 shadow-[var(--shadow-popover)] sm:p-2.5"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1" role="group" aria-label="Cor do grifo">
-              {HIGHLIGHT_COLORS.map((c) => {
-                const active = selectedColor === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-label={`Cor ${c.label}`}
-                    aria-pressed={active}
-                    onClick={() => setSelectedColor(c.id)}
-                    className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-transform ${
-                      active
-                        ? 'scale-110 border-[var(--color-ink)] ring-2 ring-[var(--color-focus)]/40'
-                        : 'border-[var(--color-border-strong)] hover:scale-105'
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-4 w-4 rounded-full"
-                      style={{ backgroundColor: c.swatchVar }}
-                    />
-                  </button>
-                );
-              })}
+          <div className="flex items-start justify-between gap-1.5 sm:items-center sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
+              <div className="flex items-center gap-1" role="group" aria-label="Cor do grifo">
+                {HIGHLIGHT_COLORS.map((c) => {
+                  const active = selectedColor === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-label={`Cor ${c.label}`}
+                      aria-pressed={active}
+                      onClick={() => setSelectedColor(c.id)}
+                      className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-transform ${
+                        active
+                          ? 'scale-110 border-[var(--color-ink)] ring-2 ring-[var(--color-focus)]/40'
+                          : 'border-[var(--color-border-strong)] hover:scale-105'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-full"
+                        style={{ backgroundColor: c.swatchVar }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--color-border)]" />
+
+              <button
+                type="button"
+                data-testid="toolbar-highlight-btn"
+                onClick={() => void handleSaveSelection('')}
+                className="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm bg-[var(--color-ink)] px-2.5 font-mono text-xs font-semibold text-[var(--color-bg)] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)]"
+              >
+                <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Grifar</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="toolbar-note-btn"
+                onClick={() => setShowNoteComposer((prev) => !prev)}
+                aria-expanded={showNoteComposer}
+                className="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-2.5 font-mono text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+              >
+                <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Nota</span>
+              </button>
             </div>
-
-            <span aria-hidden="true" className="h-5 w-px bg-[var(--color-border)]" />
-
-            <button
-              type="button"
-              data-testid="toolbar-highlight-btn"
-              onClick={() => void handleSaveSelection('')}
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm bg-[var(--color-ink)] px-2.5 font-mono text-xs font-semibold text-[var(--color-bg)] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)]"
-            >
-              <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Grifar</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="toolbar-note-btn"
-              onClick={() => setShowNoteComposer((prev) => !prev)}
-              aria-expanded={showNoteComposer}
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-2.5 font-mono text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-            >
-              <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Nota</span>
-            </button>
 
             <button
               type="button"
@@ -561,7 +563,7 @@ export function AnnotationLayer({
                 setShowNoteComposer(false);
                 setDraftNote('');
               }}
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[var(--color-ink-muted)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
