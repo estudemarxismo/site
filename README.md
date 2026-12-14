@@ -1,19 +1,24 @@
 # estudemarxismo.com.br — Atlas Dialético
 
-Plataforma educacional **livre, aberta e sem fins lucrativos** dedicada ao estudo profundo do Marxismo — construída com o texto longo como protagonista, design editorial contemporâneo (**Atlas Dialético**) e animações projetadas para **foco, concentração e didática visual**.
+Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** dedicada ao estudo profundo do Marxismo em língua portuguesa — construída com o texto longo como protagonista, design editorial contemporâneo (**Atlas Dialético**) e ferramentas 100% locais para **foco, estudo ativo e leitura offline**.
 
 ---
 
-## Conceito Visual: Atlas Dialético
+## Recursos em Produção (Fases 1–3 Concluídas)
 
-Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto Neurath**, economista marxista e pioneiro do design de informação), no rigor do **grid editorial suíço** e no nível de acabamento/motion de referências como `mosbyfiles.com` — mas com identidade 100% autoral:
-
-- **Home & Biblioteca em Acordeão Espacial:** 6 pranchas verticais color-coded (horizontalmente empilhadas no mobile) que se expandem revelando um **grafo interativo de conceitos** e obras por nível (`Iniciante`, `Intermediário`, `Avançado`).
-- **Folha de Leitura Longa (19–21px, 680px measure):** `Source Serif 4 Variable` + `Fraunces Variable` + `IBM Plex Sans` + `IBM Plex Mono`, com **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`).
-- **Ferramentas & Motion para Foco:** régua cronológica minimalista no topo, minimapa geométrico de traços puros na borda direita, **Modo Foco ("Lanterna de Leitura")**, Glossário e Notas de Rodapé em popover sem perda de scroll, **diagramas ISOTYPE animados passo a passo**, videoaulas em lightbox e anotações offline (IndexedDB).
-- **Trilhas de Estudo por Perfil (`/trilhas/`):** jornadas guiadas para **total iniciantes**, **quem tem pouco tempo (15 min/dia)**, **intermediários** e **avançados**, integradas ao progresso local do leitor.
-- **Conteúdo Auto-Referenciado & Visão de Grafo (`/mapa-do-conhecimento/`):** relacionamentos semânticos no estilo **Obsidian** (`pré-requisitos`, `próximo tópico natural`, `conceitos-chave`, `relacionados` e **backlinks automáticos**), com **Grafo Local** em cada texto e **Grafo Global interativo** color-coded pelas 6 categorias.
-- **Linha do Tempo Dialética:** duas trilhas sincronizadas (`Marcos Teóricos` × `Marcos Históricos`) com explorador visual ISOTYPE.
+- **Home em Acordeão Espacial & Mini-Grafos Dinâmicos (`/`):** 6 seções editoriais color-coded (`01 Materialismo Histórico` a `06 Questão Nacional & Colonial`) que se expandem revelando um **mini-grafo dinâmico real** da categoria (alimentado diretamente pelo acervo) e obras-chave por nível (`Iniciante`, `Intermediário`, `Avançado`).
+- **Folha de Leitura Longa (`Source Serif 4` + `Fraunces` + `IBM Plex`):** medida confortável de `680px`, HTML estático sem hidratação no corpo do texto, **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`), seleção de texto em carmesim, régua cronológica com progresso, minimapa lateral + Sumário (`T`), cópia de citação **ABNT NBR 6023** e impressão limpa em modo apostila (`@media print`).
+- **Ferramentas de Estudo & Foco (100% Local-First):**
+  - **Modo Foco (`F`) & Lanterna de Leitura (`L`)** com controle de fonte (`19 / 21 / 23px`), espaçamento e barra flutuante recolhível.
+  - **Glossário Inline (`?`) & Notas de Rodapé** em popovers acessíveis (`@floating-ui/react`) e *Bottom Sheet* no mobile.
+  - **Grifos & Anotações Offline (`N`):** seleção de trechos em 4 cores e notas pessoais salvos no navegador (`IndexedDB` + fallback local), com exportação/importação `.json` e caderno `.md` em **Privacidade & Meu Progresso (`/privacidade/`)**.
+  - **Textos Paralelos (`Exibir Original`):** comparação lado a lado (desktop) ou intercalada (mobile) com trechos no idioma original.
+  - **Diagramas ISOTYPE & Apoio Multimídia:** esquemas didáticos interativos passo a passo (`D — M — D'` e Jornada de Trabalho) e videoaulas *privacy-first* (*click-to-load*).
+  - **Player de Áudio / Leitura em Voz Alta (`Ouvir`):** narração local via Web Speech API (PT-BR, seleção e persistência de voz, `0.8x–2x`, acompanhamento de parágrafo) + suporte a áudio gravado (`audio_url`).
+- **Acervo Piloto & Índices Multi-Eixo:** **10 textos clássicos**, **13 análises/guias/perfis/dossiês**, **25 verbetes críticos** no Glossário (`/glossario/`), **4 Trilhas de Estudo** (`/trilhas/` com diagnóstico *"Por onde começar?"* e mini-quizzes locais) e **12 marcos históricos** na Linha do Tempo Dialética (`/linha-do-tempo/` com **Síntese Visual** ISOTYPE).
+- **Mapa do Conhecimento (`/mapa-do-conhecimento/`):** grafo interativo em **globo 3D (Canvas 2D 60fps)** ligando os **69 itens** e **412 conexões** do acervo, com busca, filtros, expansão de tela inteira, Play/Pause e **Modo Lista Acessível**.
+- **Busca Full-Text Local (`⌘K` / `Ctrl+K`):** índice estático `Pagefind` carregado sob demanda.
+- **PWA Offline & Feed RSS (`/rss.xml`):** instalável no celular/desktop (`manifest.webmanifest` + Service Worker `/sw.js` para releitura offline + fallback `/offline/`) e assinatura RSS 2.0 / Atom sem cadastro de e-mail.
 
 ### Prévia dos Conceitos Aprovados
 
@@ -27,27 +32,39 @@ Inspirado na linguagem de diagramas **ISOTYPE** (criada nos anos 1920 por **Otto
 
 ---
 
-## Stack Técnica Definitiva (Estável & LTS)
+## Stack Técnica (Estável & LTS)
 
-- **Runtime & Tipagem:** Node.js `26 LTS` (fallback `24 LTS`) + TypeScript `6.0.3` (compatível com tooling Astro/ESLint)
-- **Framework:** Astro `7.4.14` (SSG, Content Collections via `astro/zod`, View Transitions `<ClientRouter />`, i18n nativo — sem Starlight; `7.5.x` em cooldown)
-- **Interatividade & Motion:** React `19.3.1` Islands (`@astrojs/react`) + Motion `14.14.0` (`motion/react`; v15 em cooldown de 90 dias) + `@floating-ui/react 0.27.20`
+- **Runtime & Tipagem:** Node.js `26 LTS` (fallback `24 LTS`) + TypeScript `6.0.3`
+- **Framework:** Astro `7.4.14` (SSG, Content Collections via `astro/zod`, View Transitions `<ClientRouter />`, `@astrojs/sitemap`)
+- **Interatividade & Motion:** React `19.3.1` Islands (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + `lucide-react`
 - **Estilos:** Tailwind CSS `4.3.5` (`@tailwindcss/vite`, `@custom-variant dark/sepia`, `@tailwindcss/typography`)
-- **Conteúdo & Busca:** Markdown / MDX (`@astrojs/mdx 8.1.x`) + Git (PR workflow) + Pagefind `1.6.0` (build-time, multilíngue)
-- **Mídia & Fontes:** Astro Assets (WebP/AVIF no build) + fontes OFL self-hosted (`woff2`)
-- **Hospedagem & CDN:** Cloudflare Workers (Static Assets) via Workers Builds (`wrangler.jsonc`, preview por branch, Cache Rules, custo zero — recomendação oficial Cloudflare no lugar de Pages)
-- **Testes & Gate Pré-Commit:** Vitest `5.1.2` + Testing Library + Playwright `1.65.2` (`@axe-core/playwright`) + Husky `9.1.7` (testes obrigatórios antes de qualquer commit)
-- **Qualidade & Segurança:** ESLint `10.x` (`npm run lint`), `astro check`, `npm test`, `npm audit`, `axe-core` (WCAG 2.2 AA) e Lighthouse CI
+- **Conteúdo & Busca:** MDX (`@astrojs/mdx 8.1.x`) + JSON + `Pagefind 1.6.0` (indexação estática no build) + RSS 2.0 + PWA Service Worker
+- **Fontes Self-Hosted (OFL `woff2`):** `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`
+- **Hospedagem & CDN:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `public/_headers`)
+- **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`115` testes), Playwright `1.65.2` + `@axe-core/playwright` (`98` testes E2E + a11y nos 3 temas) e Husky `9.1.7`
+
+### Comandos Locais
+
+```sh
+npm install
+npm run dev       # Servidor de desenvolvimento local
+npm run lint      # ESLint + Astro + jsx-a11y
+npm run check     # Verificação de tipos e Content Collections (astro check)
+npm test          # Suíte unitária e de componentes (Vitest)
+npm run build     # Build estático (50 páginas + /rss.xml) + índice Pagefind
+npm run preview   # Preview local do build de produção (testa também o PWA /sw.js)
+npm run test:e2e  # Suíte E2E + acessibilidade WCAG 2.2 (Playwright + axe-core)
+```
 
 ---
 
 ## Política de Versões, Testes, Privacidade & Segurança
 
-- **Versões estáveis & LTS:** segurança e compatibilidade acima de novidade — cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI.
-- **Testes obrigatórios pré-commit:** todo código implementado deve possuir testes automatizados (unitários, de componentes e E2E/a11y) e **passar em 100% dos testes, `npm run lint` e `npx astro check` antes de cada commit** (imposto via Husky `pre-commit` e CI).
-- **Privacidade by Design (LGPD & GDPR):** sem área de membros ou login, zero cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade*. O **progresso de estudo** ("Continuar de onde parou", capítulos concluídos) e anotações ficam **100% no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup e limpeza em 1 clique.
+- **Versões estáveis & LTS:** cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI (`npm audit` + `npm audit signatures`).
+- **Testes obrigatórios pré-commit:** todo código deve passar por `npm run lint`, `npx astro check` e `npm test` via Husky `pre-commit`, além de 100% da suíte E2E/`axe-core` no CI.
+- **Privacidade by Design (LGPD & GDPR):** sem área de membros ou login, zero cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade*. Progresso de estudo, grifos, anotações e preferências ficam **100% no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup e limpeza em 1 clique.
 
-Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
+Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
 
 ---
 
@@ -55,30 +72,28 @@ Detalhes completos e tabela de versões aprovadas em [`Docs/POLITICA_VERSOES_SEG
 
 | Documento | Descrição |
 |---|---|
-| [`Docs/PRD_PRODUTO.md`](Docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz completa de recursos **MVP (v1) vs. v2** e rastreabilidade com Issues |
-| [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md) | Política oficial de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
-| [`Docs/DESIGN_DIRECTION.md`](Docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, coreografia de motion e regras técnicas |
-| [`Docs/design-tokens.json`](Docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia 19–21px, motion, layout) |
+| [`Docs/PRD_PRODUTO.md`](Docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz **MVP (v1) vs. v2** e rastreabilidade com Issues |
+| [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md) | Política de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
+| [`Docs/DESIGN_DIRECTION.md`](Docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, motion e regras técnicas |
+| [`Docs/design-tokens.json`](Docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia, motion, layout) |
 | [`Docs/UX-RESEARCH-REPORT.md`](Docs/UX-RESEARCH-REPORT.md) | Pesquisa de UX para leitura longa (30min–2h+), benchmarks e padrões de estudo marxista |
 | [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | Arquitetura de informação, stack, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
-| [`Docs/HANDOFF.md`](Docs/HANDOFF.md) | Resumo executivo, decisões consolidadas, lições aprendidas e plano de implementação |
-| [`Docs/report_output.json`](Docs/report_output.json) | Sumário estruturado (JSON) da pesquisa e stack recomendada |
+| [`Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md) | Handoff da Fase 1 — Fundação Técnica & Design System |
+| [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md) | Handoff da Fase 1.5 — Design UI & Mockups |
+| [`Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md) | Handoff da Fase 2 — Core Visual Atlas Dialético & Leitura Longa |
+| [`Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
 | [`Docs/mockups/`](Docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
 
 ---
 
 ## Gestão de Fases & Tarefas (GitHub Milestones & Issues)
 
-O planejamento executivo do projeto é gerenciado diretamente neste repositório via **Milestones** (Fases) e **Issues** (Etapas/Tarefas):
-
 - **Fase 0 — Pesquisa, Design & Governança** *(Concluída)*
-- **Fase 1 — Fundação Técnica & Design System** *(Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 + Tokens + Fontes + CI/Workers Static Assets)*
-- **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** *(Gate obrigatório antes da UI em código: Design System/Variables, protótipo Desktop/Tablet/Mobile nos 3 temas, diagramas ISOTYPE e Sign-Off)*
-- **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Implementação em código após Sign-Off do Figma/FigCraft: Home Acordeão + Grafo, Folha de Estudo, 3 Temas, Modo Foco, Glossário/Footnotes, Diagramas ISOTYPE, Mobile)*
-- **Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca** *(Content Collections, Pagefind, Linha do Tempo Dialética, Anotações Offline, 10 Textos Piloto)*
-- **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(WCAG 2.2 AA, JSON-LD, estrutura ES/EN, domínio em produção, sustentabilidade)*
-
-Consulte as abas **Milestones** e **Issues** deste repositório para acompanhar o andamento detalhado de cada etapa.
+- **Fase 1 — Fundação Técnica & Design System** *(Concluída)*
+- **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** *(Concluída)*
+- **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Concluída — Milestone `#3`)*
+- **Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca** *(Concluída — Milestone `#4`: `#10`, `#11`, `#12`, `#13`, `#14`, `#21`, `#23`)*
+- **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(Próxima etapa — Milestone `#5`: `#15`, `#16`, `#17`)*
 
 ---
 
