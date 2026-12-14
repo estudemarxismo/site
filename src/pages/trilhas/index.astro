@@ -6,6 +6,12 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CatalogSubnav from '../../components/CatalogSubnav.astro';
 import { TrackProgressBar } from '../../components/islands/TrackProgressBar';
 import { TrackStepQuiz } from '../../components/islands/TrackStepQuiz';
+import { OnboardingQuiz, type DiagnosticTrackSummary } from '../../components/islands/OnboardingQuiz';
+import {
+  TracksCatalogFilter,
+  type ProfileFilterOption,
+} from '../../components/islands/TracksCatalogFilter';
+import { RandomConceptButton } from '../../components/islands/RandomConceptButton';
 import { CATEGORY_META, PROFILE_LABELS, type PerfilTrilha } from '../../lib/content-schemas';
 import { getContentBundle } from '../../lib/content-store';
 
@@ -24,6 +30,58 @@ function formatTotalDuration(minutes: number): string {
   const hours = Math.round(minutes / 60);
   return `≈ ${hours} h no total`;
 }
+
+function withTrackParam(href: string, trackId: string): string {
+  if (!href.startsWith('/estudo/') && !href.startsWith('/analises/')) return href;
+  const [base, hash] = href.split('#');
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}trilha=${encodeURIComponent(trackId)}${hash ? `#${hash}` : ''}`;
+}
+
+const diagnosticTracks: DiagnosticTrackSummary[] = trilhas.map((trilha) => {
+  const cat = CATEGORY_META[trilha.data.categoria_principal];
+  const sortedSteps = [...trilha.data.etapas].sort((a, b) => a.ordem - b.ordem);
+  const firstStep = sortedSteps[0];
+  const firstTarget = firstStep ? nodeBySlug.get(firstStep.ref) : undefined;
+  return {
+    id: trilha.id,
+    titulo: trilha.data.titulo,
+    resumo: trilha.data.resumo,
+    perfil: trilha.data.perfil,
+    perfilLabel: PROFILE_LABELS[trilha.data.perfil],
+    ritmoSugerido: trilha.data.ritmo_sugerido,
+    duracaoFormatada: formatTotalDuration(trilha.data.tempo_total_min),
+    etapasCount: sortedSteps.length,
+    token: cat.token,
+    firstStepHref: firstTarget?.href ?? `/trilhas/${trilha.id}/`,
+    firstStepTitle: firstStep?.titulo ?? trilha.data.titulo,
+  };
+});
+
+const PROFILE_ORDER: readonly PerfilTrilha[] = [
+  'total-iniciante',
+  'pouco-tempo',
+  'intermediario',
+  'avancado',
+];
+
+const profileFilterOptions: ProfileFilterOption[] = [
+  { value: 'todos', label: 'Todos os perfis', count: trilhas.length },
+  ...PROFILE_ORDER.map((perfil) => ({
+    value: perfil,
+    label: PROFILE_LABELS[perfil],
+    count: trilhas.filter((t) => t.data.perfil === perfil).length,
+  })).filter((opt) => opt.count > 0),
+];
+
+const randomizableConcepts = graph.nodes
+  .filter((n) => n.type === 'glossario' || (n.type === 'texto' && (n.readingTimeMin ?? 20) <= 15))
+  .map((n) => ({
+    slug: n.slug,
+    title: n.title,
+    href: n.href,
+    type: n.type,
+  }));
 ---
 
 <BaseLayout
@@ -39,19 +97,25 @@ function formatTotalDuration(minutes: number): string {
       ]}
     />
 
-    <header class="max-w-3xl">
-      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
-        Percursos Estruturados · {trilhas.length} trilhas
-      </p>
-      <h1
-        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
-      >
-        Trilhas de Estudo
-      </h1>
-      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
-        Escolha um roteiro conforme sua familiaridade prévia e o tempo disponível no seu dia. Todas
-        as etapas apontam diretamente para os textos e verbetes do acervo.
-      </p>
+    <header class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+          Percursos Estruturados · {trilhas.length} trilhas
+        </p>
+        <h1
+          class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          Trilhas de Estudo
+        </h1>
+        <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+          Escolha um roteiro conforme sua familiaridade prévia e o tempo disponível no seu dia. Todas
+          as etapas apontam diretamente para os textos e verbetes do acervo.
+        </p>
+      </div>
+
+      <div data-pagefind-ignore="all" class="shrink-0">
+        <RandomConceptButton client:idle items={randomizableConcepts} />
+      </div>
     </header>
 
     <CatalogSubnav currentPath="/trilhas/" />
@@ -59,6 +123,7 @@ function formatTotalDuration(minutes: number): string {
     <section
       id="diagnostico"
       aria-labelledby="titulo-diagnostico"
+      data-pagefind-ignore="all"
       class="mt-8 scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] p-6"
     >
       <p class="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-accent)]">
@@ -68,37 +133,29 @@ function formatTotalDuration(minutes: number): string {
         id="titulo-diagnostico"
         class="mt-1 font-display text-2xl font-semibold text-[var(--color-ink)]"
       >
-        Escolha rápida pelo seu perfil atual
+        Descubra sua trilha ideal em 3 perguntas
       </h2>
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          trilhas.map((trilha) => (
-            <li>
-              <a
-                href={`#${trilha.id}`}
-                class="flex h-full flex-col justify-between gap-2 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-4 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)]"
-              >
-                <span class="font-mono text-[11px] uppercase text-[var(--color-ink-muted)]">
-                  {PROFILE_LABELS[trilha.data.perfil]}
-                </span>
-                <span class="font-display text-lg font-semibold text-[var(--color-ink)]">
-                  {trilha.data.titulo}
-                </span>
-                <span class="font-mono text-xs text-[var(--color-accent)]">
-                  {trilha.data.ritmo_sugerido} →
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <p class="mt-1.5 max-w-2xl font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+        Responda sobre seu contato prévio, tempo diário e foco de interesse — sem cadastro e sem
+        sair desta página.
+      </p>
+
+      <OnboardingQuiz client:load tracks={diagnosticTracks} />
     </section>
+
+    <div data-pagefind-ignore="all">
+      <TracksCatalogFilter
+        client:load
+        options={profileFilterOptions}
+        totalCount={trilhas.length}
+      />
+    </div>
 
     <div
       data-pagefind-body
       data-pagefind-filter="tipo:Trilha"
       data-pagefind-meta="title:Trilhas de Estudo, tipo:Trilha, autor:Equipe Estude Marxismo"
-      class="mt-12 space-y-10"
+      class="mt-8 space-y-10"
     >
       <span class="sr-only" data-pagefind-filter="autor:Equipe Estude Marxismo">
         Equipe Estude Marxismo
@@ -114,6 +171,8 @@ function formatTotalDuration(minutes: number): string {
           return (
             <section
               id={trilha.id}
+              data-track-card
+              data-track-perfil={trilha.data.perfil}
               aria-labelledby={`trilha-${trilha.id}`}
               data-pagefind-filter={`categoria:${cat.title}`}
               class="scroll-mt-28 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-6 lg:p-8"
@@ -131,27 +190,41 @@ function formatTotalDuration(minutes: number): string {
                     id={`trilha-${trilha.id}`}
                     class="scroll-mt-28 mt-1 font-display text-3xl font-semibold text-[var(--color-ink)]"
                   >
-                    {trilha.data.titulo}
+                    <a
+                      href={`/trilhas/${trilha.id}/`}
+                      class="transition-colors hover:text-[var(--color-accent)]"
+                    >
+                      {trilha.data.titulo}
+                    </a>
                   </h2>
                   <p class="mt-2 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
                     {trilha.data.resumo}
                   </p>
                 </div>
 
-                <dl class="flex flex-wrap gap-4 font-mono text-xs">
-                  <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
-                    <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Ritmo</dt>
-                    <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
-                      {trilha.data.ritmo_sugerido}
-                    </dd>
-                  </div>
-                  <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
-                    <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Carga total</dt>
-                    <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
-                      {formatTotalDuration(trilha.data.tempo_total_min)}
-                    </dd>
-                  </div>
-                </dl>
+                <div class="flex flex-col items-start gap-2.5 sm:items-end">
+                  <dl class="flex flex-wrap gap-3 font-mono text-xs">
+                    <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
+                      <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Ritmo</dt>
+                      <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                        {trilha.data.ritmo_sugerido}
+                      </dd>
+                    </div>
+                    <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-subtle)] px-3 py-2">
+                      <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Carga total</dt>
+                      <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                        {formatTotalDuration(trilha.data.tempo_total_min)}
+                      </dd>
+                    </div>
+                  </dl>
+                  <a
+                    href={`/trilhas/${trilha.id}/`}
+                    data-testid={`open-track-page-${trilha.id}`}
+                    class="font-mono text-xs font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+                  >
+                    Abrir página dedicada da trilha →
+                  </a>
+                </div>
               </div>
 
               {prereqs.length > 0 && (
@@ -184,11 +257,13 @@ function formatTotalDuration(minutes: number): string {
                 {sortedSteps.map((etapa) => {
                   const target = nodeBySlug.get(etapa.ref);
                   const stepKey = `${trilha.id}-${etapa.ordem}`;
+                  const stepHref = target ? withTrackParam(target.href, trilha.id) : '/textos/';
                   return (
                     <li class="rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg)] p-4 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-border-strong)]">
                       <a
-                        href={target?.href ?? '/textos/'}
+                        href={stepHref}
                         data-track-step-ref={etapa.ref}
+                        data-track-owner={trilha.id}
                         class="group grid gap-3 sm:grid-cols-[3.5rem_1fr_auto] sm:items-center"
                       >
                         <span class="font-mono text-sm font-semibold text-[var(--color-accent)]">

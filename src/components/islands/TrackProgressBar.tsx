@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { STUDY_DATA_CHANGED_EVENT, studyStorage } from '../../lib/study-storage';
+import { saveActiveTrack } from '../../lib/study-tracks';
 
 interface Props {
   trackId: string;
@@ -36,9 +37,22 @@ export function TrackProgressBar({ trackId, stepRefs, token }: Props) {
     const onChanged = () => {
       void syncTrack();
     };
+    const onStepActivate = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const link = target?.closest<HTMLAnchorElement>('[data-track-step-ref]');
+      if (!link) return;
+      const owner = link.dataset.trackOwner;
+      if (owner === trackId) {
+        saveActiveTrack(trackId);
+      }
+    };
     window.addEventListener(STUDY_DATA_CHANGED_EVENT, onChanged);
-    return () => window.removeEventListener(STUDY_DATA_CHANGED_EVENT, onChanged);
-  }, [syncTrack]);
+    document.addEventListener('click', onStepActivate);
+    return () => {
+      window.removeEventListener(STUDY_DATA_CHANGED_EVENT, onChanged);
+      document.removeEventListener('click', onStepActivate);
+    };
+  }, [syncTrack, trackId]);
 
   const total = Math.max(stepRefs.length, 1);
   const percent = Math.round((completedCount / total) * 100);

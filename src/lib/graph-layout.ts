@@ -1,0 +1,876 @@
+import type { GraphEdge, GraphEdgeType, GraphNode, GraphNodeType } from './content-graph';
+import type { CategoriaPrincipal } from './content-schemas';
+
+export const CONCEPT_SLUG_ALIASES: Record<string, string> = {
+  'imperialismo-moderno': 'imperialismo',
+  'fetichismo-da-mercadoria': 'fetichismo',
+  internacionais: 'comuna-de-paris',
+  'industria-cultural': 'ideologia',
+  autodeterminacao: 'colonialismo',
+};
+
+export const EDGE_RELATION_LABELS: Record<
+  GraphEdgeType,
+  { outgoing: string; incoming: string }
+> = {
+  pre_requisito: {
+    outgoing: 'Pré-requisito recomendado',
+    incoming: 'Pré-requisito para',
+  },
+  proximo_topico: {
+    outgoing: 'Próximo passo natural',
+    incoming: 'Leitura anterior',
+  },
+  conceito_chave: {
+    outgoing: 'Conceito-chave',
+    incoming: 'Conceito-chave em',
+  },
+  relacionado: {
+    outgoing: 'Relacionado a',
+    incoming: 'Relacionado em',
+  },
+  etapa_trilha: {
+    outgoing: 'Etapa da trilha',
+    incoming: 'Parte da trilha',
+  },
+};
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Quaternion {
+  w: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+export const IDENTITY_QUATERNION: Quaternion = { w: 1, x: 0, y: 0, z: 0 };
+
+export interface PositionedGraphNode extends GraphNode {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  degree: number;
+  inDegree: number;
+  outDegree: number;
+  clusterHubSlug: string;
+  isHub: boolean;
+  driftPhase: number;
+  driftAmpX: number;
+  driftAmpY: number;
+  driftAmpZ: number;
+  driftSpeed: number;
+}
+
+export interface ProjectedNode {
+  node: PositionedGraphNode;
+  sx: number;
+  sy: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  scale: number;
+  depthOpacity: number;
+}
+
+export interface NodeConnection {
+  node: GraphNode;
+  edgeType: GraphEdgeType;
+  direction: 'outgoing' | 'incoming';
+  relationLabel: string;
+}
+
+export interface GraphFilterOptions {
+  categories?: readonly CategoriaPrincipal[];
+  types?: readonly GraphNodeType[];
+  query?: string;
+  onlyCompleted?: boolean;
+  completedSlugs?: ReadonlySet<string>;
+}
+
+const CATEGORY_ORDER: readonly CategoriaPrincipal[] = [
+  'materialismo-historico',
+  'economia-politica',
+  'filosofia-dialetica',
+  'historia-movimentos',
+  'teoria-critica',
+  'questao-nacional-colonial',
+];
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededUnit(seed: string, salt: number): number {
+  const h = hashString(`${seed}#${salt}`);
+  return (h % 10000) / 10000;
+}
+
+function normalizeSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Matemática 3D de Globo (Quaternions — rotação 360° livre sem gimbal lock) */
+/* -------------------------------------------------------------------------- */
+
+export function normalizeQuaternion(q: Quaternion): Quaternion {
+  const len = Math.hypot(q.w, q.x, q.y, q.z);
+  if (len < 1e-8) return IDENTITY_QUATERNION;
+  return { w: q.w / len, x: q.x / len, y: q.y / len, z: q.z / len };
+}
+
+export function quaternionFromAxisAngle(
+  ax: number,
+  ay: number,
+  az: number,
+  angleRad: number,
+): Quaternion {
+  const len = Math.hypot(ax, ay, az);
+  if (len < 1e-8 || Math.abs(angleRad) < 1e-8) return IDENTITY_QUATERNION;
+  const half = angleRad * 0.5;
+  const s = Math.sin(half) / len;
+  return normalizeQuaternion({
+    w: Math.cos(half),
+    x: ax * s,
+    y: ay * s,
+    z: az * s,
+  });
+}
+
+export function multiplyQuaternions(a: Quaternion, b: Quaternion): Quaternion {
+  return normalizeQuaternion({
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+  });
+}
+
+export function rotateVectorByQuaternion(v: Vec3, q: Quaternion): Vec3 {
+  const tx = 2 * (q.y * v.z - q.z * v.y);
+  const ty = 2 * (q.z * v.x - q.x * v.z);
+  const tz = 2 * (q.x * v.y - q.y * v.x);
+  return {
+    x: v.x + q.w * tx + (q.y * tz - q.z * ty),
+    y: v.y + q.w * ty + (q.z * tx - q.x * tz),
+    z: v.z + q.w * tz + (q.x * ty - q.y * tx),
+  };
+}
+
+/**
+ * Aplica arraste 2D da tela (dx, dy) como rotação esférica 360° de globo.
+ * Coordenadas de tela: +X direita, +Y baixo, +Z saindo da tela para o leitor.
+ * Arrastar para baixo gira a face frontal do globo para baixo; para direita gira para direita;
+ * diagonais giram no eixo perpendicular exato, sem travamento nos polos.
+ */
+export function applyTrackballDrag(
+  current: Quaternion,
+  dx: number,
+  dy: number,
+  sensitivity = 0.0068,
+): Quaternion {
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1e-4) return current;
+  const delta = quaternionFromAxisAngle(-dy, dx, 0, dist * sensitivity);
+  return multiplyQuaternions(delta, current);
+}
+
+/**
+ * Calcula o quaternion que gira o globo para trazer o ponto 3D especificado
+ * diretamente para o centro frontal (+Z) da visualização.
+ */
+export function quaternionToFacePoint(point: Vec3): Quaternion {
+  const len = Math.hypot(point.x, point.y, point.z);
+  if (len < 1e-6) return IDENTITY_QUATERNION;
+  const vx = point.x / len;
+  const vy = point.y / len;
+  const vz = point.z / len;
+
+  // Vetor alvo: frente do globo (0, 0, 1)
+  const dot = vz;
+  if (dot > 0.9999) return IDENTITY_QUATERNION;
+  if (dot < -0.9999) {
+    // 180 graus ao redor do eixo Y
+    return { w: 0, x: 0, y: 1, z: 0 };
+  }
+
+  // Produto vetorial v x (0, 0, 1) = (vy, -vx, 0)
+  const cx = vy;
+  const cy = -vx;
+  const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
+  return quaternionFromAxisAngle(cx, cy, 0, angle);
+}
+
+export function slerpQuaternion(a: Quaternion, b: Quaternion, t: number): Quaternion {
+  const clamped = Math.max(0, Math.min(1, t));
+  let dot = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
+  let bx = b.x;
+  let by = b.y;
+  let bz = b.z;
+  let bw = b.w;
+
+  if (dot < 0) {
+    dot = -dot;
+    bw = -bw;
+    bx = -bx;
+    by = -by;
+    bz = -bz;
+  }
+
+  if (dot > 0.9995) {
+    return normalizeQuaternion({
+      w: a.w + clamped * (bw - a.w),
+      x: a.x + clamped * (bx - a.x),
+      y: a.y + clamped * (by - a.y),
+      z: a.z + clamped * (bz - a.z),
+    });
+  }
+
+  const theta0 = Math.acos(dot);
+  const sinTheta0 = Math.sin(theta0);
+  const theta = theta0 * clamped;
+  const s0 = Math.cos(theta) - (dot * Math.sin(theta)) / sinTheta0;
+  const s1 = Math.sin(theta) / sinTheta0;
+
+  return normalizeQuaternion({
+    w: s0 * a.w + s1 * bw,
+    x: s0 * a.x + s1 * bx,
+    y: s0 * a.y + s1 * by,
+    z: s0 * a.z + s1 * bz,
+  });
+}
+
+export function projectGlobePoint(
+  point: Vec3,
+  rotation: Quaternion,
+  centerX: number,
+  centerY: number,
+  zoom: number,
+  globeRadius = 250,
+  fov = 920,
+): { sx: number; sy: number; rx: number; ry: number; rz: number; scale: number; depthOpacity: number } {
+  const r = rotateVectorByQuaternion(point, rotation);
+  const clampedZ = Math.min(fov - 140, r.z);
+  const perspective = fov / (fov - clampedZ);
+  const scale = perspective * zoom;
+  const sx = centerX + r.x * scale;
+  const sy = centerY + r.y * scale;
+  const depthNorm = Math.max(-1, Math.min(1, r.z / Math.max(1, globeRadius)));
+  const depthOpacity = 0.34 + ((depthNorm + 1) / 2) * 0.66;
+
+  return { sx, sy, rx: r.x, ry: r.y, rz: r.z, scale, depthOpacity };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Resolução de slugs, filtros e extração de vizinhança                      */
+/* -------------------------------------------------------------------------- */
+
+export function resolveGraphSlug(
+  nodes: readonly GraphNode[],
+  rawSlug: string | null | undefined,
+): string | null {
+  if (!rawSlug) return null;
+  const cleaned = rawSlug.trim().toLowerCase();
+  if (!cleaned) return null;
+
+  const exact = nodes.find((n) => n.slug === cleaned);
+  if (exact) return exact.slug;
+
+  const aliased = CONCEPT_SLUG_ALIASES[cleaned];
+  if (aliased && nodes.some((n) => n.slug === aliased)) {
+    return aliased;
+  }
+
+  const normalizedTarget = normalizeSearch(cleaned.replace(/-/g, ' '));
+  const fuzzy = nodes.find(
+    (n) =>
+      normalizeSearch(n.slug.replace(/-/g, ' ')).includes(normalizedTarget) ||
+      normalizeSearch(n.title).includes(normalizedTarget),
+  );
+  return fuzzy?.slug ?? null;
+}
+
+export function filterKnowledgeGraph(
+  nodes: readonly GraphNode[],
+  edges: readonly GraphEdge[],
+  options: GraphFilterOptions,
+): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  const categorySet =
+    options.categories && options.categories.length > 0 ? new Set(options.categories) : null;
+  const typeSet = options.types && options.types.length > 0 ? new Set(options.types) : null;
+  const normalizedQuery = options.query ? normalizeSearch(options.query) : '';
+  const completedSet = options.completedSlugs ?? new Set<string>();
+
+  const filteredNodes = nodes.filter((node) => {
+    if (categorySet && !categorySet.has(node.category)) return false;
+    if (typeSet && !typeSet.has(node.type)) return false;
+    if (options.onlyCompleted && !completedSet.has(node.slug)) return false;
+    if (normalizedQuery) {
+      const hay = normalizeSearch(
+        `${node.title} ${node.summary} ${node.categoryTitle} ${node.author ?? ''} ${node.slug.replace(/-/g, ' ')}`,
+      );
+      if (!hay.includes(normalizedQuery)) return false;
+    }
+    return true;
+  });
+
+  const visibleSlugs = new Set(filteredNodes.map((n) => n.slug));
+  const filteredEdges = edges.filter(
+    (edge) => visibleSlugs.has(edge.source) && visibleSlugs.has(edge.target),
+  );
+
+  return { nodes: filteredNodes, edges: filteredEdges };
+}
+
+export function getNodeConnections(
+  nodes: readonly GraphNode[],
+  edges: readonly GraphEdge[],
+  slug: string,
+): NodeConnection[] {
+  const nodeBySlug = new Map(nodes.map((n) => [n.slug, n]));
+  const result: NodeConnection[] = [];
+  const seen = new Set<string>();
+
+  for (const edge of edges) {
+    if (edge.source === slug && edge.target !== slug) {
+      const other = nodeBySlug.get(edge.target);
+      const key = `out:${edge.type}:${edge.target}`;
+      if (other && !seen.has(key)) {
+        seen.add(key);
+        result.push({
+          node: other,
+          edgeType: edge.type,
+          direction: 'outgoing',
+          relationLabel: EDGE_RELATION_LABELS[edge.type].outgoing,
+        });
+      }
+    } else if (edge.target === slug && edge.source !== slug) {
+      const other = nodeBySlug.get(edge.source);
+      const key = `in:${edge.type}:${edge.source}`;
+      if (other && !seen.has(key)) {
+        seen.add(key);
+        result.push({
+          node: other,
+          edgeType: edge.type,
+          direction: 'incoming',
+          relationLabel: EDGE_RELATION_LABELS[edge.type].incoming,
+        });
+      }
+    }
+  }
+
+  const priority: Record<GraphEdgeType, number> = {
+    pre_requisito: 1,
+    proximo_topico: 2,
+    etapa_trilha: 3,
+    conceito_chave: 4,
+    relacionado: 5,
+  };
+
+  result.sort(
+    (a, b) =>
+      priority[a.edgeType] - priority[b.edgeType] ||
+      a.node.title.localeCompare(b.node.title, 'pt-BR'),
+  );
+
+  return result;
+}
+
+export function extractLocalSubgraph(
+  nodes: readonly GraphNode[],
+  edges: readonly GraphEdge[],
+  centerSlug: string,
+): {
+  center: GraphNode | null;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  connections: NodeConnection[];
+} {
+  const center = nodes.find((n) => n.slug === centerSlug) ?? null;
+  if (!center) {
+    return { center: null, nodes: [], edges: [], connections: [] };
+  }
+
+  const connections = getNodeConnections(nodes, edges, centerSlug);
+  const subNodesMap = new Map<string, GraphNode>([[center.slug, center]]);
+  for (const conn of connections) {
+    subNodesMap.set(conn.node.slug, conn.node);
+  }
+
+  const subSlugs = new Set(subNodesMap.keys());
+  const subEdges = edges.filter(
+    (e) =>
+      subSlugs.has(e.source) &&
+      subSlugs.has(e.target) &&
+      (e.source === centerSlug || e.target === centerSlug),
+  );
+
+  return {
+    center,
+    nodes: [...subNodesMap.values()],
+    edges: subEdges,
+    connections,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Dimensionamento por referências & Layout 3D em Globo com Mini-Globos      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Calcula o raio do nó proporcionalmente ao quanto ele é referenciado no acervo
+ * (dando maior peso às referências recebidas / backlinks e somando conexões totais).
+ */
+export function computeReferenceNodeRadius(inDegree: number, outDegree: number): number {
+  const weighted = inDegree * 1.45 + outDegree * 0.42;
+  const radius = 4.6 + Math.pow(Math.max(0, weighted), 0.64) * 2.45;
+  return Math.round(Math.min(22, Math.max(4.6, radius)) * 10) / 10;
+}
+
+function fibonacciSpherePoint(index: number, total: number, radius: number, phaseOffset = 0): Vec3 {
+  if (total <= 1) return { x: 0, y: 0, z: radius };
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const yNorm = 1 - ((index + 0.5) / total) * 2;
+  const ringR = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+  const theta = goldenAngle * index + phaseOffset;
+  return {
+    x: Math.cos(theta) * ringR * radius,
+    y: yNorm * radius,
+    z: Math.sin(theta) * ringR * radius,
+  };
+}
+
+/**
+ * Gera layout esférico 3D (Globo com "mini-globos" internos ao redor dos hubs mais referenciados).
+ * Coordenadas (x, y, z) centradas na origem (0, 0, 0) dentro de uma esfera de raio `globeRadius`.
+ */
+export function computeGlobeGraphLayout(
+  nodes: readonly GraphNode[],
+  edges: readonly GraphEdge[],
+  globeRadius = 252,
+): PositionedGraphNode[] {
+  if (nodes.length === 0) return [];
+
+  const inDegreeMap = new Map<string, number>();
+  const outDegreeMap = new Map<string, number>();
+  const adjacency = new Map<string, Set<string>>();
+
+  for (const n of nodes) {
+    inDegreeMap.set(n.slug, 0);
+    outDegreeMap.set(n.slug, 0);
+    adjacency.set(n.slug, new Set());
+  }
+
+  for (const e of edges) {
+    if (e.source === e.target) continue;
+    if (!inDegreeMap.has(e.source) || !inDegreeMap.has(e.target)) continue;
+    outDegreeMap.set(e.source, (outDegreeMap.get(e.source) ?? 0) + 1);
+    inDegreeMap.set(e.target, (inDegreeMap.get(e.target) ?? 0) + 1);
+    adjacency.get(e.source)?.add(e.target);
+    adjacency.get(e.target)?.add(e.source);
+  }
+
+  const scoreOf = (slug: string) =>
+    (inDegreeMap.get(slug) ?? 0) * 1.5 + (outDegreeMap.get(slug) ?? 0) * 0.5;
+
+  // 1. Seleciona os centros dos "mini-globos" (até 2 hubs mais referenciados por categoria)
+  const hubSlugs: string[] = [];
+  const hubSet = new Set<string>();
+
+  for (const cat of CATEGORY_ORDER) {
+    const inCat = nodes
+      .filter((n) => n.category === cat)
+      .sort((a, b) => scoreOf(b.slug) - scoreOf(a.slug) || a.slug.localeCompare(b.slug, 'pt-BR'));
+    const pickCount = inCat.length >= 8 ? 2 : inCat.length > 0 ? 1 : 0;
+    for (let i = 0; i < pickCount; i += 1) {
+      const candidate = inCat[i];
+      if (candidate && !hubSet.has(candidate.slug)) {
+        hubSet.add(candidate.slug);
+        hubSlugs.push(candidate.slug);
+      }
+    }
+  }
+
+  // Fallback se algum nó pertence a uma categoria fora da lista padrão
+  if (hubSlugs.length === 0 && nodes[0]) {
+    hubSlugs.push(nodes[0].slug);
+    hubSet.add(nodes[0].slug);
+  }
+
+  // 2. Associa cada nó satélite ao hub conectado de maior peso (ou ao hub da própria categoria)
+  const categoryFallbackHub = new Map<CategoriaPrincipal, string>();
+  for (const hubSlug of hubSlugs) {
+    const node = nodes.find((n) => n.slug === hubSlug);
+    if (node && !categoryFallbackHub.has(node.category)) {
+      categoryFallbackHub.set(node.category, hubSlug);
+    }
+  }
+
+  const nodeToHub = new Map<string, string>();
+  const satellitesByHub = new Map<string, GraphNode[]>();
+  for (const h of hubSlugs) satellitesByHub.set(h, []);
+
+  for (const node of nodes) {
+    if (hubSet.has(node.slug)) {
+      nodeToHub.set(node.slug, node.slug);
+      continue;
+    }
+
+    const neighbors = [...(adjacency.get(node.slug) ?? [])];
+    const connectedHubs = neighbors
+      .filter((slug) => hubSet.has(slug))
+      .sort((a, b) => scoreOf(b) - scoreOf(a) || a.localeCompare(b, 'pt-BR'));
+
+    const chosenHub =
+      connectedHubs[0] ?? categoryFallbackHub.get(node.category) ?? hubSlugs[0];
+
+    nodeToHub.set(node.slug, chosenHub);
+    satellitesByHub.get(chosenHub)?.push(node);
+  }
+
+  // 3. Posiciona os hubs em uma esfera Fibonacci 3D (formando o macro-globo)
+  const hubPosition = new Map<string, Vec3>();
+  const hubShellRadius = globeRadius * 0.56;
+  hubSlugs.forEach((slug, idx) => {
+    const radialJitter = 0.84 + seededUnit(slug, 11) * 0.3;
+    const pt = fibonacciSpherePoint(idx, hubSlugs.length, hubShellRadius * radialJitter, 0.4);
+    hubPosition.set(slug, pt);
+  });
+
+  // 4. Posiciona os satélites em "mini-globos" 3D ao redor de cada hub (efeito dente-de-leão)
+  interface SimBody {
+    node: GraphNode;
+    x: number;
+    y: number;
+    z: number;
+    vx: number;
+    vy: number;
+    vz: number;
+    anchor: Vec3;
+    radius: number;
+    inDegree: number;
+    outDegree: number;
+    degree: number;
+    clusterHubSlug: string;
+    isHub: boolean;
+  }
+
+  const bodies: SimBody[] = [];
+
+  for (const node of nodes) {
+    const inDeg = inDegreeMap.get(node.slug) ?? 0;
+    const outDeg = outDegreeMap.get(node.slug) ?? 0;
+    const deg = inDeg + outDeg;
+    const radius = computeReferenceNodeRadius(inDeg, outDeg);
+    const hubSlug = nodeToHub.get(node.slug) ?? hubSlugs[0];
+    const isHub = hubSet.has(node.slug);
+    const hubCenter = hubPosition.get(hubSlug) ?? { x: 0, y: 0, z: 0 };
+
+    let initial: Vec3;
+    if (isHub) {
+      initial = { ...hubCenter };
+    } else {
+      const siblings = satellitesByHub.get(hubSlug) ?? [];
+      const siblingIdx = Math.max(
+        0,
+        siblings.findIndex((s) => s.slug === node.slug),
+      );
+      const miniRadius = 46 + Math.min(36, Math.sqrt(siblings.length) * 11) + seededUnit(node.slug, 21) * 14;
+      const offset = fibonacciSpherePoint(
+        siblingIdx,
+        Math.max(1, siblings.length),
+        miniRadius,
+        seededUnit(hubSlug, 31) * Math.PI * 2,
+      );
+      initial = {
+        x: hubCenter.x + offset.x,
+        y: hubCenter.y + offset.y,
+        z: hubCenter.z + offset.z,
+      };
+    }
+
+    bodies.push({
+      node,
+      x: initial.x,
+      y: initial.y,
+      z: initial.z,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      anchor: initial,
+      radius,
+      inDegree: inDeg,
+      outDegree: outDeg,
+      degree: deg,
+      clusterHubSlug: hubSlug,
+      isHub,
+    });
+  }
+
+  const indexBySlug = new Map(bodies.map((b, idx) => [b.node.slug, idx]));
+  const edgeLinks: Array<{ a: number; b: number; sameCluster: boolean }> = [];
+  for (const edge of edges) {
+    const a = indexBySlug.get(edge.source);
+    const b = indexBySlug.get(edge.target);
+    if (a !== undefined && b !== undefined && a !== b) {
+      edgeLinks.push({
+        a,
+        b,
+        sameCluster: bodies[a].clusterHubSlug === bodies[b].clusterHubSlug,
+      });
+    }
+  }
+
+  // 5. Relaxação force-directed 3D preservando os mini-globos internos e a silhueta esférica
+  const iterations = 92;
+  const repulsionK = 2600;
+
+  for (let iter = 0; iter < iterations; iter += 1) {
+    const cooling = 1 - iter / (iterations * 1.15);
+
+    // Repulsão 3D entre todos os pares
+    for (let i = 0; i < bodies.length; i += 1) {
+      for (let j = i + 1; j < bodies.length; j += 1) {
+        const a = bodies[i];
+        const b = bodies[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let dz = b.z - a.z;
+        let distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < 1) {
+          dx = (seededUnit(a.node.slug, iter + 3) - 0.5) * 3;
+          dy = (seededUnit(b.node.slug, iter + 5) - 0.5) * 3;
+          dz = (seededUnit(a.node.slug, iter + 9) - 0.5) * 3;
+          distSq = dx * dx + dy * dy + dz * dz + 1;
+        }
+        const dist = Math.sqrt(distSq);
+        const minDist = a.radius + b.radius + (a.clusterHubSlug === b.clusterHubSlug ? 16 : 28);
+        let force = repulsionK / distSq;
+        if (dist < minDist) {
+          force += (minDist - dist) * 0.34;
+        }
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        const fz = (dz / dist) * force;
+        a.vx -= fx;
+        a.vy -= fy;
+        a.vz -= fz;
+        b.vx += fx;
+        b.vy += fy;
+        b.vz += fz;
+      }
+    }
+
+    // Molas 3D nas arestas (curtas dentro do mini-globo, longas entre mini-globos)
+    for (const link of edgeLinks) {
+      const a = bodies[link.a];
+      const b = bodies[link.b];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dz = b.z - a.z;
+      const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      const ideal = link.sameCluster ? 64 : 152;
+      const stiffness = link.sameCluster ? 0.022 : 0.007;
+      const spring = (dist - ideal) * stiffness;
+      const fx = (dx / dist) * spring;
+      const fy = (dy / dist) * spring;
+      const fz = (dz / dist) * spring;
+      a.vx += fx;
+      a.vy += fy;
+      a.vz += fz;
+      b.vx -= fx;
+      b.vy -= fy;
+      b.vz -= fz;
+    }
+
+    // Atração suave à âncora do mini-globo + contenção esférica do macro-globo
+    for (const b of bodies) {
+      const anchorPull = b.isHub ? 0.032 : 0.018;
+      b.vx += (b.anchor.x - b.x) * anchorPull;
+      b.vy += (b.anchor.y - b.y) * anchorPull;
+      b.vz += (b.anchor.z - b.z) * anchorPull;
+
+      const distFromOrigin = Math.hypot(b.x, b.y, b.z);
+      const maxR = globeRadius * 0.96;
+      if (distFromOrigin > maxR) {
+        const pull = (distFromOrigin - maxR) * 0.12;
+        b.vx -= (b.x / distFromOrigin) * pull;
+        b.vy -= (b.y / distFromOrigin) * pull;
+        b.vz -= (b.z / distFromOrigin) * pull;
+      }
+
+      const maxStep = 12 * cooling;
+      const speed = Math.hypot(b.vx, b.vy, b.vz);
+      if (speed > maxStep && speed > 0) {
+        b.vx = (b.vx / speed) * maxStep;
+        b.vy = (b.vy / speed) * maxStep;
+        b.vz = (b.vz / speed) * maxStep;
+      }
+
+      b.x += b.vx;
+      b.y += b.vy;
+      b.z += b.vz;
+      b.vx *= 0.6;
+      b.vy *= 0.6;
+      b.vz *= 0.6;
+    }
+  }
+
+  // Normaliza suavemente para ocupar exatamente o raio desejado do globo centrado em (0, 0, 0)
+  let cx = 0;
+  let cy = 0;
+  let cz = 0;
+  for (const b of bodies) {
+    cx += b.x;
+    cy += b.y;
+    cz += b.z;
+  }
+  cx /= bodies.length;
+  cy /= bodies.length;
+  cz /= bodies.length;
+
+  let maxDist = 1;
+  for (const b of bodies) {
+    const d = Math.hypot(b.x - cx, b.y - cy, b.z - cz);
+    if (d > maxDist) maxDist = d;
+  }
+
+  const normScale = (globeRadius * 0.94) / maxDist;
+
+  return bodies.map((b) => ({
+    ...b.node,
+    x: Math.round((b.x - cx) * normScale * 10) / 10,
+    y: Math.round((b.y - cy) * normScale * 10) / 10,
+    z: Math.round((b.z - cz) * normScale * 10) / 10,
+    radius: b.radius,
+    degree: b.degree,
+    inDegree: b.inDegree,
+    outDegree: b.outDegree,
+    clusterHubSlug: b.clusterHubSlug,
+    isHub: b.isHub,
+    driftPhase: seededUnit(b.node.slug, 101) * Math.PI * 2,
+    driftAmpX: 5.5 + seededUnit(b.node.slug, 102) * 5.2,
+    driftAmpY: 5.5 + seededUnit(b.node.slug, 103) * 5.2,
+    driftAmpZ: 5.0 + seededUnit(b.node.slug, 104) * 5.0,
+    driftSpeed: 0.72 + seededUnit(b.node.slug, 105) * 0.55,
+  }));
+}
+
+/**
+ * Helper 2D compatível (projeta o globo 3D no canvas especificado em orientação frontal).
+ */
+export function computeGlobalGraphLayout(
+  nodes: readonly GraphNode[],
+  edges: readonly GraphEdge[],
+  width = 1120,
+  height = 660,
+): PositionedGraphNode[] {
+  const radius = Math.min(width, height) * 0.39;
+  const globe = computeGlobeGraphLayout(nodes, edges, radius);
+  const cx = width / 2;
+  const cy = height / 2;
+  return globe.map((node) => {
+    const p = projectGlobePoint(node, IDENTITY_QUATERNION, cx, cy, 1, radius);
+    return {
+      ...node,
+      x: Math.round(p.sx * 10) / 10,
+      y: Math.round(p.sy * 10) / 10,
+    };
+  });
+}
+
+export function computeLocalGraphLayout(
+  center: GraphNode,
+  neighbors: readonly GraphNode[],
+  width = 680,
+  height = 340,
+  allEdges: readonly GraphEdge[] = [],
+): PositionedGraphNode[] {
+  const cx = width / 2;
+  const cy = height / 2;
+
+  const inCount = new Map<string, number>();
+  const outCount = new Map<string, number>();
+  for (const e of allEdges) {
+    outCount.set(e.source, (outCount.get(e.source) ?? 0) + 1);
+    inCount.set(e.target, (inCount.get(e.target) ?? 0) + 1);
+  }
+
+  const centerIn = inCount.get(center.slug) ?? neighbors.length;
+  const centerOut = outCount.get(center.slug) ?? 0;
+
+  const positioned: PositionedGraphNode[] = [
+    {
+      ...center,
+      x: cx,
+      y: cy,
+      z: 0,
+      radius: Math.max(15, computeReferenceNodeRadius(centerIn, centerOut)),
+      degree: neighbors.length,
+      inDegree: centerIn,
+      outDegree: centerOut,
+      clusterHubSlug: center.slug,
+      isHub: true,
+      driftPhase: 0,
+      driftAmpX: 0,
+      driftAmpY: 0,
+      driftAmpZ: 0,
+      driftSpeed: 0,
+    },
+  ];
+
+  const sortedNeighbors = [...neighbors].sort(
+    (a, b) =>
+      a.category.localeCompare(b.category, 'pt-BR') || a.title.localeCompare(b.title, 'pt-BR'),
+  );
+
+  const innerCount = Math.min(sortedNeighbors.length, 9);
+  const outerCount = Math.max(0, sortedNeighbors.length - innerCount);
+
+  sortedNeighbors.forEach((neighbor, idx) => {
+    const isInner = idx < innerCount;
+    const ringIndex = isInner ? idx : idx - innerCount;
+    const ringTotal = isInner ? innerCount : outerCount;
+    const angleOffset = isInner ? -Math.PI / 2 : -Math.PI / 2 + Math.PI / Math.max(ringTotal, 1);
+    const angle = angleOffset + (ringIndex / Math.max(ringTotal, 1)) * Math.PI * 2;
+    const rx = isInner ? width * 0.31 : width * 0.42;
+    const ry = isInner ? height * 0.33 : height * 0.41;
+    const nIn = inCount.get(neighbor.slug) ?? 1;
+    const nOut = outCount.get(neighbor.slug) ?? 1;
+
+    positioned.push({
+      ...neighbor,
+      x: Math.round((cx + Math.cos(angle) * rx) * 10) / 10,
+      y: Math.round((cy + Math.sin(angle) * ry) * 10) / 10,
+      z: 0,
+      radius: Math.min(14.5, computeReferenceNodeRadius(nIn, nOut)),
+      degree: nIn + nOut,
+      inDegree: nIn,
+      outDegree: nOut,
+      clusterHubSlug: center.slug,
+      isHub: false,
+      driftPhase: seededUnit(neighbor.slug, 201) * Math.PI * 2,
+      driftAmpX: 3.5,
+      driftAmpY: 3.5,
+      driftAmpZ: 0,
+      driftSpeed: 0.85,
+    });
+  });
+
+  return positioned;
+}

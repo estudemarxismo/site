@@ -1,0 +1,268 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { TrackProgressBar } from '../../../components/islands/TrackProgressBar';
+import { TrackStepQuiz } from '../../../components/islands/TrackStepQuiz';
+import { CATEGORY_META, PROFILE_LABELS } from '../../../lib/content-schemas';
+import { getContentBundle } from '../../../lib/content-store';
+
+export async function getStaticPaths() {
+  const { trilhas } = await getContentBundle();
+  return trilhas.map((trilha) => ({
+    params: { slug: trilha.id },
+    props: { trilha },
+  }));
+}
+
+interface Props {
+  trilha: CollectionEntry<'trilhas'>;
+}
+
+const { trilha } = Astro.props;
+const { trilhas, graph } = await getContentBundle();
+const nodeBySlug = new Map(graph.nodes.map((n) => [n.slug, n]));
+
+const cat = CATEGORY_META[trilha.data.categoria_principal];
+const sortedSteps = [...trilha.data.etapas].sort((a, b) => a.ordem - b.ordem);
+const prereqs = trilha.data.pre_requisitos
+  .map((slug) => nodeBySlug.get(slug))
+  .filter((n): n is NonNullable<typeof n> => Boolean(n));
+
+const otherTracks = trilhas.filter((t) => t.id !== trilha.id);
+
+function formatTotalDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return `≈ ${hours} h no total`;
+}
+
+function withTrackParam(href: string, trackId: string): string {
+  if (!href.startsWith('/estudo/') && !href.startsWith('/analises/')) return href;
+  const [base, hash] = href.split('#');
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}trilha=${encodeURIComponent(trackId)}${hash ? `#${hash}` : ''}`;
+}
+
+const firstStep = sortedSteps[0];
+const firstStepTarget = firstStep ? nodeBySlug.get(firstStep.ref) : undefined;
+const startHref = firstStepTarget ? withTrackParam(firstStepTarget.href, trilha.id) : '/textos/';
+---
+
+<BaseLayout
+  title={`${trilha.data.titulo} — Trilha de Estudo — Estude Marxismo`}
+  description={trilha.data.resumo}
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Trilhas de Estudo', href: '/trilhas/' },
+        { label: trilha.data.titulo, href: `/trilhas/${trilha.id}/` },
+      ]}
+    />
+
+    <article id={trilha.id} class="mt-2">
+      <header class="border-b border-[color:var(--color-border-strong)] pb-6">
+        <p
+          class="font-mono text-xs font-semibold tracking-[0.14em] uppercase"
+          style={`color: var(--cat-${cat.token}-text)`}
+        >
+          {PROFILE_LABELS[trilha.data.perfil]} · {cat.title}
+        </p>
+        <h1
+          class="mt-2 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+        >
+          {trilha.data.titulo}
+        </h1>
+        <p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+          {trilha.data.resumo}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <dl class="flex flex-wrap gap-3 font-mono text-xs">
+            <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-3 py-2">
+              <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Ritmo sugerido</dt>
+              <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                {trilha.data.ritmo_sugerido}
+              </dd>
+            </div>
+            <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-3 py-2">
+              <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Carga total</dt>
+              <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                {formatTotalDuration(trilha.data.tempo_total_min)}
+              </dd>
+            </div>
+            <div class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-3 py-2">
+              <dt class="text-[10px] uppercase text-[var(--color-ink-muted)]">Etapas</dt>
+              <dd class="mt-0.5 font-semibold text-[var(--color-ink)]">
+                {sortedSteps.length} leituras
+              </dd>
+            </div>
+          </dl>
+
+          <a
+            href={startHref}
+            data-track-step-ref={firstStep?.ref}
+            data-track-owner={trilha.id}
+            data-testid="start-track-btn"
+            class="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[color:var(--color-accent)] px-5 py-2 font-mono text-xs font-semibold text-[var(--color-accent-ink)] transition-colors hover:bg-[color:var(--color-accent-hover)]"
+          >
+            <span>Começar etapa 01 →</span>
+          </a>
+        </div>
+
+        {prereqs.length > 0 && (
+          <p class="mt-4 font-mono text-xs text-[var(--color-ink-muted)]">
+            Pré-requisitos recomendados:{' '}
+            {prereqs.map((pre, idx) => (
+              <>
+                {idx > 0 && ', '}
+                <a
+                  href={pre.href}
+                  class="font-semibold text-[var(--color-accent)] underline underline-offset-2"
+                >
+                  {pre.title}
+                </a>
+              </>
+            ))}
+          </p>
+        )}
+      </header>
+
+      <div class="mt-6">
+        <TrackProgressBar
+          client:load
+          trackId={trilha.id}
+          stepRefs={sortedSteps.map((e) => e.ref)}
+          token={cat.token}
+        />
+      </div>
+
+      <section aria-labelledby="titulo-roteiro" class="mt-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="titulo-roteiro" class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            Roteiro passo a passo
+          </h2>
+          <a
+            href={`/mapa-do-conhecimento/?conceito=${trilha.id}`}
+            class="font-mono text-xs text-[var(--color-accent)] underline-offset-4 hover:underline"
+          >
+            Ver conexões no Mapa do Conhecimento →
+          </a>
+        </div>
+
+        <ol class="mt-5 space-y-3.5">
+          {sortedSteps.map((etapa) => {
+            const target = nodeBySlug.get(etapa.ref);
+            const stepKey = `${trilha.id}-${etapa.ordem}`;
+            const stepHref = target ? withTrackParam(target.href, trilha.id) : '/textos/';
+            return (
+              <li class="rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-5 transition-colors duration-[var(--duration-micro)] hover:border-[color:var(--color-accent)]">
+                <a
+                  href={stepHref}
+                  data-track-step-ref={etapa.ref}
+                  data-track-owner={trilha.id}
+                  class="group grid gap-3 sm:grid-cols-[3.5rem_1fr_auto] sm:items-center"
+                >
+                  <span class="font-mono text-base font-semibold text-[var(--color-accent)]">
+                    {String(etapa.ordem).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-display text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                        {etapa.titulo}
+                      </h3>
+                      <span
+                        data-step-done-badge
+                        class="hidden rounded-sm border border-[var(--color-success)] bg-[var(--color-bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--color-success)]"
+                      >
+                        Concluído ✓
+                      </span>
+                    </div>
+                    <p class="mt-1 font-serif text-sm leading-relaxed text-[var(--color-ink-secondary)]">
+                      {etapa.objetivo}
+                    </p>
+                  </div>
+                  <span class="font-mono text-xs text-[var(--color-ink-muted)]">
+                    {etapa.tempo_min} min →
+                  </span>
+                </a>
+
+                {(etapa.pergunta_reflexao || etapa.quiz) && (
+                  <details class="editorial-disclosure mt-2 sm:pl-[4.25rem]">
+                    <summary
+                      data-tooltip="Abrir pergunta de reflexão e verificação rápida"
+                      class="-ml-1.5 inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--color-ink-muted)] transition-colors hover:bg-[color:var(--color-bg-subtle)] hover:text-[var(--color-accent)]"
+                    >
+                      <svg
+                        class="editorial-disclosure-icon h-3 w-3 shrink-0 text-[var(--color-accent)]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                      <span>Reflexão &amp; quiz</span>
+                    </summary>
+                    <TrackStepQuiz
+                      client:visible
+                      stepKey={stepKey}
+                      reflection={etapa.pergunta_reflexao}
+                      quiz={etapa.quiz}
+                    />
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <nav
+        aria-label="Outras trilhas de estudo"
+        class="mt-14 border-t border-[color:var(--color-border-strong)] pt-8"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-display text-2xl font-semibold text-[var(--color-ink)]">
+            Outras trilhas do acervo
+          </h2>
+          <a
+            href="/trilhas/"
+            class="font-mono text-xs text-[var(--color-accent)] underline-offset-4 hover:underline"
+          >
+            ← Todas as trilhas e diagnóstico
+          </a>
+        </div>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-3">
+          {otherTracks.map((other) => (
+            <li>
+              <a
+                href={`/trilhas/${other.id}/`}
+                class="group flex h-full flex-col justify-between gap-2 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] p-4 transition-colors hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-bg-subtle)]"
+              >
+                <span class="font-mono text-[10px] uppercase text-[var(--color-ink-muted)]">
+                  {PROFILE_LABELS[other.data.perfil]}
+                </span>
+                <span class="font-display text-lg font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                  {other.data.titulo}
+                </span>
+                <span class="font-mono text-xs text-[var(--color-accent)]">
+                  {other.data.ritmo_sugerido} →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

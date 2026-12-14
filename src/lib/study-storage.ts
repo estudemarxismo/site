@@ -8,6 +8,17 @@ import {
   type ReadingPrefs,
 } from './reading-prefs';
 import {
+  ACTIVE_TRACK_STORAGE_KEY,
+  QUIZ_ANSWERS_STORAGE_KEY,
+  clearActiveTrack,
+  clearAllQuizAnswers,
+  quizAnswersMapSchema,
+  readActiveTrack,
+  readQuizAnswers,
+  saveActiveTrack,
+  type QuizAnswersMap,
+} from './study-tracks';
+import {
   THEME_STORAGE_KEY,
   isValidTheme,
   readThemePreference,
@@ -122,6 +133,8 @@ const backupPreferencesSchema = z.object({
   theme: z.enum(['papel', 'dark', 'sepia']).optional(),
   lastSection: z.string().max(80).optional(),
   parallelMode: parallelModeSchema.optional(),
+  activeTrack: z.string().max(80).optional(),
+  quizAnswers: quizAnswersMapSchema.optional(),
   readingPrefs: z
     .object({
       fontSize: z.union([z.literal(19), z.literal(21), z.literal(23)]),
@@ -789,6 +802,8 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
     let lastSection: string | undefined;
     let readingPrefs: ReadingPrefs | undefined;
     let parallelMode: ParallelTextMode | undefined;
+    let activeTrack: string | undefined;
+    let quizAnswers: QuizAnswersMap | undefined;
 
     if (ls) {
       const storedTheme = readThemePreference(ls);
@@ -802,6 +817,10 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
         // Ignora erro de leitura pontual
       }
       parallelMode = readParallelMode(ls);
+      const storedTrack = readActiveTrack(ls);
+      if (storedTrack) activeTrack = storedTrack;
+      const storedQuizzes = readQuizAnswers(ls);
+      if (Object.keys(storedQuizzes).length > 0) quizAnswers = storedQuizzes;
     }
 
     const payload: StudyBackupPayload = studyBackupSchema.parse({
@@ -812,6 +831,8 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
         ...(theme ? { theme } : {}),
         ...(lastSection ? { lastSection } : {}),
         ...(parallelMode ? { parallelMode } : {}),
+        ...(activeTrack ? { activeTrack } : {}),
+        ...(quizAnswers ? { quizAnswers } : {}),
         ...(readingPrefs ? { readingPrefs } : {}),
       },
       progress,
@@ -903,6 +924,18 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
       if (preferences.parallelMode) {
         saveParallelMode(preferences.parallelMode, ls);
       }
+      if (preferences.activeTrack) {
+        saveActiveTrack(preferences.activeTrack, ls);
+      }
+      if (preferences.quizAnswers) {
+        try {
+          const existingQuizzes = mode === 'replace' ? {} : readQuizAnswers(ls);
+          const merged = { ...existingQuizzes, ...preferences.quizAnswers };
+          ls.setItem(QUIZ_ANSWERS_STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignora indisponibilidade
+        }
+      }
     }
 
     notifyStudyDataChanged();
@@ -920,11 +953,17 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
     memoryProgress.clear();
     memoryAnnotations.clear();
     memoryLastRead = null;
+    clearAllQuizAnswers(getLocalStorage());
+    clearActiveTrack(getLocalStorage());
 
     const ls = getLocalStorage();
     if (ls) {
       try {
-        const keysToRemove = new Set<string>(KNOWN_STORAGE_KEYS.map((k) => k.key));
+        const keysToRemove = new Set<string>([
+          ...KNOWN_STORAGE_KEYS.map((k) => k.key),
+          QUIZ_ANSWERS_STORAGE_KEY,
+          ACTIVE_TRACK_STORAGE_KEY,
+        ]);
         for (let i = 0; i < ls.length; i += 1) {
           const key = ls.key(i);
           if (key && key.startsWith('estudemarxismo:')) {

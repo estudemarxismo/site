@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { GlobalKnowledgeGraph } from '../../components/islands/GlobalKnowledgeGraph';
+import { getContentBundle } from '../../lib/content-store';
+
+const { graph } = await getContentBundle();
+---
+
+<BaseLayout
+  title="Mapa do Conhecimento — Estude Marxismo"
+  description="Grafo interativo ligando textos clássicos, conceitos do glossário, guias, trilhas de estudo e marcos históricos nas seis seções do acervo."
+>
+  <SiteHeader />
+  <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pt-10 pb-20 lg:px-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Início', href: '/' },
+        { label: 'Mapa do Conhecimento', href: '/mapa-do-conhecimento/' },
+      ]}
+    />
+
+    <header class="max-w-3xl">
+      <p class="font-mono text-xs tracking-[0.16em] uppercase text-[var(--color-accent)]">
+        Rede Conceitual · {graph.nodes.length} nós · {graph.edges.length} conexões
+      </p>
+      <h1
+        class="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-[var(--color-ink)] sm:text-5xl"
+      >
+        Mapa do Conhecimento
+      </h1>
+      <p class="mt-4 font-serif text-lg leading-relaxed text-[var(--color-ink-secondary)]">
+        Explore como obras clássicas, conceitos do glossário, guias de leitura, trilhas e marcos
+        históricos se conectam entre si. Suas leituras concluídas ficam destacadas automaticamente
+        sem necessidade de cadastro.
+      </p>
+    </header>
+
+    <GlobalKnowledgeGraph client:load nodes={graph.nodes} edges={graph.edges} />
+  </main>
+  <SiteFooter />
+</BaseLayout>

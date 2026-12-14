@@ -7,8 +7,10 @@ import ExternalResourcesBlock from '../../components/ExternalResourcesBlock.astr
 import { IsotypeDiagram } from '../../components/islands/IsotypeDiagram';
 import { VideoCard } from '../../components/islands/VideoCard';
 import { getBacklinksForSlug } from '../../lib/content-graph';
+import { extractLocalSubgraph } from '../../lib/graph-layout';
 import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
 import { getContentBundle } from '../../lib/content-store';
+import type { ActiveTrackStepContext } from '../../components/islands/ReadingContextBridge';
 import type { ReadingHeading } from '../../lib/reading';
 
 export async function getStaticPaths() {
@@ -24,8 +26,26 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { graph } = await getContentBundle();
+const { graph, trilhas } = await getContentBundle();
 const nodeBySlug = new Map(graph.nodes.map((n) => [n.slug, n]));
+const localGraph = extractLocalSubgraph(graph.nodes, graph.edges, entry.id);
+
+const trackContexts: ActiveTrackStepContext[] = trilhas
+  .map((trilha) => {
+    const sorted = [...trilha.data.etapas].sort((a, b) => a.ordem - b.ordem);
+    const idx = sorted.findIndex((s) => s.ref === entry.id);
+    if (idx === -1) return null;
+    const next = sorted[idx + 1];
+    const nextTarget = next ? nodeBySlug.get(next.ref) : undefined;
+    return {
+      trackId: trilha.id,
+      trackTitle: trilha.data.titulo,
+      stepOrder: idx + 1,
+      totalSteps: sorted.length,
+      nextStep: next && nextTarget ? { title: next.titulo, href: nextTarget.href } : null,
+    };
+  })
+  .filter((ctx): ctx is ActiveTrackStepContext => ctx !== null);
 
 const { Content, headings: mdxHeadings } = await render(entry);
 
@@ -84,8 +104,8 @@ const prevChapter = prevNode
   : { label: 'Voltar ao acervo', title: 'Início — Seções de Estudo', href: '/' };
 
 const nextChapter = nextNode
-  ? { label: 'Próxima leitura', title: nextNode.title, href: nextNode.href }
-  : { label: 'Próxima leitura', title: 'Trilhas de Estudo', href: '/trilhas/' };
+  ? { label: 'Próximo passo natural', title: nextNode.title, href: nextNode.href }
+  : { label: 'Próximo passo natural', title: 'Trilhas de Estudo', href: '/trilhas/' };
 
 const licenseUrl =
   entry.data.licenca === 'Dominio Publico'
@@ -116,6 +136,9 @@ const licenseUrl =
   prerequisites={prerequisites}
   keyConcepts={keyConcepts}
   backlinks={backlinks}
+  localGraphNodes={localGraph.nodes}
+  localGraphEdges={localGraph.edges}
+  trackContexts={trackContexts}
   prevChapter={prevChapter}
   nextChapter={nextChapter}
 >

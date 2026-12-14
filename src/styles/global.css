@@ -558,6 +558,14 @@ dialog::backdrop {
   transform: translateX(-50%);
 }
 
+[data-tooltip][data-tooltip-pos="bottom-end"]::after {
+  top: calc(100% + 0.5rem);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+
 @media (hover: hover) {
   [data-tooltip]:hover::after {
     display: block;

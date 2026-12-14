@@ -12,8 +12,13 @@ import { StudyProgressTracker } from '../components/islands/StudyProgressTracker
 import { StudyStatusBadge } from '../components/islands/StudyStatusBadge';
 import { AnnotationLayer } from '../components/islands/AnnotationLayer';
 import { ParallelTextToggle } from '../components/islands/ParallelTextToggle';
+import { LocalKnowledgeGraph } from '../components/islands/LocalKnowledgeGraph';
+import {
+  ReadingContextBridge,
+  type ActiveTrackStepContext,
+} from '../components/islands/ReadingContextBridge';
 import type { ReadingHeading } from '../lib/reading';
-import type { BacklinkItem } from '../lib/content-graph';
+import type { BacklinkItem, GraphEdge, GraphNode } from '../lib/content-graph';
 
 interface ChapterLink {
   label: string;
@@ -51,6 +56,9 @@ interface Props {
   prerequisites?: readonly RelatedChip[];
   keyConcepts?: readonly RelatedChip[];
   backlinks?: readonly BacklinkItem[];
+  localGraphNodes?: readonly GraphNode[];
+  localGraphEdges?: readonly GraphEdge[];
+  trackContexts?: readonly ActiveTrackStepContext[];
 }
 
 const {
@@ -77,6 +85,9 @@ const {
   prerequisites = [],
   keyConcepts = [],
   backlinks = [],
+  localGraphNodes = [],
+  localGraphEdges = [],
+  trackContexts = [],
 } = Astro.props;
 
 const accentText = `var(--cat-${token}-text)`;
@@ -214,6 +225,13 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
                     data-prereq-slug={item.slug}
                     class="font-medium text-[var(--color-ink-secondary)] underline decoration-[color:var(--color-border-strong)] underline-offset-4 transition-colors hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)]"
                   >
+                    <span
+                      data-done-mark
+                      class="mr-1 hidden font-mono text-[var(--color-success)]"
+                      aria-hidden="true"
+                    >
+                      ✓
+                    </span>
                     {item.title}
                   </a>
                 </>
@@ -221,6 +239,12 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
             </p>
           )
         }
+
+        <ReadingContextBridge
+          client:idle
+          studySlug={studySlug}
+          trackContexts={trackContexts}
+        />
       </header>
 
       <!-- Prosa protagonista 100% HTML estático (zero JS no corpo do texto) -->
@@ -269,14 +293,36 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
                 <li>
                   <a
                     href={item.href}
-                    class="inline-flex min-h-8 items-center rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] px-2.5 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                    data-concept-slug={item.slug}
+                    class="inline-flex min-h-8 items-center gap-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg-elevated)] px-2.5 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                   >
-                    {item.title}
+                    <span
+                      data-done-mark
+                      class="hidden font-semibold text-[var(--color-success)]"
+                      aria-hidden="true"
+                    >
+                      ✓
+                    </span>
+                    <span>{item.title}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </section>
+        )
+      }
+
+      <!-- Grafo Local de conexões (1-hop) com alternativa acessível em lista -->
+      {
+        localGraphNodes.length > 1 && (
+          <div data-pagefind-ignore="all">
+            <LocalKnowledgeGraph
+              client:idle
+              centerSlug={studySlug}
+              nodes={localGraphNodes}
+              edges={localGraphEdges}
+            />
+          </div>
         )
       }
 
@@ -312,12 +358,19 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
             {nextChapter ? (
               <a
                 href={nextChapter.href}
+                data-testid="next-chapter-link"
                 class="group flex flex-col gap-1 bg-[color:var(--color-bg-elevated)] p-5 text-right transition-colors duration-[var(--duration-micro)] hover:bg-[color:var(--color-bg-subtle)]"
               >
-                <span class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+                <span
+                  data-next-chapter-label
+                  class="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]"
+                >
                   {nextChapter.label} →
                 </span>
-                <span class="font-display text-lg text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                <span
+                  data-next-chapter-title
+                  class="font-display text-lg text-[var(--color-ink)] group-hover:text-[var(--color-accent)]"
+                >
                   {nextChapter.title}
                 </span>
               </a>
