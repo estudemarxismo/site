@@ -4,7 +4,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 
 ---
 
-## Recursos em Produção (Fases 1–3 Concluídas)
+## Recursos em Produção (Fases 1–4 Concluídas · Soft Beta no Ar)
 
 - **Home em Acordeão Espacial & Mini-Grafos Dinâmicos (`/`):** 6 seções editoriais color-coded (`01 Materialismo Histórico` a `06 Questão Nacional & Colonial`) que se expandem revelando um **mini-grafo dinâmico real** da categoria (alimentado diretamente pelo acervo) e obras-chave por nível (`Iniciante`, `Intermediário`, `Avançado`).
 - **Folha de Leitura Longa (`Source Serif 4` + `Fraunces` + `IBM Plex`):** medida confortável de `680px`, HTML estático sem hidratação no corpo do texto, **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`), seleção de texto em carmesim, régua cronológica com progresso, minimapa lateral + Sumário (`T`), cópia de citação **ABNT NBR 6023** e impressão limpa em modo apostila (`@media print`).
@@ -18,7 +18,9 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 - **Acervo Piloto & Índices Multi-Eixo:** **10 textos clássicos**, **13 análises/guias/perfis/dossiês**, **25 verbetes críticos** no Glossário (`/glossario/`), **4 Trilhas de Estudo** (`/trilhas/` com diagnóstico *"Por onde começar?"* e mini-quizzes locais) e **12 marcos históricos** na Linha do Tempo Dialética (`/linha-do-tempo/` com **Síntese Visual** ISOTYPE).
 - **Mapa do Conhecimento (`/mapa-do-conhecimento/`):** grafo interativo em **globo 3D (Canvas 2D 60fps)** ligando os **69 itens** e **412 conexões** do acervo, com busca, filtros, expansão de tela inteira, Play/Pause e **Modo Lista Acessível**.
 - **Busca Full-Text Local (`⌘K` / `Ctrl+K`):** índice estático `Pagefind` carregado sob demanda.
+- **SEO Acadêmico, Open Graph & Estrutura i18n:** `/robots.txt`, `/sitemap-index.xml`, URLs canônicas, `hreflang` (`pt-BR` padrão + fallback `/es/` e `/en/`), imagem Open Graph `1200×630` ([`atlas-dialetico.png`](public/og/atlas-dialetico.png)) e JSON-LD (`WebSite`, `Book`, `ScholarlyArticle`, `Course`, `FAQPage`, `BreadcrumbList`).
 - **PWA Offline & Feed RSS (`/rss.xml`):** instalável no celular/desktop (`manifest.webmanifest` + Service Worker `/sw.js` para releitura offline + fallback `/offline/`) e assinatura RSS 2.0 / Atom sem cadastro de e-mail.
+- **Sustentabilidade Transparente (`/apoie/`):** 100% gratuito e sem anúncios, com previsão de apoio voluntário via OpenCollective e Pix.
 
 ### Prévia dos Conceitos Aprovados
 
@@ -41,7 +43,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 - **Conteúdo & Busca:** MDX (`@astrojs/mdx 8.1.x`) + JSON + `Pagefind 1.6.0` (indexação estática no build) + RSS 2.0 + PWA Service Worker
 - **Fontes Self-Hosted (OFL `woff2`):** `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`
 - **Hospedagem & CDN:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `public/_headers`)
-- **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`115` testes), Playwright `1.65.2` + `@axe-core/playwright` (`98` testes E2E + a11y nos 3 temas) e Husky `9.1.7`
+- **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`119` testes), Playwright `1.65.2` + `@axe-core/playwright` (`107` testes E2E + WCAG 2.2 AA nos 3 temas + auditoria LGPD/GDPR), Lighthouse CI (`Performance 97–99`, `Accessibility 100`) e Husky `9.1.7`
 
 ### Comandos Locais
 
@@ -82,6 +84,8 @@ Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSO
 | [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md) | Handoff da Fase 1.5 — Design UI & Mockups |
 | [`Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md) | Handoff da Fase 2 — Core Visual Atlas Dialético & Leitura Longa |
 | [`Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
+| [`Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md`](Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md) | Handoff da Fase 4 — WCAG 2.2 AA, SEO Acadêmico, i18n & Lançamento Soft Beta |
+| [`Docs/CHECKLIST_LANCAMENTO_BETA.md`](Docs/CHECKLIST_LANCAMENTO_BETA.md) | Checklist operacional de deploy Cloudflare Workers, SSL, Analytics e Search Console |
 | [`Docs/mockups/`](Docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
 
 ---
@@ -93,7 +97,8 @@ Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSO
 - **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** *(Concluída)*
 - **Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura)** *(Concluída — Milestone `#3`)*
 - **Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca** *(Concluída — Milestone `#4`: `#10`, `#11`, `#12`, `#13`, `#14`, `#21`, `#23`)*
-- **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(Próxima etapa — Milestone `#5`: `#15`, `#16`, `#17`)*
+- **Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta** *(Concluída — Milestone `#5`: `#15`, `#16`, `#17`)*
+- **Produção Soft Beta:** `https://estudemarxismo.com.br` *(online via Cloudflare Workers Static Assets + Web Analytics sem cookies)*
 
 ---
 
