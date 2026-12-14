@@ -63,6 +63,8 @@ interface Props {
   audioUrl?: string;
   audioNarrator?: string;
   audioDuration?: string;
+  ogType?: 'website' | 'article' | 'book';
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
@@ -95,6 +97,8 @@ const {
   audioUrl,
   audioNarrator,
   audioDuration,
+  ogType = 'article',
+  jsonLd,
 } = Astro.props;
 
 const accentText = `var(--cat-${token}-text)`;
@@ -104,7 +108,12 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
 )}`;
 ---
 
-<BaseLayout title={`${title} — Estude Marxismo`} description={description}>
+<BaseLayout
+  title={`${title} — Estude Marxismo`}
+  description={description}
+  ogType={ogType}
+  jsonLd={jsonLd}
+>
   <SiteHeader />
 
   <ChronoRuler

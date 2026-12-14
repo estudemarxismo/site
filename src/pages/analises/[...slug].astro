@@ -7,6 +7,7 @@ import { getBacklinksForSlug } from '../../lib/content-graph';
 import { extractLocalSubgraph } from '../../lib/graph-layout';
 import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
 import { getContentBundle } from '../../lib/content-store';
+import { buildBreadcrumbJsonLd, buildScholarlyArticleJsonLd } from '../../lib/seo';
 import type { ActiveTrackStepContext } from '../../components/islands/ReadingContextBridge';
 import type { ReadingHeading } from '../../lib/reading';
 
@@ -69,10 +70,30 @@ const keyConcepts = entry.data.conceitos_chave
 
 const prevNode = prerequisites[0];
 const nextNode = entry.data.proximo_topico ? nodeBySlug.get(entry.data.proximo_topico) : undefined;
+
+const analysisUrl = `/analises/${entry.id}/`;
+const analysisJsonLd = [
+  buildScholarlyArticleJsonLd({
+    title: entry.data.titulo,
+    description: entry.data.resumo,
+    url: analysisUrl,
+    authorName: entry.data.autor,
+    year: entry.data.ano,
+    license: entry.data.licenca,
+    keywords: [category.title, ...keyConcepts.map((c) => c.title)],
+  }),
+  buildBreadcrumbJsonLd([
+    { name: 'Início', url: '/' },
+    { name: 'Guias e Dossiês', url: '/analises/' },
+    { name: entry.data.titulo, url: analysisUrl },
+  ]),
+];
 ---
 
 <ReadingLayout
   title={entry.data.titulo}
+  ogType="article"
+  jsonLd={analysisJsonLd}
   shortTitle={entry.data.titulo_curto ?? entry.data.titulo}
   description={entry.data.resumo}
   author={entry.data.autor}

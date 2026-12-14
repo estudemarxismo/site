@@ -8,6 +8,7 @@ import { TrackProgressBar } from '../../../components/islands/TrackProgressBar';
 import { TrackStepQuiz } from '../../../components/islands/TrackStepQuiz';
 import { CATEGORY_META, PROFILE_LABELS } from '../../../lib/content-schemas';
 import { getContentBundle } from '../../../lib/content-store';
+import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../lib/seo';
 
 export async function getStaticPaths() {
   const { trilhas } = await getContentBundle();
@@ -49,11 +50,30 @@ function withTrackParam(href: string, trackId: string): string {
 const firstStep = sortedSteps[0];
 const firstStepTarget = firstStep ? nodeBySlug.get(firstStep.ref) : undefined;
 const startHref = firstStepTarget ? withTrackParam(firstStepTarget.href, trilha.id) : '/textos/';
+
+const trackUrl = `/trilhas/${trilha.id}/`;
+const trackJsonLd = [
+  buildCourseJsonLd({
+    title: trilha.data.titulo,
+    description: trilha.data.resumo,
+    url: trackUrl,
+    steps: sortedSteps.map((s) => ({
+      name: s.titulo,
+      url: nodeBySlug.get(s.ref)?.href,
+    })),
+  }),
+  buildBreadcrumbJsonLd([
+    { name: 'Início', url: '/' },
+    { name: 'Trilhas de Estudo', url: '/trilhas/' },
+    { name: trilha.data.titulo, url: trackUrl },
+  ]),
+];
 ---
 
 <BaseLayout
   title={`${trilha.data.titulo} — Trilha de Estudo — Estude Marxismo`}
   description={trilha.data.resumo}
+  jsonLd={trackJsonLd}
 >
   <SiteHeader />
   <main id="conteudo" class="mx-auto max-w-4xl px-4 pt-10 pb-20 lg:px-8">

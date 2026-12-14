@@ -2,25 +2,71 @@
 import { ClientRouter } from 'astro:transitions';
 import BackToTop from '../components/BackToTop.astro';
 import { SearchModal } from '../components/islands/SearchModal';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_META,
+  buildCanonicalAndAlternates,
+  type SupportedLocale,
+} from '../i18n/locales';
+import { DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN } from '../lib/seo';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
+  ogType?: 'website' | 'article' | 'book';
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  availableLocales?: readonly SupportedLocale[];
 }
 
 const {
   title,
   description = 'Plataforma livre e gratuita de estudo sobre Marxismo em língua portuguesa.',
+  ogType = 'website',
+  ogImage = DEFAULT_OG_IMAGE_PATH,
+  jsonLd,
+  availableLocales = [DEFAULT_LOCALE],
 } = Astro.props;
+
+const siteOrigin = (Astro.site?.toString() || SITE_ORIGIN).replace(/\/$/, '');
+const { locale, canonicalUrl, alternates } = buildCanonicalAndAlternates(
+  siteOrigin,
+  Astro.url.pathname,
+  availableLocales,
+);
+const localeMeta = LOCALE_META[locale];
+const absoluteOgImage = /^https?:\/\//i.test(ogImage)
+  ? ogImage
+  : `${siteOrigin}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={localeMeta.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
+    <meta property="og:site_name" content="Estude Marxismo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Estude Marxismo — Atlas Dialético" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+    {jsonLdList.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
     <meta name="theme-color" content="#faf6ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#100f0a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

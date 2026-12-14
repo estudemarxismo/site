@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from '../../../lib/seo';
 
 interface FaqItem {
   question: string;
@@ -123,11 +124,23 @@ const FAQ_GROUPS: FaqGroup[] = [
     ],
   },
 ];
+const faqJsonLd = [
+  buildFaqPageJsonLd(
+    FAQ_GROUPS.flatMap((g) => g.items.map((item) => ({ question: item.question, answer: item.answer }))),
+    '/estudantes/faq/',
+  ),
+  buildBreadcrumbJsonLd([
+    { name: 'Início', url: '/' },
+    { name: 'Guia do Estudante', url: '/estudantes/' },
+    { name: 'Mitos & Dúvidas Frequentes', url: '/estudantes/faq/' },
+  ]),
+];
 ---
 
 <BaseLayout
   title="Mitos & Dúvidas Frequentes (FAQ) — Estude Marxismo"
   description="Respostas claras e rigorosas para quem está começando a estudar marxismo, mitos comuns e dúvidas sobre o funcionamento da plataforma."
+  jsonLd={faqJsonLd}
 >
   <SiteHeader />
 

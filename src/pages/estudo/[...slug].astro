@@ -10,6 +10,7 @@ import { getBacklinksForSlug } from '../../lib/content-graph';
 import { extractLocalSubgraph } from '../../lib/graph-layout';
 import { CATEGORY_META, LEVEL_LABELS } from '../../lib/content-schemas';
 import { getContentBundle } from '../../lib/content-store';
+import { buildBookJsonLd, buildBreadcrumbJsonLd } from '../../lib/seo';
 import type { ActiveTrackStepContext } from '../../components/islands/ReadingContextBridge';
 import type { ReadingHeading } from '../../lib/reading';
 
@@ -111,10 +112,30 @@ const licenseUrl =
   entry.data.licenca === 'Dominio Publico'
     ? 'https://creativecommons.org/publicdomain/mark/1.0/deed.pt-br'
     : 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br';
+
+const studyUrl = `/estudo/${entry.id}/`;
+const studyJsonLd = [
+  buildBookJsonLd({
+    title: entry.data.titulo,
+    description: entry.data.resumo,
+    url: studyUrl,
+    authorName: entry.data.autor,
+    year: entry.data.ano,
+    license: entry.data.licenca,
+    keywords: [category.title, ...keyConcepts.map((c) => c.title)],
+  }),
+  buildBreadcrumbJsonLd([
+    { name: 'Início', url: '/' },
+    { name: 'Acervo', url: '/textos/' },
+    { name: entry.data.titulo, url: studyUrl },
+  ]),
+];
 ---
 
 <ReadingLayout
   title={entry.data.titulo}
+  ogType="book"
+  jsonLd={studyJsonLd}
   shortTitle={entry.data.titulo_curto ?? entry.data.titulo}
   description={entry.data.resumo}
   author={entry.data.autor}

@@ -7,11 +7,13 @@ import { ContinueStudyingBanner } from '../components/islands/ContinueStudyingBa
 import { TRACKS } from '../data/tracks';
 import { START_CTA } from '../data/navigation';
 import { getContentBundle } from '../lib/content-store';
+import { buildWebSiteJsonLd } from '../lib/seo';
 
 const { graph } = await getContentBundle();
+const websiteJsonLd = buildWebSiteJsonLd();
 ---
 
-<BaseLayout title="Estude Marxismo — Plataforma Livre de Estudo">
+<BaseLayout title="Estude Marxismo — Plataforma Livre de Estudo" jsonLd={websiteJsonLd}>
   <SiteHeader />
   <main id="conteudo" class="mx-auto max-w-[90rem] px-4 pb-20 lg:px-8">
     <section class="grid gap-8 py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-16">
