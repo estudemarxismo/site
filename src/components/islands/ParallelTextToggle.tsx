@@ -70,7 +70,7 @@ export function ParallelTextToggle({ articleId = 'texto-estudo' }: Props) {
       }
       data-tooltip-pos="bottom"
       onClick={handleToggle}
-      className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-mono text-xs font-medium transition-colors duration-[var(--duration-micro)] ${
+      className={`inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs font-medium transition-colors duration-[var(--duration-micro)] ${
         isShowingOriginal
           ? 'bg-[var(--color-ink)] text-[var(--color-bg)]'
           : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]'

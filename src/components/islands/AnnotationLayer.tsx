@@ -472,7 +472,7 @@ export function AnnotationLayer({
           data-testid="open-notes-drawer-btn"
           data-tooltip="Abrir grifos e anotações (tecla N) — ou selecione um trecho do texto para grifar"
           data-tooltip-pos="bottom"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
         >
           <NotebookPen className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
           <span>

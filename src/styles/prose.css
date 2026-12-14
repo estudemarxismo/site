@@ -61,6 +61,15 @@
   color: var(--color-accent);
 }
 
+/* Destaque suave do parágrafo em leitura pelo player de voz (zero deslocamento horizontal) */
+.reading-prose [data-audio-active="true"] {
+  background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  box-shadow: -3px 0 0 0 var(--color-accent);
+  padding-inline: 0.45rem;
+  margin-inline: -0.45rem;
+  border-radius: 0.125rem;
+}
+
 .reading-prose p {
   margin-bottom: 1.35em;
 }

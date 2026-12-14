@@ -167,7 +167,7 @@ export function ReadingActions({
         data-testid="copy-abnt-btn"
         data-tooltip="Copia a referência formatada no padrão ABNT NBR 6023"
         data-tooltip-pos="bottom"
-        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-mono text-xs text-[var(--color-ink-muted)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+        className="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs text-[var(--color-ink-muted)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
       >
         {copiedAbnt ? (
           <Check className="h-3.5 w-3.5 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
@@ -192,7 +192,7 @@ export function ReadingActions({
         data-testid="print-handout-btn"
         data-tooltip="Imprimir texto limpo como apostila (sem menus)"
         data-tooltip-pos="bottom"
-        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-mono text-xs text-[var(--color-ink-muted)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+        className="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs text-[var(--color-ink-muted)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
       >
         <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>

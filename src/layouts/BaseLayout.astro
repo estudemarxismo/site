@@ -21,7 +21,17 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf6ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#100f0a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Estude Marxismo — Feed RSS"
+      href="/rss.xml"
+    />
     <title>{title}</title>
     <slot name="head" />
 
@@ -132,5 +142,23 @@ const {
     <slot />
     <SearchModal client:load transition:persist="search-modal" />
     <BackToTop />
+
+    <!-- Registro leve do Service Worker para leitura offline (PWA) -->
+    <script is:inline>
+      (() => {
+        if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+        if (window.__estudeSwRegistered) return;
+        window.__estudeSwRegistered = true;
+        window.addEventListener(
+          'load',
+          () => {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+              // Ignora silenciosamente em contextos sem suporte a Service Worker (ex.: navegação restrita)
+            });
+          },
+          { once: true },
+        );
+      })();
+    </script>
   </body>
 </html>

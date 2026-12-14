@@ -233,6 +233,14 @@ const externalResourceSchema = z.object({
   duration: z.string().min(2).optional(),
 });
 
+const audioUrlSchema = z
+  .string()
+  .min(2)
+  .refine(
+    (value) => value.startsWith('/') || /^https?:\/\//i.test(value),
+    'audio_url deve ser um caminho local (/audio/...) ou uma URL http(s).',
+  );
+
 export const textoSchema = z
   .object({
     titulo: z.string().min(3),
@@ -245,6 +253,9 @@ export const textoSchema = z
     categoria_principal: z.enum(CATEGORIAS_PRINCIPAIS),
     nivel_leitura: z.enum(NIVEIS_LEITURA),
     tempo_leitura_min: z.number().int().positive(),
+    audio_url: audioUrlSchema.optional(),
+    audio_narrador: z.string().min(2).optional(),
+    audio_duracao: z.string().min(2).optional(),
     pre_requisitos: z.array(slugString).default([]),
     proximo_topico: slugString.optional(),
     conceitos_chave: z.array(slugString).default([]),
@@ -348,6 +359,9 @@ export const analiseSchema = z
     categoria_principal: z.enum(CATEGORIAS_PRINCIPAIS),
     nivel_leitura: z.enum(NIVEIS_LEITURA),
     tempo_leitura_min: z.number().int().positive(),
+    audio_url: audioUrlSchema.optional(),
+    audio_narrador: z.string().min(2).optional(),
+    audio_duracao: z.string().min(2).optional(),
     pre_requisitos: z.array(slugString).default([]),
     proximo_topico: slugString.optional(),
     conceitos_chave: z.array(slugString).default([]),

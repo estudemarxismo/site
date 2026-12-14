@@ -93,6 +93,9 @@ const nextNode = entry.data.proximo_topico ? nodeBySlug.get(entry.data.proximo_t
   localGraphNodes={localGraph.nodes}
   localGraphEdges={localGraph.edges}
   trackContexts={trackContexts}
+  audioUrl={entry.data.audio_url}
+  audioNarrator={entry.data.audio_narrador}
+  audioDuration={entry.data.audio_duracao}
   prevChapter={
     prevNode
       ? { label: 'Pré-requisito', title: prevNode.title, href: prevNode.href }

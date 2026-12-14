@@ -12,6 +12,7 @@ import { StudyProgressTracker } from '../components/islands/StudyProgressTracker
 import { StudyStatusBadge } from '../components/islands/StudyStatusBadge';
 import { AnnotationLayer } from '../components/islands/AnnotationLayer';
 import { ParallelTextToggle } from '../components/islands/ParallelTextToggle';
+import { AudioReaderPlayer } from '../components/islands/AudioReaderPlayer';
 import { LocalKnowledgeGraph } from '../components/islands/LocalKnowledgeGraph';
 import {
   ReadingContextBridge,
@@ -59,6 +60,9 @@ interface Props {
   localGraphNodes?: readonly GraphNode[];
   localGraphEdges?: readonly GraphEdge[];
   trackContexts?: readonly ActiveTrackStepContext[];
+  audioUrl?: string;
+  audioNarrator?: string;
+  audioDuration?: string;
 }
 
 const {
@@ -88,6 +92,9 @@ const {
   localGraphNodes = [],
   localGraphEdges = [],
   trackContexts = [],
+  audioUrl,
+  audioNarrator,
+  audioDuration,
 } = Astro.props;
 
 const accentText = `var(--cat-${token}-text)`;
@@ -157,7 +164,7 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
         <div
           data-testid="study-controls-row"
           data-pagefind-ignore="all"
-          class="no-print mt-5 flex flex-wrap items-center gap-x-1 gap-y-1.5 border-y border-[color:var(--color-border)] py-1.5"
+          class="no-print mt-5 flex flex-wrap items-center gap-x-0.5 gap-y-1.5 border-y border-[color:var(--color-border)] py-1.5"
         >
           <button
             type="button"
@@ -166,7 +173,7 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
             aria-keyshortcuts="T"
             data-tooltip="Abrir ou fechar o sumário das seções (tecla T)"
             data-tooltip-pos="bottom"
-            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
           >
             <svg
               class="h-3.5 w-3.5 shrink-0"
@@ -197,6 +204,36 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
             title={title}
             href={Astro.url.pathname}
           />
+          <button
+            type="button"
+            data-action="toggle-audio-player"
+            data-testid="header-audio-btn"
+            aria-expanded="false"
+            aria-controls="audio-reader-panel"
+            data-tooltip={
+              audioUrl
+                ? 'Ouvir narração gravada ou leitura em voz alta'
+                : 'Ouvir leitura em voz alta (PT-BR, 100% local)'
+            }
+            data-tooltip-pos="bottom"
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 font-mono text-xs text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]"
+          >
+            <svg
+              class="h-3.5 w-3.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Ouvir</span>
+          </button>
           <ParallelTextToggle client:idle />
 
           <ReadingActions
@@ -208,6 +245,14 @@ const suggestTextHref = `https://github.com/opedropontes/estudemarxismo/issues/n
             showToc={false}
           />
         </div>
+
+        <AudioReaderPlayer
+          client:idle
+          title={title}
+          audioUrl={audioUrl}
+          audioNarrator={audioNarrator}
+          audioDuration={audioDuration}
+        />
 
         {
           prerequisites.length > 0 && (

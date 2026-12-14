@@ -1,5 +1,6 @@
 ---
 import BrandLogo from './BrandLogo.astro';
+import { InstallPwaButton } from './islands/InstallPwaButton';
 
 const year = new Date().getFullYear();
 const currentPath = Astro.url.pathname;
@@ -29,6 +30,7 @@ const groups = [
       { label: 'Perguntas frequentes (FAQ)', href: '/estudantes/faq/' },
       { label: 'Acessibilidade', href: '/acessibilidade/' },
       { label: 'Privacidade', href: '/privacidade/' },
+      { label: 'Feed RSS', href: '/rss.xml' },
     ],
   },
 ];
@@ -55,6 +57,7 @@ const groups = [
               <li>
                 <a
                   href={link.href}
+                  data-testid={link.href === '/rss.xml' ? 'footer-rss-link' : undefined}
                   class="inline-flex min-h-9 items-center text-sm text-[var(--color-ink-secondary)] underline-offset-4 transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-accent)] hover:underline"
                 >
                   {link.label}
@@ -62,6 +65,11 @@ const groups = [
               </li>
             ))}
           </ul>
+          {group.title === 'Projeto' && (
+            <div class="mt-1">
+              <InstallPwaButton client:idle />
+            </div>
+          )}
         </nav>
       ))
     }

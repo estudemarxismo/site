@@ -119,6 +119,7 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
         [
           page.getByTestId('header-toc-btn'),
           page.getByTestId('open-notes-drawer-btn'),
+          page.getByTestId('header-audio-btn'),
           page.getByTestId('parallel-text-toggle'),
           page.getByTestId('copy-abnt-btn'),
           page.getByTestId('print-handout-btn'),
