@@ -1,7 +1,7 @@
 # PRD — Documento de Requisitos de Produto (`estudemarxismo.com.br`)
 
 **Versão:** 1.0 | **Data:** 12/12/2026 | **Status:** Aprovado via entrevista de negócio  
-**Repositório:** `https://github.com/opedropontes/estudemarxismo`  
+**Repositório:** `https://github.com/estudemarxismo/site`  
 **Identidade Visual:** **Atlas Dialético** ([`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md))  
 **Políticas Obrigatórias:** Versões Estáveis/LTS, Testes Pré-Commit, Privacidade LGPD/GDPR & Curadoria `marxists.org` ([`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
 

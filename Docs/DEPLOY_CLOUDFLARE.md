@@ -7,7 +7,7 @@ Este guia documenta a publicação gratuita e contínua do `estudemarxismo.com.b
 ## 1. Conectar o Repositório ao Cloudflare Workers Builds
 
 1. Acesse o painel da Cloudflare → **Workers & Pages** → **Create** → **Import a repository**.
-2. Selecione `opedropontes/estudemarxismo`.
+2. Selecione `estudemarxismo/site`.
 3. Configure o build:
    - **Project name:** `estudemarxismo` (mesmo nome de [`wrangler.jsonc`](../wrangler.jsonc))
    - **Production branch:** `main`

@@ -8,7 +8,7 @@ Você **não precisa saber programar** para contribuir.
 
 ## 1. Contribuir sem programar (sugestões, revisão e novos temas)
 
-Abra uma issue em [github.com/opedropontes/estudemarxismo/issues/new](https://github.com/opedropontes/estudemarxismo/issues/new) informando:
+Abra uma issue em [github.com/estudemarxismo/site/issues/new](https://github.com/estudemarxismo/site/issues/new) informando:
 
 - A página ou texto em questão (URL ou título);
 - O problema encontrado (erro de digitação, nota de tradução, link quebrado, barreira de acessibilidade) ou a sugestão de novo verbete, texto ou referência externa.

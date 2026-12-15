@@ -118,7 +118,7 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
    - `npx astro check`
    - `npm test` (suíte completa de testes unitários e de componentes via Vitest)
 2. É **proibido** usar `--no-verify` para pular testes ou lint que estejam falhando.
-3. **Sincronização obrigatória a cada commit:** imediatamente após cada commit validado, executar `git push` para sincronizar o repositório local com o GitHub (`opedropontes/estudemarxismo`), verificando `git status -sb` limpo e atualizado com `origin`.
+3. **Sincronização obrigatória a cada commit:** imediatamente após cada commit validado, executar `git push` para sincronizar o repositório local com o GitHub (`estudemarxismo/site`), verificando `git status -sb` limpo e atualizado com `origin`.
 4. No **CI (GitHub Actions)**, além do gate acima, rodam `npm run build`, `npm run test:e2e` (Playwright + axe-core), `npm audit --audit-level=high` e `npm audit signatures`.
 5. **Definition of Done (DoD) de qualquer Issue de código:** implementação + testes automatizados cobrindo o comportamento e casos de borda + todos os testes, lint e `astro check` passando antes do commit + `git push` sincronizado no GitHub.
 

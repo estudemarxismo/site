@@ -48,7 +48,7 @@ test.describe('Acervo Piloto, Trilhas com Quiz e Páginas Institucionais (#14)',
       }
       await expect(page.getByTestId('footer-contribute-link')).toHaveAttribute(
         'href',
-        /github\.com\/opedropontes\/estudemarxismo\/issues\/new/,
+        /github\.com\/estudemarxismo\/site\/issues\/new/,
       );
 
       // Conteúdo editorial centralizado horizontalmente em 1440px (margens esquerda e direita equilibradas)
@@ -137,7 +137,7 @@ test.describe('Acervo Piloto, Trilhas com Quiz e Páginas Institucionais (#14)',
     await expect(page.getByTestId('parallel-text-toggle')).toBeVisible();
     await expect(page.getByTestId('reading-contribute-link')).toHaveAttribute(
       'href',
-      /github\.com\/opedropontes\/estudemarxismo\/issues\/new/,
+      /github\.com\/estudemarxismo\/site\/issues\/new/,
     );
 
     // Dossiê contemporâneo

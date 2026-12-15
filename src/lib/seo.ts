@@ -18,7 +18,7 @@ export function buildOrganizationReference(siteOrigin = SITE_ORIGIN) {
     '@type': 'EducationalOrganization',
     name: 'Estude Marxismo',
     url: toAbsoluteUrl('/', siteOrigin),
-    sameAs: ['https://github.com/opedropontes/estudemarxismo'],
+    sameAs: ['https://github.com/estudemarxismo/site'],
   };
 }
 
