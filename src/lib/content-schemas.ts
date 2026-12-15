@@ -25,7 +25,7 @@ export type PerfilTrilha = (typeof PERFIS_TRILHA)[number];
 export const LICENCAS = ['Dominio Publico', 'CC BY-SA 4.0'] as const;
 export type LicencaConteudo = (typeof LICENCAS)[number];
 
-export const STATUS_CONTEUDO = ['rascunho', 'publicado'] as const;
+export const STATUS_CONTEUDO = ['rascunho', 'publicado', 'arquivado', 'excluido'] as const;
 export type StatusConteudo = (typeof STATUS_CONTEUDO)[number];
 
 export const IDIOMAS = ['pt-br', 'es', 'en'] as const;
@@ -171,8 +171,15 @@ const slugString = z
   .min(1)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use apenas slug em minúsculas com hífens (ex.: o-capital).');
 
+export const authorRefSchema = z.object({
+  nome: z.string().min(2),
+  slug: slugString,
+});
+export type AuthorRef = z.infer<typeof authorRefSchema>;
+
 const provenanceFields = {
   status: z.enum(STATUS_CONTEUDO).default('publicado'),
+  deleted_at: z.iso.datetime().optional(),
   licenca: z.enum(LICENCAS),
   fonte_nome: z.string().min(2),
   fonte_url: z.url().optional(),
@@ -248,6 +255,7 @@ export const textoSchema = z
     resumo: z.string().min(10),
     autor: z.string().min(2),
     autor_slug: slugString,
+    autores: z.array(authorRefSchema).min(1).optional(),
     ano: z.number().int().min(1700).max(2100),
     idioma: z.enum(IDIOMAS).default('pt-br'),
     categoria_principal: z.enum(CATEGORIAS_PRINCIPAIS),
@@ -354,6 +362,7 @@ export const analiseSchema = z
     resumo: z.string().min(10),
     autor: z.string().min(2),
     autor_slug: slugString,
+    autores: z.array(authorRefSchema).min(1).optional(),
     ano: z.number().int().min(1700).max(2100),
     idioma: z.enum(IDIOMAS).default('pt-br'),
     categoria_principal: z.enum(CATEGORIAS_PRINCIPAIS),

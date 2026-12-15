@@ -10,6 +10,7 @@ import {
   CATEGORIAS_PRINCIPAIS,
   LEVEL_LABELS,
   classifyHistoricalPeriod,
+  type AuthorRef,
   type CategoriaPrincipal,
   type CategoryMeta,
   type HistoricalPeriod,
@@ -87,6 +88,7 @@ export interface CatalogWorkItem {
   summary: string;
   author: string;
   authorSlug: string;
+  authors: AuthorRef[];
   year: number;
   readingTimeMin: number;
   levelLabel: 'Iniciante' | 'Intermediário' | 'Avançado';
@@ -113,6 +115,10 @@ export async function getCatalogWorks(): Promise<CatalogWorkItem[]> {
     summary: entry.data.resumo,
     author: entry.data.autor,
     authorSlug: entry.data.autor_slug,
+    authors:
+      entry.data.autores && entry.data.autores.length > 0
+        ? entry.data.autores
+        : [{ nome: entry.data.autor, slug: entry.data.autor_slug }],
     year: entry.data.ano,
     readingTimeMin: entry.data.tempo_leitura_min,
     levelLabel: LEVEL_LABELS[entry.data.nivel_leitura],
@@ -129,6 +135,10 @@ export async function getCatalogWorks(): Promise<CatalogWorkItem[]> {
     summary: entry.data.resumo,
     author: entry.data.autor,
     authorSlug: entry.data.autor_slug,
+    authors:
+      entry.data.autores && entry.data.autores.length > 0
+        ? entry.data.autores
+        : [{ nome: entry.data.autor, slug: entry.data.autor_slug }],
     year: entry.data.ano,
     readingTimeMin: entry.data.tempo_leitura_min,
     levelLabel: LEVEL_LABELS[entry.data.nivel_leitura],
@@ -153,13 +163,21 @@ export async function getWorksByAuthor(): Promise<AuthorGroup[]> {
   const map = new Map<string, AuthorGroup>();
 
   for (const work of works) {
-    const group = map.get(work.authorSlug) ?? {
-      author: work.author,
-      authorSlug: work.authorSlug,
-      works: [],
-    };
-    group.works.push(work);
-    map.set(work.authorSlug, group);
+    const workAuthors =
+      work.authors.length > 0
+        ? work.authors
+        : [{ nome: work.author, slug: work.authorSlug }];
+    for (const authorRef of workAuthors) {
+      const group = map.get(authorRef.slug) ?? {
+        author: authorRef.nome,
+        authorSlug: authorRef.slug,
+        works: [],
+      };
+      if (!group.works.some((w) => w.slug === work.slug && w.kind === work.kind)) {
+        group.works.push(work);
+      }
+      map.set(authorRef.slug, group);
+    }
   }
 
   return [...map.values()].sort((a, b) => a.author.localeCompare(b.author, 'pt-BR'));

@@ -184,4 +184,32 @@ describe('content-schemas (astro/zod)', () => {
     expect(isMiaSource('Tradução de voluntários do MIA')).toBe(true);
     expect(isMiaSource('Autoral — Estude Marxismo')).toBe(false);
   });
+
+  it('aceita status de Soft Delete (arquivado e excluido com deleted_at) sem remoção física', () => {
+    const archived = textoSchema.safeParse({
+      ...validBaseTexto,
+      status: 'arquivado',
+    });
+    expect(archived.success).toBe(true);
+
+    const softDeleted = textoSchema.safeParse({
+      ...validBaseTexto,
+      status: 'excluido',
+      deleted_at: '2026-12-15T14:00:00.000Z',
+    });
+    expect(softDeleted.success).toBe(true);
+  });
+
+  it('aceita lista de múltiplos autores (autores[]) em textos e análises (#33)', () => {
+    const multiAuthor = textoSchema.safeParse({
+      ...validBaseTexto,
+      autor: 'Karl Marx e Friedrich Engels',
+      autor_slug: 'karl-marx-friedrich-engels',
+      autores: [
+        { nome: 'Karl Marx', slug: 'karl-marx' },
+        { nome: 'Friedrich Engels', slug: 'friedrich-engels' },
+      ],
+    });
+    expect(multiAuthor.success).toBe(true);
+  });
 });
