@@ -86,6 +86,8 @@ Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSO
 | [`Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
 | [`Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md`](Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md) | Handoff da Fase 4 — WCAG 2.2 AA, SEO Acadêmico, i18n & Lançamento Soft Beta |
 | [`Docs/CHECKLIST_LANCAMENTO_BETA.md`](Docs/CHECKLIST_LANCAMENTO_BETA.md) | Checklist operacional de deploy Cloudflare Workers, SSL, Analytics e Search Console |
+| [`Docs/GUIA_ESCRITORES_E_EDITORES.md`](Docs/GUIA_ESCRITORES_E_EDITORES.md) | Guia editorial passo a passo para criação e revisão dos 5 tipos de conteúdo ([PDF](Docs/GUIA_ESCRITORES_E_EDITORES.pdf)) |
+| [`Docs/GUIA_WEBMASTER.md`](Docs/GUIA_WEBMASTER.md) | Guia de administração para o Webmaster: menus, seções, categorias, SEO e deploy ([PDF](Docs/GUIA_WEBMASTER.pdf)) |
 | [`Docs/mockups/`](Docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
 
 ---
