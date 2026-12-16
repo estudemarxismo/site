@@ -1,7 +1,26 @@
 name: Cut Release — Changelog & Tag
 
-# Cria uma tag anotada (v0.y.z) e uma Release com notas geradas automaticamente
-# a partir dos commits (Conventional Commits). NUNCA roda em push: só disparo manual.
+# Cria uma tag anotada (v0.y.z) e uma Release cujo corpo é gerado a partir dos
+# commits REAIS do intervalo `last_tag..HEAD` (Conventional Commits), agrupados
+# por tipo. NUNCA roda em push: só disparo manual (workflow_dispatch).
+#
+# Por que não usamos `gh release create --generate-notes`:
+#   `--generate-notes` (API `releases/generate-notes`) monta as notas a partir
+#   de Pull Requests mergeados + lista de contribuidores. Este repositório usa
+#   commits diretos em `main` (0 PRs), então `--generate-notes` produzia um
+#   corpo vazio (apenas o link "Full Changelog"). As notas agora vêm de
+#   `scripts/gen-release-notes.sh` (só depende de `git log`, determinístico,
+#   sem dependência externa de supply chain) e são passadas via `--notes-file`.
+#
+# Caso especial — PRIMEIRA release (sem tag `v*` anterior):
+#   Não há base de comparação, então o script inclui TODO o histórico
+#   alcançável a partir de HEAD e o link final aponta para
+#   `.../commits/<tag>` (e não para um `compare/<anterior>...<tag>` inexistente).
+#   O passo de versão trata a ausência de tag como base `v0.0.0`.
+#
+# Intervalo vazio (nenhum commit desde a última tag):
+#   O passo "Gerar notas" aborta com mensagem explícita ANTES de criar a tag,
+#   evitando publicar uma release com corpo estranho.
 
 on:
   workflow_dispatch:
@@ -24,7 +43,7 @@ concurrency:
 
 jobs:
   release:
-    name: Criar tag anotada e Release (notas automáticas)
+    name: Criar tag anotada e Release (notas dos commits)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -51,12 +70,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Último tag v* (fallback v0.0.0 quando ainda não há nenhum).
-          last_tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo 'v0.0.0')"
-          echo "Último tag: ${last_tag}"
+          # Último tag v* (vazio quando ainda não há nenhum → primeira release).
+          last_tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          if [ -n "${last_tag}" ]; then
+            echo "Último tag: ${last_tag}"
+            base="${last_tag#v}"
+            first=0
+          else
+            echo "Nenhum tag v* encontrado — tratando como PRIMEIRA release (base v0.0.0)."
+            base="0.0.0"
+            first=1
+          fi
 
-          version="${last_tag#v}"
-          IFS='.' read -r major minor patch <<< "${version}"
+          IFS='.' read -r major minor patch <<< "${base}"
           major="${major:-0}"; minor="${minor:-0}"; patch="${patch:-0}"
 
           case "${BUMP}" in
@@ -69,6 +95,7 @@ jobs:
           echo "Próxima versão: ${next}"
           echo "last=${last_tag}" >> "$GITHUB_OUTPUT"
           echo "next=${next}" >> "$GITHUB_OUTPUT"
+          echo "first=${first}" >> "$GITHUB_OUTPUT"
 
       - name: Guard — tag ainda não existe
         env:
@@ -81,6 +108,35 @@ jobs:
           fi
           echo "Tag ${NEXT} disponível."
 
+      - name: Gerar notas de release a partir dos commits (Conventional Commits)
+        id: notes
+        env:
+          LAST: ${{ steps.version.outputs.last }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          set -euo pipefail
+          # `-` quando não há tag anterior (primeira release) → histórico completo.
+          last_arg="${LAST:--}"
+          notes_file="${RUNNER_TEMP}/release-notes-${NEXT}.md"
+
+          set +e
+          bash scripts/gen-release-notes.sh "${last_arg}" "${NEXT}" "${notes_file}" "${GITHUB_REPOSITORY}"
+          code=$?
+          set -e
+
+          if [ "${code}" -eq 3 ]; then
+            echo "::error::Nenhum commit desde ${LAST:-a última tag}: nada para versionar. Abortando sem criar tag/release."
+            exit 1
+          fi
+          if [ "${code}" -ne 0 ]; then
+            echo "::error::Falha ao gerar as notas de release (código ${code})."
+            exit 1
+          fi
+
+          echo "notes_file=${notes_file}" >> "$GITHUB_OUTPUT"
+          echo "--- prévia das notas de release ---"
+          cat "${notes_file}"
+
       - name: Criar e publicar tag anotada
         env:
           NEXT: ${{ steps.version.outputs.next }}
@@ -91,13 +147,14 @@ jobs:
           git tag -a "${NEXT}" -m "Release ${NEXT}"
           git push origin "${NEXT}"
 
-      - name: Criar Release com notas automáticas
+      - name: Criar Release com as notas dos commits
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT: ${{ steps.version.outputs.next }}
+          NOTES_FILE: ${{ steps.notes.outputs.notes_file }}
         run: |
           set -euo pipefail
           gh release create "${NEXT}" \
             --title "${NEXT}" \
-            --generate-notes \
+            --notes-file "${NOTES_FILE}" \
             --verify-tag

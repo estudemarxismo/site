@@ -16,8 +16,9 @@ plataforma estiver em beta — ver
   de `feat`/`fix` deve adicionar a sua linha ali (ver
   [`CONTRIBUTING.md`](CONTRIBUTING.md#política-de-changelog-e-releases)).
 - As **Releases** (`v0.y.z`) são criadas por tag anotada + notas geradas
-  automaticamente via `.github/workflows/cut-release.yml`
-  (`gh release create --generate-notes`).
+  automaticamente a partir dos **commits reais** (`Conventional Commits`,
+  agrupados por tipo) via `.github/workflows/cut-release.yml`
+  (`scripts/gen-release-notes.sh` → `gh release create --notes-file`).
 
 ---
 
@@ -34,6 +35,7 @@ plataforma estiver em beta — ver
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- Notas de release passam a ser geradas dos **commits reais** (`Conventional Commits`, agrupados por tipo) via `--notes-file`, substituindo `--generate-notes` (que dependia de PRs mergeados e saía vazio neste repositório de commits diretos) (`scripts/gen-release-notes.sh`).
 
 ### Fixed
 
