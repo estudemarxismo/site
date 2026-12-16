@@ -282,10 +282,16 @@ medido** com margem de ~10–20% — **não afrouxar sem novo baseline documenta
 
 | URL | Performance (min) | Acessibilidade (min) | LCP (ms, max) | CLS (max) | TBT (ms, max) |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `/` (home) | 0,70 | 0,98 | 6 000 | 0,05 | 200 |
-| `/estudo/o-capital-a-mercadoria/` | 0,65 | 0,98 | 7 000 | 0,05 | 200 |
-| `/analises/` | 0,70 | 0,98 | 4 500 | 0,25 | 200 |
-| `/glossario/` | 0,70 | 0,98 | 5 500 | 0,05 | 200 |
+| `/` (home) | 0,75 | 0,98 | 5 500 | 0,20 | 200 |
+| `/estudo/o-capital-a-mercadoria/` | 0,65 | 0,98 | 7 000 | 0,20 | 200 |
+| `/analises/` | 0,75 | 0,98 | 4 500 | 0,20 | 200 |
+| `/glossario/` | 0,75 | 0,98 | 5 500 | 0,20 | 200 |
+
+> **Ratificação do PO (16/12/2026, Opção C).** O **alvo** de produto é `LCP ≤ 4 500 ms`,
+> `CLS ≤ 0,20` e `Performance ≥ 0,75`. Onde o **baseline mobile já é pior** que o alvo
+> (`LCP` da home/artigo/glossário e `Performance` do artigo), a linha acima vale o **piso de
+> regressão** (baseline medido + margem ≈ 10–20%) — o gate atual **impede piorar**, não exige
+> melhorar. **Apertar esses números até o alvo é escopo da `#47` (Fase 6).**
 
 **Baseline mobile medido** (mediana de 3 runs, 16/12/2026 — ambiente local, `serve-dist`):
 
