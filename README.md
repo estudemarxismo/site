@@ -76,6 +76,7 @@ Detalhes completos em [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSO
 | Documento | Descrição |
 |---|---|
 | [`CHANGELOG.md`](CHANGELOG.md) | **Histórico de versões** (Keep a Changelog + SemVer `v0.y.z`) com marcos das fases e seção `[Unreleased]` |
+| [`docs/RECONSTRUCAO.md`](docs/RECONSTRUCAO.md) | **Guia de Reconstrução do Site (zero → deploy)**: setup local, estrutura, autoria, build/qualidade e deploy |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guia de contribuição editorial e técnica, incluindo a **política de Changelog e Releases** |
 | [`docs/PRD_PRODUTO.md`](docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz **MVP (v1) vs. v2** e rastreabilidade com Issues |
 | [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) | Política de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
