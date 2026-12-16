@@ -12,7 +12,7 @@ const AUDIT_ROUTES = [
   '/privacidade/',
 ];
 
-const THEMES = ['papel', 'escuro', 'sepia'] as const;
+const THEMES = ['papel', 'dark', 'sepia'] as const;
 
 async function runWcag22Audit(page: Page, contextLabel: string) {
   const axePage = page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'];

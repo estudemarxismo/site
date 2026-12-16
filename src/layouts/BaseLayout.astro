@@ -121,8 +121,18 @@ const cfWebAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim(
           let theme = null;
           try {
             const stored = window.localStorage.getItem(THEME_KEY);
-            if (stored === 'papel' || stored === 'dark' || stored === 'sepia') {
-              theme = stored;
+            const normalized =
+              stored === 'escuro' ? 'dark' : stored === 'claro' ? 'papel' : stored;
+            if (normalized === 'papel' || normalized === 'dark' || normalized === 'sepia') {
+              theme = normalized;
+              // Migração silenciosa de tokens legados (ex.: 'escuro' → 'dark'), sem flash de tema.
+              if (normalized !== stored) {
+                try {
+                  window.localStorage.setItem(THEME_KEY, normalized);
+                } catch {
+                  // Sem permissão de escrita: segue com o valor normalizado em memória.
+                }
+              }
             }
             const rawPrefs = window.localStorage.getItem(PREFS_KEY);
             if (rawPrefs) {

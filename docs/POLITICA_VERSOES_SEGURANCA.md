@@ -156,7 +156,7 @@ Para oferecer continuidade de estudo sem coletar dados no servidor, todo o progr
 
 | Armazenamento Local | Dados Salvos | Finalidade |
 |---|---|---|
-| **`localStorage`** | `tema` (`papel` / `escuro` / `sepia`), `tamanhoFonte`, `entrelinha`, `modoFoco`, `lanternaLeitura` e resumo leve da última leitura | Carregamento instantâneo (sem flash visual) das preferências de leitura |
+| **`localStorage`** | `tema` (`papel` / `dark` / `sepia`; aliases legados `claro`/`escuro` são migrados silenciosamente na leitura), `tamanhoFonte`, `entrelinha`, `modoFoco`, `lanternaLeitura` e resumo leve da última leitura | Carregamento instantâneo (sem flash visual) das preferências de leitura |
 | **`IndexedDB`** *(com fallback seguro em `localStorage`)* | **Progresso de Estudo** (obras/capítulos iniciados e concluídos, `%` e posição de leitura, trilhas em andamento, lista "Continuar de onde parou") + **Anotações & Grifos** | Suporta grande volume de estudos/notas offline sem travar a interface |
 
 - **Controle total e portabilidade do leitor:**

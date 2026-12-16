@@ -3,6 +3,7 @@ import {
   THEME_STORAGE_KEY,
   applyThemeToDocument,
   isValidTheme,
+  normalizeThemeToken,
   readThemePreference,
   resolveEffectiveTheme,
   resolveInitialTheme,
@@ -35,6 +36,31 @@ describe('theme utilities', () => {
     expect(resolveInitialTheme(null, true)).toBe('dark');
     expect(resolveInitialTheme(null, false)).toBe('papel');
     expect(resolveInitialTheme('invalid', false)).toBe('papel');
+  });
+
+  it('normalizes legacy PT-BR tokens to canonical values (escuro → dark, claro → papel)', () => {
+    expect(isValidTheme('escuro')).toBe(false);
+    expect(normalizeThemeToken('escuro')).toBe('dark');
+    expect(normalizeThemeToken('claro')).toBe('papel');
+    expect(normalizeThemeToken('dark')).toBe('dark');
+    expect(normalizeThemeToken(' ESCURO ')).toBe('dark');
+    expect(normalizeThemeToken('light')).toBeNull();
+    expect(normalizeThemeToken('invalid')).toBeNull();
+    expect(normalizeThemeToken(null)).toBeNull();
+  });
+
+  it('resolves legacy stored preference to canonical token instead of OS fallback', () => {
+    expect(resolveInitialTheme('escuro', false)).toBe('dark');
+    expect(resolveInitialTheme('claro', true)).toBe('papel');
+  });
+
+  it('reads legacy stored value as canonical and persists the migrated token', () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'escuro');
+    expect(readThemePreference()).toBe('dark');
+    expect(resolveEffectiveTheme()).toBe('dark');
+
+    saveThemePreference('dark');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
   it('applies mutually exclusive theme classes to documentElement', () => {
