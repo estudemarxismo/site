@@ -2,7 +2,7 @@
  * Adaptador fino dos schemas de conteúdo do site.
  *
  * Os contratos Zod (textos, análises, glossário, trilhas e timeline) foram
- * extraídos para o pacote compartilhado `@estudemarxismo/shared` (v1.0.0) e são
+ * extraídos para o pacote compartilhado `@estudemarxismo/shared` (v1.0.1) e são
  * reexportados integralmente aqui — o site deixa de manter uma cópia local.
  *
  * Permanece **local** apenas a camada de apresentação/UI que não faz parte do

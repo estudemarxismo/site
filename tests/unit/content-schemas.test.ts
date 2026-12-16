@@ -173,7 +173,9 @@ describe('content-schemas (astro/zod)', () => {
       'o-capital-a-mercadoria',
     );
     expect(normalizeContentSlug('pt-br\\primeiros-passos.json')).toBe('primeiros-passos');
-    expect(normalizeContentSlug('es/o-capital.mdx')).toBe('es/o-capital');
+    // Multi-locale (refs #58): qualquer prefixo de locale BCP-47 é removido — não só pt-br/.
+    expect(normalizeContentSlug('es/o-capital.mdx')).toBe('o-capital');
+    expect(normalizeContentSlug('en-us/state-and-revolution.mdx')).toBe('state-and-revolution');
 
     expect(classifyHistoricalPeriod(1848).id).toBe('1840-1869');
     expect(classifyHistoricalPeriod(1871).id).toBe('1870-1916');
