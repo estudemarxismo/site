@@ -7,10 +7,23 @@ async function blockingViolations(page: Page) {
   return results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
 }
 
+/**
+ * Espera por estado: aguarda o fim da hidratação dos islands Astro, momento em que o
+ * atributo `ssr` é removido de cada elemento `<astro-island>`. Garante que os handlers
+ * React estejam ativos ANTES de qualquer interação — elimina a corrida
+ * "clique antes da hidratação" sem recorrer a sleeps fixos.
+ */
+async function waitHydrated(page: Page) {
+  await page.waitForFunction(
+    () => document.querySelectorAll('astro-island[ssr]').length === 0,
+  );
+}
+
 test.describe('Home — Acordeão Espacial', () => {
   test('abre outra seção e anima sem overflow horizontal (desktop)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     const acc = page.getByTestId('atlas-accordion');
     await expect(acc.getByRole('button', { expanded: true })).toHaveCount(1);
     await acc.getByRole('button', { name: /Economia Política/ }).click();
@@ -28,6 +41,7 @@ test.describe('Home — Acordeão Espacial', () => {
   test('mobile 375px: barras >= 44px, sem overflow, abre verticalmente', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
+    await waitHydrated(page);
     const buttons = page.getByTestId('atlas-accordion').getByRole('button');
     await expect(buttons).toHaveCount(6);
     for (let i = 0; i < 6; i++) {
@@ -46,6 +60,7 @@ test.describe('Home — Acordeão Espacial', () => {
   test('fecha a seção aberta ao clicar nela novamente (desktop)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     const acc = page.getByTestId('atlas-accordion');
     await acc.getByRole('button', { name: /Materialismo Histórico/ }).click();
     await expect(acc.getByRole('button', { expanded: true })).toHaveCount(0);
@@ -70,6 +85,7 @@ test.describe('Home — Acordeão Espacial', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     const nodeLink = page.locator('#panel-materialismo-historico a[data-graph-node="luta-de-classes"]');
     await expect(nodeLink).toBeVisible();
     await nodeLink.hover();
@@ -77,8 +93,13 @@ test.describe('Home — Acordeão Espacial', () => {
     await expect(inspector).toContainText('Luta de classes');
 
     const openLink = inspector.getByRole('link', { name: /Abrir/ });
+    const initialBg = await openLink.evaluate((el) => getComputedStyle(el).backgroundColor);
     await openLink.hover();
-    await page.waitForTimeout(250);
+    // Espera por estado: aguarda o fim da transição de hover (a cor de fundo muda),
+    // sem sleep fixo.
+    await expect
+      .poll(() => openLink.evaluate((el) => getComputedStyle(el).backgroundColor))
+      .not.toBe(initialBg);
     const [bg, fg] = await openLink.evaluate((el) => {
       const s = getComputedStyle(el);
       return [s.backgroundColor, s.color];
@@ -91,6 +112,7 @@ test.describe('Home — Acordeão Espacial', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     await page.getByRole('button', { name: /Economia Política/ }).click();
     const ecoGraph = page.locator('#panel-economia-politica [data-testid="category-mini-graph"]');
     await expect(ecoGraph).toBeVisible();
@@ -104,25 +126,32 @@ test.describe('Home — Acordeão Espacial', () => {
   test('todas fechadas: rótulos ampliados', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     await page.getByRole('button', { name: /Materialismo Histórico/ }).click();
-    await page.waitForTimeout(700);
-    const size = await page
+    const label = page
       .getByRole('button', { name: /Materialismo Histórico/ })
       .locator('span[aria-hidden="true"]')
-      .first()
-      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(size).toBeGreaterThanOrEqual(24);
+      .first();
+    // Espera por estado: com todas as seções fechadas o rótulo é ampliado (>=24px),
+    // sem sleep fixo.
+    await expect
+      .poll(() => label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)))
+      .toBeGreaterThanOrEqual(24);
   });
 
   test('desktop → mobile não deixa espaço vazio entre as seções', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.waitForTimeout(800);
     const buttons = page.getByTestId('atlas-accordion').getByRole('button');
-    const a = (await buttons.nth(4).boundingBox())!;
-    const b = (await buttons.nth(5).boundingBox())!;
-    expect(b.y - (a.y + a.height)).toBeLessThan(8);
+    // Espera por estado: o layout reflowou e as seções ficaram coladas (<8px), sem sleep fixo.
+    await expect
+      .poll(async () => {
+        const a = (await buttons.nth(4).boundingBox())!;
+        const b = (await buttons.nth(5).boundingBox())!;
+        return b.y - (a.y + a.height);
+      })
+      .toBeLessThan(8);
   });
 
   test('rodapé presente com links institucionais e licença', async ({ page }) => {
@@ -138,12 +167,14 @@ test.describe('Home — Acordeão Espacial', () => {
   test('lembra a última seção visitada após recarregar; padrão é a primeira', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     await expect(page.getByRole('button', { name: /Materialismo Histórico/ })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
     await page.getByRole('button', { name: /Questão Nacional/ }).click();
     await page.reload();
+    await waitHydrated(page);
     await expect(page.getByRole('button', { name: /Questão Nacional/ })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -167,13 +198,16 @@ test.describe('Home — Acordeão Espacial', () => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/');
-    await page.waitForTimeout(500);
+    // Espera por estado: a hidratação terminou (o Astro remove o atributo `ssr` de cada
+    // `astro-island` ao concluir o hydrate), sem sleep fixo.
+    await waitHydrated(page);
     expect(errors).toEqual([]);
   });
 
   test('navegação por teclado entre seções', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'networkidle' });
+    await waitHydrated(page);
     const first = page.getByRole('button', { name: /Materialismo Histórico/ });
     await first.focus();
     await page.keyboard.press('ArrowDown');
@@ -187,7 +221,17 @@ test.describe('Home — Acordeão Espacial', () => {
       await page.evaluate((t) => window.localStorage.setItem('estudemarxismo:theme', t), theme);
       await page.reload();
       await expect(page.getByTestId('atlas-accordion')).toBeVisible();
-      await page.waitForTimeout(700);
+      // Espera por estado: hidratação concluída, painel ativo com opacidade final
+      // (transição de abertura concluída) e fontes carregadas — sem sleep fixo.
+      await waitHydrated(page);
+      await expect
+        .poll(() =>
+          page
+            .locator('.atlas-section[data-active="true"] > .atlas-panel')
+            .evaluate((el) => getComputedStyle(el).opacity),
+        )
+        .toBe('1');
+      await page.evaluate(() => document.fonts.ready);
       expect(await blockingViolations(page)).toEqual([]);
     });
   }
@@ -195,9 +239,11 @@ test.describe('Home — Acordeão Espacial', () => {
   test('seletor de tema do cabeçalho troca e persiste o tema', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     await page.getByRole('radio', { name: 'Arquivo' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.reload();
+    await waitHydrated(page);
     await expect(page.locator('html')).toHaveClass(/dark/);
   });
 
@@ -205,6 +251,7 @@ test.describe('Home — Acordeão Espacial', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    await waitHydrated(page);
     await page.getByRole('button', { name: /Teoria Crítica/ }).click();
     await expect(page.getByRole('link', { name: 'Hegemonia' })).toBeVisible({ timeout: 500 });
   });
