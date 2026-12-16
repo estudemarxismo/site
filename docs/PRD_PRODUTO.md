@@ -85,3 +85,46 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 4. **Acessibilidade & Performance:** WCAG 2.2 AA (AAA no texto corrido dos 3 temas), navegação 100% por teclado, `prefers-reduced-motion`, LCP < 2.0s, CLS < 0.05 e INP < 100ms.
 5. **Licenciamento Aberto:** **`CC BY-SA 4.0`** (compatível com o *ShareAlike* do `marxists.org`).
 6. **Gate de Design UI (Figma / FigCraft):** toda a UI do **Atlas Dialético** (Design System/Variables, telas Desktop, Tablet e Mobile nos 3 temas e protótipo navegável) deve ser construída e aprovada na **Fase 1.5** (Issues `#25`, `#26`, `#27`) antes da implementação visual em código na Fase 2.
+
+---
+
+## 5. Busca Full-Text & Estratégia Multilíngue (Pagefind)
+
+A **Busca Global instantânea (`⌘K`/`Ctrl+K`)** é 100% client-side (`Pagefind 1.6.0`), sem servidor e sem rastreamento. O índice é gerado no *build* (`astro build && pagefind --site dist`) e carregado estritamente sob demanda — nenhuma requisição a `/pagefind/` no carregamento inicial.
+
+### 5.1 Eixos de filtro e chaves estáveis
+
+Os filtros são emitidos no HTML do artigo via `data-pagefind-filter` e consumidos pela *Pagefind JS API* (`filters()` / `search({ filters })`). **Contrato atual:**
+
+| Eixo (label PT-BR na UI) | Chave estável no índice | Valor | Origem |
+|---|---|---|---|
+| Tipo | `tipo` | `Texto` \| `Análise` | `contentType` |
+| Categoria | `categoria` | título da categoria | `sectionTitle` |
+| Nível | `nivel` | `Iniciante` \| `Intermediário` \| `Avançado` | `nivel_leitura` |
+| Autor | `autor` | nome do autor | `autor` |
+| **Período** | **`year`** | ano de publicação (ex.: `1867`) | `pubDate`/`ano` |
+| **Tempo de leitura** | **`reading-time`** | bucket `≤5` \| `5-10` \| `>10` (min) | `tempo_leitura_min` |
+
+**Decisão (documentada em `#39`):** as duas chaves novas usam **nomes estáveis em inglês** (`year`, `reading-time`) com **rótulo PT-BR na UI** (`Período`, `Tempo de leitura`) e valores já neutros em idioma (número e faixa). Motivo: a chave do filtro é um **identificador de índice** (não texto de leitura) e precisa permanecer estável quando o acervo ES/EN entrar no ar. Os quatro eixos legados (`tipo`, `categoria`, `nivel`, `autor`) permanecem em PT-BR por compatibilidade; a normalização de nomenclatura, se desejada, será feita junto da virada multilíngue (§5.3), sem quebra do índice PT-BR vigente.
+
+**Faixas de tempo de leitura** (`src/lib/reading.ts`): `readingTimeBucket(min)` → `≤5` (até 5 min), `5-10` (6–10 min) e `>10` (mais de 10 min). O rótulo PT-BR fica em `READING_TIME_BUCKET_LABELS`.
+
+> **Contrato técnico do Pagefind:** cada `data-pagefind-filter` inline (`chave:valor`) deve estar em **seu próprio elemento** — tudo após o primeiro `:` vira o valor (incluindo vírgulas). Nunca combinar dois filtros inline no mesmo atributo. Guardado por `tests/unit/pagefind-filters.test.ts`.
+
+### 5.2 Prova no build
+
+O gate `npm run build` roda o `pagefind --site dist` e regenera `dist/pagefind/`. O teste `tests/unit/pagefind-filters.test.ts` confere, quando o `dist/` está presente, que páginas de `/estudo/` e `/analises/` trazem `data-pagefind-filter="year:…"` e `data-pagefind-filter="reading-time:…"`. O modal da UI expõe os dois novos controles combináveis com os eixos existentes (`src/components/islands/SearchModal.tsx`).
+
+### 5.3 Estratégia multilíngue (ES/EN) — decisão, **não implementada** nesta fase
+
+A base Astro i18n já existe (`astro.config.mjs`: `pt-br` padrão + `es`/`en` com prefixo de rota; `<html lang>` correto por locale em `BaseLayout.astro`). Três caminhos possíveis para a busca multilíngue:
+
+- **Opção A — *auto-split* por idioma (recomendada).** O Pagefind detecta o atributo `lang` do `<html>` e **gera um sub-índice por língua automaticamente**; a *JS API* carrega o sub-índice correspondente ao `lang` da página que a invoca. Zero configuração, *stemming*/stopwords corretos por idioma e nenhuma mudança de código prevista. É a evolução natural: como as páginas ES/EN já vivem sob `/es/` e `/en/` com `lang` próprio, basta o build indexar a árvore inteira.
+- **Opção B — índice único forçado (`--force-language`).** Um só índice para todas as línguas, com filtro dedicado `lang`. Ruim: perde o *stemming* por idioma e mistura resultados de línguas distintas na mesma consulta.
+- **Opção C — bundles separados + `mergeIndex()`.** Índices servidos de caminhos distintos (`/pagefind/`, `/pagefind-es/`, `/pagefind-en/`) e mesclados no navegador com o seletor de idioma da UI. Máximo controle (permite buscar em mais de uma língua ao mesmo tempo), porém maior complexidade de deploy e manutenção.
+
+**Passos futuros (quando o conteúdo ES/EN entrar em v2):**
+1. Garantir `<html lang="es">`/`<html lang="en">` (já garantido por `LOCALE_META`) e manter os filtros `year`/`reading-time` (valores neutros) iguais em todos os idiomas.
+2. Buildar normalmente (Opção A) e conferir no `dist/pagefind/pagefind-entry.json` a presença dos idiomas detectados.
+3. Se for requisito buscar simultaneamente nos três idiomas, ativar a Opção C, adicionando um **seletor de idioma** na `SearchModal` que aciona `mergeIndex()` — mantendo PT-BR como índice principal.
+4. A localização das *strings* da UI de busca (labels de filtros e mensagens) passa a usar `src/i18n/ui.ts` (chaves `search.*`), hoje restrita a PT-BR.

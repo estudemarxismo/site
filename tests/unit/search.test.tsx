@@ -3,10 +3,12 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SearchModal } from '../../src/components/islands/SearchModal';
 import { OPEN_SEARCH_EVENT } from '../../src/components/islands/SearchTrigger';
+import { readingTimeBucket, READING_TIME_BUCKETS } from '../../src/lib/reading';
 import {
   EMPTY_SEARCH_FILTERS,
   buildPagefindFilters,
   countActiveFilters,
+  extractFilterOptionsFromRecords,
   normalizePortugueseText,
   parseHighlightedExcerpt,
   searchFallbackRecords,
@@ -26,6 +28,7 @@ const SAMPLE_RECORDS: FallbackSearchRecord[] = [
     nivel: 'Intermediário',
     autor: 'Karl Marx',
     ano: '1867',
+    tempoMin: 45,
   },
   {
     id: 'texto:salario-preco-e-lucro',
@@ -38,6 +41,7 @@ const SAMPLE_RECORDS: FallbackSearchRecord[] = [
     nivel: 'Iniciante',
     autor: 'Karl Marx',
     ano: '1865',
+    tempoMin: 8,
   },
   {
     id: 'analise:como-ler-o-capital',
@@ -50,6 +54,7 @@ const SAMPLE_RECORDS: FallbackSearchRecord[] = [
     nivel: 'Iniciante',
     autor: 'Equipe Estude Marxismo',
     ano: '2026',
+    tempoMin: 4,
   },
 ];
 
@@ -81,6 +86,8 @@ describe('search utilities (PT-BR, filtros e highlight seguro)', () => {
       categoria: 'Economia Política',
       nivel: 'Iniciante',
       autor: '',
+      year: '',
+      readingTime: '',
     };
     expect(countActiveFilters(active)).toBe(3);
     expect(buildPagefindFilters(active)).toEqual({
@@ -90,6 +97,36 @@ describe('search utilities (PT-BR, filtros e highlight seguro)', () => {
     });
   });
 
+  it('mapeia ano e tempo de leitura para as chaves estáveis do índice (year / reading-time)', () => {
+    const active = {
+      ...EMPTY_SEARCH_FILTERS,
+      year: '1867',
+      readingTime: '≤5',
+    };
+    expect(countActiveFilters(active)).toBe(2);
+    expect(buildPagefindFilters(active)).toEqual({
+      year: ['1867'],
+      'reading-time': ['≤5'],
+    });
+  });
+
+  it('deriva a faixa de tempo de leitura com limites inclusivos', () => {
+    expect(READING_TIME_BUCKETS).toEqual(['≤5', '5-10', '>10']);
+    expect(readingTimeBucket(1)).toBe('≤5');
+    expect(readingTimeBucket(5)).toBe('≤5');
+    expect(readingTimeBucket(6)).toBe('5-10');
+    expect(readingTimeBucket(10)).toBe('5-10');
+    expect(readingTimeBucket(11)).toBe('>10');
+    expect(readingTimeBucket(45)).toBe('>10');
+    expect(readingTimeBucket(Number.NaN)).toBe('≤5');
+  });
+
+  it('extrai opções de ano e tempo de leitura do índice de fallback', () => {
+    const options = extractFilterOptionsFromRecords(SAMPLE_RECORDS);
+    expect(options.year).toEqual(['2026', '1867', '1865']);
+    expect(options.readingTime).toEqual(['≤5', '5-10', '>10']);
+  });
+
   it('executa busca PT-BR sem sensibilidade a acentos e aplica filtros multi-eixo', () => {
     const byAccentless = searchFallbackRecords(SAMPLE_RECORDS, 'salario', EMPTY_SEARCH_FILTERS);
     expect(byAccentless).toHaveLength(1);
@@ -97,6 +134,7 @@ describe('search utilities (PT-BR, filtros e highlight seguro)', () => {
     expect(byAccentless[0].excerpt).toContain('<mark>');
 
     const filtered = searchFallbackRecords(SAMPLE_RECORDS, 'mais-valia', {
+      ...EMPTY_SEARCH_FILTERS,
       tipo: 'Texto',
       categoria: 'Economia Política',
       nivel: 'Intermediário',
@@ -104,6 +142,20 @@ describe('search utilities (PT-BR, filtros e highlight seguro)', () => {
     });
     expect(filtered).toHaveLength(1);
     expect(filtered[0].url).toBe('/estudo/o-capital-a-mercadoria/');
+
+    // Filtro por ano
+    const byYear = searchFallbackRecords(SAMPLE_RECORDS, 'mais-valia', {
+      ...EMPTY_SEARCH_FILTERS,
+      year: '1865',
+    });
+    expect(byYear.map((r) => r.url)).toEqual(['/estudo/salario-preco-e-lucro/']);
+
+    // Filtro por faixa de tempo de leitura
+    const byReadingTime = searchFallbackRecords(SAMPLE_RECORDS, 'mais-valia', {
+      ...EMPTY_SEARCH_FILTERS,
+      readingTime: '>10',
+    });
+    expect(byReadingTime.map((r) => r.url)).toEqual(['/estudo/o-capital-a-mercadoria/']);
   });
 });
 
@@ -117,6 +169,8 @@ describe('SearchModal (carregamento sob demanda, busca e filtros)', () => {
         categoria: ['Economia Política'],
         nivel: ['Iniciante', 'Intermediário'],
         autor: ['Equipe Estude Marxismo', 'Karl Marx'],
+        year: ['2026', '1867', '1865'],
+        readingTime: ['≤5', '5-10', '>10'],
       }),
       search: vi.fn((q, filters) => Promise.resolve(searchFallbackRecords(SAMPLE_RECORDS, q, filters))),
     };
@@ -169,5 +223,57 @@ describe('SearchModal (carregamento sob demanda, busca e filtros)', () => {
     expect(scrollIntoViewMock).toHaveBeenCalledWith(
       expect.objectContaining({ block: 'nearest' }),
     );
+  });
+
+  it('combina filtros de período (ano) e tempo de leitura e trata o estado vazio', async () => {
+    const user = userEvent.setup();
+    const mockEngine: SearchEngine = {
+      kind: 'pagefind',
+      getFilterOptions: vi.fn().mockResolvedValue({
+        tipo: ['Análise', 'Texto'],
+        categoria: ['Economia Política'],
+        nivel: ['Iniciante', 'Intermediário'],
+        autor: ['Equipe Estude Marxismo', 'Karl Marx'],
+        year: ['2026', '1867', '1865'],
+        readingTime: ['≤5', '5-10', '>10'],
+      }),
+      search: vi.fn((q, filters) => Promise.resolve(searchFallbackRecords(SAMPLE_RECORDS, q, filters))),
+    };
+    const loader = vi.fn().mockResolvedValue(mockEngine);
+
+    render(<SearchModal engineLoader={loader} />);
+    act(() => {
+      window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT));
+    });
+    await waitFor(() => expect(loader).toHaveBeenCalledTimes(1));
+
+    // Rótulos PT-BR das faixas de tempo de leitura
+    const readingTimeSelect = await screen.findByLabelText('Tempo de leitura');
+    expect(screen.getByLabelText('Período')).toBeTruthy();
+    expect(readingTimeSelect).toHaveTextContent('Até 5 min');
+    expect(readingTimeSelect).toHaveTextContent('Mais de 10 min');
+
+    // Combina ano + tempo de leitura (sem termo de busca) → 1 resultado de O Capital
+    await user.selectOptions(screen.getByLabelText('Período'), '1867');
+    await user.selectOptions(readingTimeSelect, '>10');
+    await waitFor(() => {
+      const links = screen.getByTestId('search-results').querySelectorAll('a');
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveAttribute('href', '/estudo/o-capital-a-mercadoria/');
+    });
+
+    // Combinação sem correspondência → estado vazio acessível
+    await user.selectOptions(screen.getByLabelText('Período'), '2026');
+    await waitFor(() => {
+      expect(screen.queryByTestId('search-results')).toBeNull();
+      expect(screen.getByText(/Nenhum trecho correspondeu/i)).toBeInTheDocument();
+    });
+
+    // Limpar filtros zera os novos eixos
+    await user.click(screen.getByRole('button', { name: /Limpar filtros/i }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Período')).toHaveValue('');
+      expect(screen.getByLabelText('Tempo de leitura')).toHaveValue('');
+    });
   });
 });

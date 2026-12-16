@@ -17,6 +17,28 @@ export const CHRONO_MIN_YEAR = 1848;
 export const CHRONO_MAX_YEAR = 2026;
 export const CHRONO_MARKS: readonly number[] = [1848, 1867, 1917, 1945, 2026] as const;
 
+/**
+ * Faixas (buckets) estáveis de tempo de leitura usadas como valor do filtro
+ * Pagefind `reading-time`. O rótulo PT-BR exibido na UI fica em
+ * `READING_TIME_BUCKET_LABELS`, mantendo o valor do índice independente de idioma.
+ */
+export const READING_TIME_BUCKETS = ['≤5', '5-10', '>10'] as const;
+export type ReadingTimeBucket = (typeof READING_TIME_BUCKETS)[number];
+
+/** Mapeia minutos de leitura para a faixa (`≤5` / `5-10` / `>10`) do filtro Pagefind. */
+export function readingTimeBucket(minutes: number): ReadingTimeBucket {
+  if (!Number.isFinite(minutes) || minutes <= 5) return '≤5';
+  if (minutes <= 10) return '5-10';
+  return '>10';
+}
+
+/** Rótulo PT-BR (UI) de cada faixa de tempo de leitura. */
+export const READING_TIME_BUCKET_LABELS: Record<ReadingTimeBucket, string> = {
+  '≤5': 'Até 5 min',
+  '5-10': '5 a 10 min',
+  '>10': 'Mais de 10 min',
+};
+
 const ABNT_MONTHS = [
   'jan.',
   'fev.',

@@ -37,6 +37,7 @@ export const GET: APIRoute = async () => {
       autor: entry.data.autor,
       ano: String(entry.data.ano),
       tempo: `${entry.data.tempo_leitura_min} min de leitura`,
+      tempoMin: entry.data.tempo_leitura_min,
     });
   }
 
@@ -53,6 +54,7 @@ export const GET: APIRoute = async () => {
       autor: entry.data.autor,
       ano: String(entry.data.ano),
       tempo: `${entry.data.tempo_leitura_min} min de leitura`,
+      tempoMin: entry.data.tempo_leitura_min,
     });
   }
 

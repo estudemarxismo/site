@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { OPEN_SEARCH_EVENT } from './SearchTrigger';
+import { READING_TIME_BUCKET_LABELS, type ReadingTimeBucket } from '../../lib/reading';
 import {
   EMPTY_SEARCH_FILTERS,
   countActiveFilters,
@@ -18,6 +19,8 @@ const EMPTY_OPTIONS: SearchFilterOptions = {
   categoria: [],
   nivel: [],
   autor: [],
+  year: [],
+  readingTime: [],
 };
 
 const QUICK_SUGGESTIONS = ['mercadoria', 'mais-valia', 'fetichismo', 'luta de classes'] as const;
@@ -39,6 +42,8 @@ export function SearchModal({ engineLoader = loadSearchEngine }: Props) {
   const categoriaId = useId();
   const nivelId = useId();
   const autorId = useId();
+  const yearId = useId();
+  const readingTimeId = useId();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -341,10 +346,10 @@ export function SearchModal({ engineLoader = loadSearchEngine }: Props) {
           )}
         </div>
 
-        {/* Filtros multi-eixo: Tipo · Categoria · Nível · Autor */}
+        {/* Filtros multi-eixo: Tipo · Categoria · Nível · Autor · Período · Tempo de leitura */}
         <div
           data-testid="search-filters"
-          className={`mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 ${
+          className={`mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 ${
             mobileFiltersOpen ? 'grid' : 'hidden sm:grid'
           }`}
         >
@@ -431,6 +436,50 @@ export function SearchModal({ engineLoader = loadSearchEngine }: Props) {
               {options.autor.map((val) => (
                 <option key={val} value={val}>
                   {val}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor={yearId}
+              className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--color-ink-muted)]"
+            >
+              Período
+            </label>
+            <select
+              id={yearId}
+              value={filters.year}
+              onChange={(e) => setFilters((prev) => ({ ...prev, year: e.target.value }))}
+              className="h-9 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-2 font-sans text-xs text-[var(--color-ink)]"
+            >
+              <option value="">Todos os anos</option>
+              {options.year.map((val) => (
+                <option key={val} value={val}>
+                  {val}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor={readingTimeId}
+              className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--color-ink-muted)]"
+            >
+              Tempo de leitura
+            </label>
+            <select
+              id={readingTimeId}
+              value={filters.readingTime}
+              onChange={(e) => setFilters((prev) => ({ ...prev, readingTime: e.target.value }))}
+              className="h-9 rounded-sm border border-[color:var(--color-border-strong)] bg-[color:var(--color-bg-elevated)] px-2 font-sans text-xs text-[var(--color-ink)]"
+            >
+              <option value="">Qualquer duração</option>
+              {options.readingTime.map((val) => (
+                <option key={val} value={val}>
+                  {READING_TIME_BUCKET_LABELS[val as ReadingTimeBucket] ?? val}
                 </option>
               ))}
             </select>
@@ -530,6 +579,12 @@ export function SearchModal({ engineLoader = loadSearchEngine }: Props) {
                         <>
                           <span aria-hidden="true">·</span>
                           <span>{item.ano}</span>
+                        </>
+                      )}
+                      {item.tempo && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.tempo}</span>
                         </>
                       )}
                     </div>

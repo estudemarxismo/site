@@ -117,6 +117,32 @@ test.describe('Busca Global Full-Text com Pagefind (⌘K) (#11)', () => {
     );
   });
 
+  test('filtra por Período (ano) e Tempo de leitura combinados via Pagefind JS API', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.keyboard.press('Control+k');
+    const modal = page.getByTestId('search-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAttribute('data-search-engine', 'pagefind');
+
+    const periodo = modal.getByLabel('Período');
+    await expect(periodo.locator('option[value="1867"]')).toHaveCount(1);
+    const tempo = modal.getByLabel('Tempo de leitura');
+    await expect(tempo.locator('option[value=">10"]')).toHaveCount(1);
+
+    await periodo.selectOption('1867');
+    await tempo.selectOption('>10');
+    const results = modal.getByTestId('search-results');
+    await expect(results).toBeVisible();
+    await expect(results).toContainText('O Capital');
+
+    // O ano 1867 só tem um texto, com >10 min → combinar com "5 a 10 min" esvazia
+    await tempo.selectOption('5-10');
+    await expect(modal.getByText(/Nenhum trecho correspondeu/i)).toBeVisible();
+  });
+
   test('mobile 375px: abre busca pelo menu mobile sem overflow horizontal e filtra', async ({
     page,
   }) => {

@@ -1,8 +1,14 @@
+import { READING_TIME_BUCKETS, readingTimeBucket } from './reading';
+
 export interface SearchFilters {
   tipo: string;
   categoria: string;
   nivel: string;
   autor: string;
+  /** Ano de publicação (`pubDate`/`ano`) — filtro Pagefind `year`. */
+  year: string;
+  /** Faixa de tempo de leitura (`≤5` / `5-10` / `>10`) — filtro Pagefind `reading-time`. */
+  readingTime: string;
 }
 
 export const EMPTY_SEARCH_FILTERS: SearchFilters = {
@@ -10,6 +16,8 @@ export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   categoria: '',
   nivel: '',
   autor: '',
+  year: '',
+  readingTime: '',
 };
 
 export interface SearchFilterOptions {
@@ -17,6 +25,8 @@ export interface SearchFilterOptions {
   categoria: string[];
   nivel: string[];
   autor: string[];
+  year: string[];
+  readingTime: string[];
 }
 
 export interface SearchSubResult {
@@ -51,6 +61,8 @@ export interface FallbackSearchRecord {
   autor: string;
   ano?: string;
   tempo?: string;
+  /** Minutos de leitura (base do filtro `reading-time` do fallback). */
+  tempoMin?: number;
 }
 
 export interface SearchEngine {
@@ -121,6 +133,8 @@ export function countActiveFilters(filters: SearchFilters): number {
   if (filters.categoria) count += 1;
   if (filters.nivel) count += 1;
   if (filters.autor) count += 1;
+  if (filters.year) count += 1;
+  if (filters.readingTime) count += 1;
   return count;
 }
 
@@ -134,7 +148,18 @@ export function buildPagefindFilters(filters: SearchFilters): Record<string, str
   if (filters.categoria) out.categoria = [filters.categoria];
   if (filters.nivel) out.nivel = [filters.nivel];
   if (filters.autor) out.autor = [filters.autor];
+  if (filters.year) out.year = [filters.year];
+  if (filters.readingTime) out['reading-time'] = [filters.readingTime];
   return out;
+}
+
+/** Ordena valores de faixa de tempo de leitura pela ordem canônica dos buckets. */
+function compareReadingTimeBuckets(a: string, b: string): number {
+  const order = (val: string) => {
+    const idx = (READING_TIME_BUCKETS as readonly string[]).indexOf(val);
+    return idx === -1 ? READING_TIME_BUCKETS.length : idx;
+  };
+  return order(a) - order(b);
 }
 
 function buildFallbackHighlightedExcerpt(sourceText: string, queryTerms: string[]): string {
@@ -176,11 +201,24 @@ export function extractFilterOptionsFromRecords(
   const uniq = (vals: string[]) =>
     [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
+  const years = [...new Set(records.map((r) => r.ano).filter((v): v is string => Boolean(v)))].sort(
+    (a, b) => Number(b) - Number(a),
+  );
+  const readingTimes = [
+    ...new Set(
+      records
+        .map((r) => (typeof r.tempoMin === 'number' ? readingTimeBucket(r.tempoMin) : ''))
+        .filter(Boolean),
+    ),
+  ].sort(compareReadingTimeBuckets);
+
   return {
     tipo: uniq(records.map((r) => r.tipo)),
     categoria: uniq(records.map((r) => r.categoria)),
     nivel: uniq(records.map((r) => r.nivel)),
     autor: uniq(records.map((r) => r.autor)),
+    year: years,
+    readingTime: readingTimes,
   };
 }
 
@@ -202,6 +240,13 @@ export function searchFallbackRecords(
     if (filters.categoria && record.categoria !== filters.categoria) continue;
     if (filters.nivel && record.nivel !== filters.nivel) continue;
     if (filters.autor && record.autor !== filters.autor) continue;
+    if (filters.year && record.ano !== filters.year) continue;
+    if (
+      filters.readingTime &&
+      (typeof record.tempoMin !== 'number' ||
+        readingTimeBucket(record.tempoMin) !== filters.readingTime)
+    )
+      continue;
 
     const normTitle = normalizePortugueseText(record.title);
     const normSummary = normalizePortugueseText(record.summary);
@@ -289,6 +334,8 @@ export function createPagefindAdapter(pf: PagefindModule): SearchEngine {
         categoria: sortedKeys('categoria'),
         nivel: sortedKeys('nivel'),
         autor: sortedKeys('autor'),
+        year: Object.keys(raw.year ?? {}).sort((a, b) => Number(b) - Number(a)),
+        readingTime: Object.keys(raw['reading-time'] ?? {}).sort(compareReadingTimeBuckets),
       };
     },
     async search(query: string, filters: SearchFilters): Promise<SearchResultItem[]> {
