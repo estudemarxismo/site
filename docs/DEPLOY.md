@@ -115,6 +115,8 @@ automaticamente a versão corrigida.
 
 Status atual: **implementados** por `.github/workflows/preview.yml`.
 
+### Como o preview é gerado
+
 - O modelo anterior (**Workers Builds**) gerava *Preview URLs* por branch/PR automaticamente.
   Como o Workers Builds foi **desconectado pelo dono**, a geração de preview foi reimplementada
   no pipeline de GitHub Actions (decisão do dono, 16/12/2026 — registrada na ADR-0003, CMS:
@@ -145,13 +147,85 @@ comentário no PR com a URL (marcador <!-- preview-url -->)
   (`CLOUDFLARE_*`) **não são expostos a PRs de forks**, portanto previews de fork são pulados
   por segurança (o CI continua rodando normalmente nesse caso).
 - **Concorrência:** `group: preview-pr-<nº do PR>` com `cancel-in-progress: true` — um novo
-  push no mesmo PR cancela o preview anterior, publicando só a versão mais recente.
-- **Versões acumulam no Workers:** cada upload cria uma versão persistente. Elas **não são
-  removidas automaticamente**; a **limpeza é manual** pelo **dashboard Cloudflare →
-  Workers & Pages → `estudemarxismo` → Deployments / Versions** quando o volume incomodar.
+  push no mesmo PR cancela a run de preview anterior, publicando só a versão mais recente.
 - Pin exato do `wrangler@4.174.0` (mesma política de pin do deploy de produção, §1).
 - O **preview não substitui o CI**: o PR continua executando `ci.yml` (e2e + Lighthouse) em
   paralelo. A revisão combina leitura do código, CI verde e a URL de preview.
+
+### Classificação de segurança: **link "unlisted", não "secreto"**
+
+O preview **não é protegido por credencial**: quem tem a URL abre o site, **sem login** (medido
+em 16/12/2026 — a URL de versão responde `200 OK` sem autenticação). A única barreira é a **não
+divulgação** do endereço: ele aparece no comentário automático do PR do repositório **privado**
+`estudemarxismo/site` e nos **e-mails de notificação** que o GitHub dispara para quem já tem acesso
+ao repositório. Isso classifica o preview como **link *unlisted*** — segurança por obscuridade,
+**não** por autenticação.
+
+| O preview **é** | O preview **não é** |
+| :--- | :--- |
+| Ambiente de **layout e QA** — renderização real do build daquele PR | Área autenticada / protegida por login |
+| Acessível a **quem tem a URL** (time, e-mails de notificação, quem receber o link) | Conteúdo "secreto" — qualquer portador da URL abre |
+| Não indexável (ver *Mitigações presentes*) | Publicação — nada do preview é promovido a produção |
+
+**Regra de ouro:** links de preview **não saem de canais internos** — comentário de PR, e-mail de
+notificação do GitHub e chat privado do time. **Não** repassar a terceiros, clientes, grupos
+públicos ou redes sociais, e **não** citar a URL em issue/comentário de repositório público.
+
+### Mitigações presentes
+
+- **`noindex` automático da Cloudflare:** as URLs de versão
+  (`<hash>-estudemarxismo.pspontes.workers.dev`) recebem `X-Robots-Tag: noindex` da própria
+  Cloudflare, portanto **não são indexáveis** por buscadores mesmo que o link escape.
+  (Verificado em 16/12/2026: `curl -sI` na URL de versão devolve `200` **com**
+  `X-Robots-Tag: noindex`.)
+- **Repositório privado:** a URL só é publicada no comentário automático do PR — e nos e-mails de
+  notificação derivados dele —, nunca em canal público.
+- **Sem promoção a produção:** `wrangler versions upload` cria uma versão **não promovida**;
+  um preview quebrado ou desatualizado não afeta o site público (§1).
+- **Guard anti-fork:** PRs de forks não geram preview, evitando publicar build de código não
+  confiável.
+
+**Limite conhecido — versões acumulam e URLs ficam vivas:** cada upload deixa uma versão
+persistente no Workers, e a URL de uma versão **continua respondendo `200` até a versão ser
+apagada** — a limpeza é **manual** (dashboard Cloudflare → Workers & Pages → `estudemarxismo` →
+Deployments / Versions). O `cancel-in-progress` só cancela runs em andamento, **não** apaga versões
+já enviadas: previews antigos permanecem acessíveis por link depois do merge ou do fechamento do PR.
+
+### Regra editorial — conteúdo **não publicado**
+
+PRs abertos pelo fluxo editorial do CMS carregam **rascunhos ainda não publicados**. Enquanto o PR
+está aberto, o preview **expõe o draft inteiro por link**. Portanto:
+
+- Trate todo preview com conteúdo não publicado como **confidencial-de-time** — a classificação
+  *unlisted* vale com peso máximo aqui.
+- A **revisão editorial do conteúdo** (direitos autorais, fidelidade ao original, adequação) é feita
+  por **revisor autenticado dentro do fluxo do CMS** — **não** pelo preview. O preview serve para
+  **layout, navegação e QA visual**, não como canal de aprovação editorial.
+- Ao decidir sobre um rascunho sensível, lembre que o link já pode ter circulado em e-mails de
+  notificação — fechar o PR **não** invalida as URLs de versão já publicadas.
+
+### Domínio `workers.dev` de produção (risco ~0)
+
+Além do domínio próprio, a produção também responde em
+`https://estudemarxismo.pspontes.workers.dev` (verificado em 16/12/2026: `200 OK` sem
+autenticação). **Não é vazamento:** o conteúdo servido ali é o **site público**, com `canonical`
+apontando para `estudemarxismo.com.br` — nada de rascunho, sem impacto de SEO relevante. O risco é
+**~0**; o alias existe porque é o mesmo subdomínio `workers.dev` usado pelas URLs de versão dos
+previews.
+
+### Estado futuro — previews protegidos por **Cloudflare Access**
+
+Planejado na issue do PM
+[`estudemarxismo/site#50`](https://github.com/estudemarxismo/site/issues/50) —
+*"[Security] Previews de PR acessíveis por link público — conteúdo em rascunho exposto; proteger
+com Cloudflare Access"*:
+
+- previews passam a ser servidos em **`*.preview.estudemarxismo.com.br`** e protegidos por
+  **Cloudflare Access** (login obrigatório, o mesmo modelo Zero Trust já usado no painel do CMS);
+- o subdomínio **`workers.dev` não suporta Cloudflare Access** — por isso é necessário um domínio
+  próprio para os previews **antes** de aplicar a proteção.
+
+**Até a issue ser concluída, valem a classificação *unlisted* e as regras editoriais acima.**
 
 ---
 
