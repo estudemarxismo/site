@@ -35,6 +35,7 @@ plataforma estiver em beta — ver
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **Paridade de schemas site ↔ CMS (`#37`, Fase 5.3):** `authorRefSchema.nome` passa a aplicar `.trim()` também no site. O schema é reexportado de `@estudemarxismo/shared@1.0.1` (`src/lib/content-schemas.ts`), que já reconciliava o lado mais estrito; uma **trava de paridade no CI** (`tests/unit/author-ref-parity.test.ts` + golden cases em `tests/unit/fixtures/author-ref-parity.cases.json`) garante que site e CMS não voltem a divergir.
 - Notas de release passam a ser geradas dos **commits reais** (`Conventional Commits`, agrupados por tipo) via `--notes-file`, substituindo `--generate-notes` (que dependia de PRs mergeados e saía vazio neste repositório de commits diretos) (`scripts/gen-release-notes.sh`).
 
 ### Fixed

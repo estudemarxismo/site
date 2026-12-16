@@ -1,0 +1,62 @@
+{
+  "$comment": "Golden de paridade de schemas site <-> CMS (authorRefSchema) — Issue site #37 / Fase 5.3. Estes casos espelham o comportamento esperado do par CMS (Etapa 0.1). A trava em tests/unit/author-ref-parity.test.ts roda o schema do SITE contra estes casos; qualquer divergência quebra o CI.",
+  "contrato": "authorRefSchema",
+  "fonteCanonica": "estudemarxismo/schemas :: src/content-schemas.ts:69 — nome: z.string().trim().min(2, 'Informe o nome do autor (mín. 2 caracteres).')",
+  "consumidoPor": [
+    "estudemarxismo/site :: tests/unit/author-ref-parity.test.ts",
+    "estudemarxismo/cms :: par Etapa 0.1"
+  ],
+  "casos": [
+    {
+      "id": "nome-valido",
+      "descricao": "Nome válido, sem espaços extras — passa e é preservado.",
+      "input": { "nome": "Karl Marx", "slug": "karl-marx" },
+      "esperado": { "sucesso": true, "nome": "Karl Marx" }
+    },
+    {
+      "id": "nome-com-espacos-nas-bordas",
+      "descricao": "Espaços antes/depois são removidos por .trim() (divergência histórica CMS×site reconciliada).",
+      "input": { "nome": "  Karl Marx  ", "slug": "karl-marx" },
+      "esperado": { "sucesso": true, "nome": "Karl Marx" }
+    },
+    {
+      "id": "nome-so-espacos",
+      "descricao": "Apenas espaços: .trim() esvazia o valor e a regra min(2) reprova.",
+      "input": { "nome": "     ", "slug": "karl-marx" },
+      "esperado": {
+        "sucesso": false,
+        "path": ["nome"],
+        "code": "too_small",
+        "mensagem": "Informe o nome do autor (mín. 2 caracteres)."
+      }
+    },
+    {
+      "id": "nome-vazio",
+      "descricao": "Nome vazio reprova pela regra min(2).",
+      "input": { "nome": "", "slug": "karl-marx" },
+      "esperado": {
+        "sucesso": false,
+        "path": ["nome"],
+        "code": "too_small",
+        "mensagem": "Informe o nome do autor (mín. 2 caracteres)."
+      }
+    },
+    {
+      "id": "nome-1-caractere-apos-trim",
+      "descricao": "Um único caractere após o trim reprova (min 2) — o trim ocorre ANTES da validação de tamanho.",
+      "input": { "nome": "  A  ", "slug": "a" },
+      "esperado": {
+        "sucesso": false,
+        "path": ["nome"],
+        "code": "too_small",
+        "mensagem": "Informe o nome do autor (mín. 2 caracteres)."
+      }
+    },
+    {
+      "id": "nome-acentuado-com-espacos",
+      "descricao": "Nomes acentuados seguem a mesma regra de trim e tamanho.",
+      "input": { "nome": "  Ruy Mauro Marini ", "slug": "ruy-mauro-marini" },
+      "esperado": { "sucesso": true, "nome": "Ruy Mauro Marini" }
+    }
+  ]
+}
