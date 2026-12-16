@@ -65,6 +65,7 @@ npm run test:e2e  # Suíte E2E + acessibilidade WCAG 2.2 (Playwright + axe-core)
 - **Versões estáveis & LTS:** cooldown mínimo de **7 dias** para minor/patch e **90 dias** para novos majors, pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`), Dependabot com cooldown e verificação da cadeia de suprimentos no CI (`npm audit` + `npm audit signatures`).
 - **Testes obrigatórios pré-commit:** todo código deve passar por `npm run lint`, `npx astro check` e `npm test` via Husky `pre-commit`, além de 100% da suíte E2E/`axe-core` no CI.
 - **Privacidade by Design (LGPD & GDPR):** sem área de membros ou login, zero cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade*. Progresso de estudo, grifos, anotações e preferências ficam **100% no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup e limpeza em 1 clique.
+- **Changelog & Releases:** todo PR de `feat`/`fix` atualiza a seção `[Unreleased]` de [`CHANGELOG.md`](CHANGELOG.md); as releases são cortadas por tag anotada `v0.y.z` + notas automáticas via `.github/workflows/cut-release.yml` (ver [`CONTRIBUTING.md`](CONTRIBUTING.md#3-política-de-changelog-e-releases)).
 
 Detalhes completos em [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md).
 
@@ -74,6 +75,8 @@ Detalhes completos em [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSO
 
 | Documento | Descrição |
 |---|---|
+| [`CHANGELOG.md`](CHANGELOG.md) | **Histórico de versões** (Keep a Changelog + SemVer `v0.y.z`) com marcos das fases e seção `[Unreleased]` |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guia de contribuição editorial e técnica, incluindo a **política de Changelog e Releases** |
 | [`docs/PRD_PRODUTO.md`](docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz **MVP (v1) vs. v2** e rastreabilidade com Issues |
 | [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) | Política de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
 | [`docs/DESIGN_DIRECTION.md`](docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, motion e regras técnicas |

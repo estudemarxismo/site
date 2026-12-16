@@ -1,0 +1,216 @@
+# Changelog — estudemarxismo.com.br (Atlas Dialético)
+
+Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
+
+O formato segue o **[Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)** e o
+**[Versionamento Semântico](https://semver.org/lang/pt-BR/)** (`v0.y.z` enquanto a
+plataforma estiver em beta — ver
+[`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md)).
+
+**Como ler este arquivo**
+
+- Cada marco histórico é rastreável ao histórico do Git (`git log`); os hashes curtos
+  entre parênteses apontam para os commits correspondentes em
+  [`estudemarxismo/site`](https://github.com/estudemarxismo/site).
+- A seção **[Unreleased]** concentra o que ainda não foi versionado. Todo Pull Request
+  de `feat`/`fix` deve adicionar a sua linha ali (ver
+  [`CONTRIBUTING.md`](CONTRIBUTING.md#política-de-changelog-e-releases)).
+- As **Releases** (`v0.y.z`) são criadas por tag anotada + notas geradas
+  automaticamente via `.github/workflows/cut-release.yml`
+  (`gh release create --generate-notes`).
+
+---
+
+## [Unreleased]
+
+> Preparado para receber as mudanças ainda não versionadas. Ao cortar a próxima
+> release (`v0.y.z`), este bloco é consolidado e a Release é criada pelo workflow
+> `cut-release.yml` (notas automáticas a partir dos commits).
+
+### Added
+
+<!-- Novas funcionalidades. -->
+
+### Changed
+
+<!-- Mudanças em funcionalidades existentes. -->
+
+### Fixed
+
+<!-- Correções de bugs. -->
+
+### Security
+
+<!-- Correções de vulnerabilidade / endurecimento. -->
+
+### Removed
+
+<!-- Funcionalidades removidas ou descontinuadas. -->
+
+---
+
+## Histórico
+
+> Consolidação curada do histórico real do repositório (64 commits iniciais,
+> 2026-12-12 → 2026-12-16). Todo item abaixo deriva de um commit rastreável.
+
+### Fase 0 — Pesquisa, Governança & Documentação — 2026-12-12
+
+Primeira semente do projeto: PRD, políticas de governança e direção de design.
+(9 commits)
+
+#### Added
+- Documentação base v2.1 (identidade **Atlas Dialético**) e mockups conceituais (`f8210c7`).
+- PRD oficial do produto, com matriz **MVP (v1) vs. v2** a partir da entrevista de negócio (`ab1f901`).
+- Política de versões estáveis/LTS e ajuste da stack (TS 6, Motion 14, Node 26 LTS, Workers Static Assets) (`85664ed`).
+- Política de testes obrigatórios e gate pré-commit (Vitest, Playwright, Husky) (`ef28d0f`).
+- Arquitetura de trilhas por perfil e grafo de conhecimento estilo Obsidian (`82721ff`).
+- Etapa obrigatória de Design UI em Figma/FigCraft (**Fase 1.5**) antes da UI em código (`ccf0908`).
+
+#### Changed
+- Registro da regra de sincronização obrigatória com o GitHub a cada commit (`76264ad`).
+
+#### Security
+- Política de privacidade LGPD/GDPR e progresso de estudo *local-first* (`34ee6a2`).
+
+#### Removed
+- *(nada)*
+
+#### Fixed
+- *(nada)*
+
+---
+
+### Fase 1.5 — Design UI em Figma / FigCraft (Pré-código) — 2026-12-12
+
+Sistema visual completo, telas e sign-off antes de escrever a primeira linha de UI.
+(7 commits)
+
+#### Added
+- Design System no FigCraft: 54 variáveis, Text Styles e biblioteca ISOTYPE (`cdbb1e5`).
+- 6 telas Desktop 1440px (Home, Leitura, Foco, Trilhas, Grafo, Timeline/ISOTYPE/Busca) (`ac90135`).
+- Telas institucionais (`/sobre`, `/apoie`, `/privacidade`, `/estudantes/faq`) na página Desktop (`5277758`).
+- Telas Mobile 375px, Tablet 768px e card de Handoff/Sign-Off (`9692768`).
+- Handoff oficial, lições aprendidas e **Sign-Off** da Fase 1.5 (`9e0ba6e`).
+
+#### Changed
+- Eliminação do branco puro (`#ffffff`) nos tokens, docs e FigCraft (v2.2.1) (`740d2dd`).
+- Rótulo de navegação `Atlas` → `Início` nas telas Desktop (`4f9d700`).
+
+---
+
+### Fase 1 — Fundação Técnica & Design System — 2026-12-12 → 2026-12-13
+
+Scaffold da stack, design system em código, CI/CD e encerramento da fase.
+(7 commits)
+
+#### Added
+- Scaffold **Astro 7.4 LTS**, Tailwind 4.3, React 19.3, Motion 14, ESLint 10, Vitest, Playwright e Husky (`9f08177`).
+- Fontes OFL `woff2` *self-hosted*, tokens v2.2.1 (3 temas + 6 categorias), `prose.css`, anti-FOUC e testes (`0668fc4`).
+- Cloudflare Workers Static Assets, `_headers`, `/manutencao`, `/404`, GitHub Actions CI (*SHA-pinned*) e Dependabot (`147d9a8`).
+- Handoff oficial, lições aprendidas e encerramento da Fase 1 (`5f76b50`).
+
+#### Changed
+- Troca do termo editorial `prancha` por `acervo` na página 404 e teste E2E (`4182276`).
+- Checagem TCP da porta 4321 em `127.0.0.1` no `webServer` do Playwright (`a300c47`).
+
+#### Fixed
+- Remoção de *preloads* redundantes que geravam *warning* no console e aplicação de Fraunces/Source Serif 4 na Home (`faf0f01`).
+
+---
+
+### Fase 2 — Experiência Atlas Dialético (Core Visual & Leitura) — 2026-12-13
+
+Marca, Home em acordeão espacial, folha de leitura longa e ferramentas de leitura.
+(15 commits)
+
+#### Added
+- Favicon SVG editorial adaptável ao tema + teste unitário (`4600179`).
+- Kit de marca SVG oficial (2B horizontal, 3A empilhada, símbolo) e componente `BrandLogo` (`18ee1c3`).
+- Home: header global, acordeão espacial de 6 seções, mini-cadeia conceitual e faixa de trilhas (`9f25f0c`).
+- Leitura longa: régua cronológica, minimapa, ABNT, *tooltips* e notas (`2a5a104`).
+- Leitura: **modo foco**, **lanterna** (`L`), controle tipográfico, temas sincronizados e ocultação da barra (`956b8e5`).
+- Glossário crítico *inline* (`?`), notas de rodapé em popup (`@floating-ui/react`) e *bottom sheet* mobile (`4f2a6e2`).
+- Diagramas **ISOTYPE** interativos/tela cheia, `VideoCard` *click-to-load*, recursos externos e impressão limpa (`44b96f1`).
+- *View transitions* sem *flash* (`html.sepia`), barra mobile, menu *auto-close* e matriz responsiva (`96e853c`).
+- Opção A (encaixe E+M rotacionado 90°) aplicada ao `favicon.svg` (`8b51869`).
+
+#### Changed
+- Refinamentos da Home: footer, fechar seção, *hover*, memória da última seção e *chips* coloridos no mobile (`098dc4b`).
+- Handoff de encerramento da Fase 2 (lições aprendidas e próximos passos) (`e1c770f`).
+
+#### Fixed
+- Unificação da fonte IBM Plex Sans entre `ESTUDE` e `MARXISMO` na logo empilhada (`17e6a38`).
+- Igualação do peso **700 (bold)** em `ESTUDE` e `MARXISMO` na logo empilhada (`8bd38e3`).
+- Atualização do `actions/checkout` (v7.0.1) para suporte **SHA-256** e `setup-node` (v7.2.0) (`af33409`).
+- Registro da descoberta e correção do CI SHA-256 no handoff da Fase 2 (`c9c5d3e`).
+
+---
+
+### Fase 3 — Ferramentas de Estudo, Conteúdo Piloto & Busca — 2026-12-13 → 2026-12-14
+
+Content Collections, busca, linha do tempo, progresso *local-first* e acervo piloto.
+(10 commits)
+
+#### Added
+- *Content collections* Zod (`#10`), grafo/*backlinks*, índices multi-eixo e botão "voltar ao topo" (`0f0ef5e`).
+- Busca *full-text* **Pagefind** (`⌘K`/`Ctrl+K`) com filtros (`#11`), *scroll* por setas e acordeão *SSR-safe* (`d7bfc51`).
+- **Linha do Tempo Dialética** e Explorador ISOTYPE (`#12`) (`ba5dafb`).
+- Progresso *local-first*, anotações offline, texto original e privacidade (`#13`) (`1fe2e33`).
+- Acervo piloto, trilhas com *quiz*, glossário e páginas institucionais (`#14`) (`57958b2`).
+- Trilhas interativas, diagnóstico e **mapa 3D do conhecimento** (`#21`) (`a255245`).
+- Player de voz/áudio, **PWA offline** e **feed RSS** (`#23`) (`9028b07`).
+- Mini-grafo dinâmico por categoria na Home, grade técnica sutil e ajustes de tema/seleção (`4ebe2ce`).
+
+#### Changed
+- Renomeação da "Linha do Tempo" para **Síntese Visual** e melhoria da interação direta no SVG (`#12`) (`d207608`).
+- Handoff de encerramento da Fase 3 e atualização do README (`1be22a4`).
+
+---
+
+### Fase 4 — Acessibilidade, SEO, i18n & Lançamento Beta — 2026-12-14
+
+Auditoria WCAG, SEO acadêmico, pipeline de deploy e entrada em **soft beta**.
+(5 commits)
+
+#### Added
+- Auditoria **WCAG 2.2 AA**, privacidade LGPD/GDPR e **Lighthouse CI** (`#15`) (`a2400b8`).
+- SEO: `sitemap`, `robots.txt`, **JSON-LD**, **Open Graph 1200×630** e estrutura **i18n** (`#16`) (`1cbb711`).
+- Pipeline de deploy **Cloudflare Workers**, CSP + Web Analytics, `/apoie/` e checklist beta (`#17`) (`90ec2c3`).
+
+#### Fixed
+- Uso do `wrangler@4` direto com *secrets* Cloudflare (`#17`) (`b82133b`).
+- Handoff de encerramento da Fase 4 e atualização do README (`d2dd3b1`).
+
+---
+
+### Fase 5 — Manutenção, Schemas Compartilhados & CI — 2026-12-14 → 2026-12-16
+
+Pós-beta: guias operacionais, contratos de conteúdo compartilhados e endurecimento do CI.
+(11 commits)
+
+#### Added
+- Guias de escritores/editores e webmaster em Markdown e PDF (`#30`, `#31`) (`a25fbc4`).
+- **Soft Delete** (`arquivado`/`excluido`) e múltiplos autores (`autores[]`) nos schemas (`951fce2`).
+- `docs/DEPLOY.md` e unificação do modelo de deploy em GitHub Actions, com `wrangler` pinado em `4.174.0` (`#47`) (`0868997`).
+- Preview de PR via `wrangler versions upload`, com URL comentada automaticamente no PR (`#47`) (`2d4aa63`).
+
+#### Changed
+- Migração de referências do repositório para `estudemarxismo/site` (`7c4f950`).
+- Restrição da regra de manutenção por *hostname* e inclusão de `/brand/` (`38377b4`).
+- Renomeação da pasta `Docs/` → `docs/` e atualização de referências (`#44`) (`d7d9e30`).
+- Consumo de `@estudemarxismo/shared@1.0.0` e emenda da POLITICA §4 com guard de zod único (`#45`) (`58d2d8c`).
+- Autenticação do `npm ci` no **GitHub Packages** (`NODE_AUTH_TOKEN` + `packages:read`) no CI e no deploy (`#45`) (`fc24032`).
+- *Bump* de `@estudemarxismo/shared` para `1.0.1` e alinhamento do teste de `normalizeContentSlug` multi-locale (`#58`) (`0c60d61`).
+
+#### Security
+- Guard de versão idêntica do `@estudemarxismo/shared` entre os consumidores no CI (`#63`) (`04a8684`).
+
+---
+
+<!--
+  Convenções de manutenção:
+  - Não reescreva entradas antigas; adicione novas linhas em [Unreleased].
+  - Ordem das categorias: Added, Changed, Deprecated, Removed, Fixed, Security.
+  - Escreva no imperativo/curto e, quando útil, cite a Issue (`#NN`).
+-->

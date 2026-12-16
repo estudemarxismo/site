@@ -45,3 +45,20 @@ npm run build
 ```
 
 Os testes de integridade validam automaticamente todos os schemas Zod, licenças/créditos MIA, referências entre slugs (`pre_requisitos`, `conceitos_chave`, `relacionados`, `etapas`) e ausência de ciclos em `pre_requisitos`.
+
+---
+
+## 3. Política de Changelog e Releases
+
+O arquivo [`CHANGELOG.md`](CHANGELOG.md) segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/) no formato **`v0.y.z`** enquanto estiver em beta.
+
+- **Todo Pull Request de `feat` ou `fix` deve adicionar a sua linha na seção `[Unreleased]` do `CHANGELOG.md`**, citando a Issue quando fizer sentido (ex.: `#48`). Mudanças em `docs`, `chore` e `ci` são bem-vindas, mas opcionais.
+- **Categorias:** `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` (nesta ordem). Escreva no imperativo, curto e objetivo.
+- **Releases:** são criadas por **tag anotada `v0.y.z`** + Release no GitHub, com **notas geradas automaticamente** a partir dos commits (Conventional Commits). O corte é manual, feito pelo workflow [`.github/workflows/cut-release.yml`](.github/workflows/cut-release.yml):
+
+  ```bash
+  gh workflow run cut-release.yml -f bump=minor   # v0.y.z → próxima minor
+  gh workflow run cut-release.yml -f bump=patch   # v0.y.z → próxima patch
+  ```
+
+- **Não** edite manualmente o histórico já publicado; ao cortar uma release, o bloco `[Unreleased]` é consolidado e o workflow cuida da tag e das notas.
