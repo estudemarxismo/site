@@ -26,6 +26,8 @@
 
 > **Regra de Arquitetura CSS (Tailwind 4):** Os 3 temas são controlados por classe no `<html>` (`default` = Claro/Papel, `.dark` = Arquivo Escuro, `.sepia` = Sépia) via `@custom-variant`. **Nunca** inverta escalas numéricas base dentro de `.dark`; altere apenas tokens semânticos (`--color-bg`, `--color-ink`, `--color-accent`, etc.) para evitar o bug de dupla inversão.
 
+> **Verificação automatizada dos contrastes (issue #41):** as razões `X.XX:1 (AA/AAA)` das tabelas abaixo e do `design-tokens.json` são strings **manuais** e podem mentir. O teste `tests/unit/design-tokens-contrast.test.ts` **recomputa** cada razão a partir dos valores de cor reais do `src/styles/global.css` (variáveis por tema), usando a fórmula oficial WCAG 2.x (luminância relativa sRGB) e exigindo coincidência em ±0.1; também garante os pisos AA (≥4.5 texto normal, ≥3.0 texto grande/UI). Ao mudar qualquer cor, o teste falha com o token, a razão documentada e a recomputada. Sem dependência nova (conversão hex/rgb/hsl/oklch→sRGB implementada no próprio teste).
+
 ### 2.1 Os 3 Temas de Leitura
 
 #### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro)
