@@ -4,7 +4,7 @@
 - **Fase encerrada:** `Fase 1 — Fundação Técnica & Design System` (Milestone `#2` — **CLOSED**)
 - **Data de conclusão:** 13/12/2026
 - **Aprovado por:** Pedro Pontes (`opedropontes`)
-- **Handoff anterior consultado:** [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
+- **Handoff anterior consultado:** [`docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
 - **Issues concluídas:** `#1` (Done), `#2` (Done), `#3` (Done)
 - **Commits de referência:** `9f08177`, `a300c47`, `0668fc4`, `faf0f01`, `147d9a8`, `4182276`
 
@@ -33,7 +33,7 @@
 - [`public/_headers`](../../public/_headers): `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, CSP estrito (`youtube-nocookie.com` apenas em `frame-src`) e cache `immutable` para `/_astro/*` e `/fonts/*`.
 - [`src/pages/manutencao.astro`](../../src/pages/manutencao.astro) (`/manutencao`, `noindex, nofollow`, pronto para Cloudflare Redirect Rule `302` em 1 clique — Opção 1) e [`src/pages/404.astro`](../../src/pages/404.astro).
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) (`permissions: contents: read`, actions pinadas por SHA completo de 40 caracteres) e [`.github/dependabot.yml`](../../.github/dependabot.yml) (`cooldown`: `7d` minor/patch, `90d` major).
-- [`Docs/DEPLOY_CLOUDFLARE.md`](../DEPLOY_CLOUDFLARE.md): guia de conexão ao Workers Builds + interruptor de manutenção em 1 clique.
+- [`docs/DEPLOY_CLOUDFLARE.md`](../DEPLOY_CLOUDFLARE.md): guia de conexão ao Workers Builds + interruptor de manutenção em 1 clique.
 - **Suíte de testes atual:** `15/15` testes unitários (4 arquivos) + `4/4` testes E2E Playwright com `axe-core` (0 violações `critical`/`serious`, 0 requisições 404 em fontes).
 
 ---

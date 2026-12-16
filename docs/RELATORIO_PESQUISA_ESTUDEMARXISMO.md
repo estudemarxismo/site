@@ -170,7 +170,7 @@ revisao_direitos_autorais: true
 ### 3.2 Decisão: **Astro 7.4.x + Tailwind CSS 4.3.x + React 19.3 Islands (`@astrojs/react`) + Motion 14 (`motion/react`) + TypeScript 6.0**
 
 > **Nota sobre Starlight:** Avaliado inicialmente, mas **descartado** para o site principal por engessar o design autoral **Atlas Dialético**. Toda a estrutura editorial usa layouts customizados (`AtlasLayout` / `ReadingLayout`) com Content Collections (`astro/zod`) e View Transitions nativas.
-> **Nota sobre versões estáveis/LTS:** Segue rigorosamente [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) (Node 26 LTS, Astro 7.4.14, TS 6.0.3 por compatibilidade com tooling, Motion 14.14.x pelo cooldown de 90 dias).
+> **Nota sobre versões estáveis/LTS:** Segue rigorosamente [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) (Node 26 LTS, Astro 7.4.14, TS 6.0.3 por compatibilidade com tooling, Motion 14.14.x pelo cooldown de 90 dias).
 
 **Justificativa:**
 1. **Content Collections** = schema validation (`astro/zod`) para metadados consistentes em milhares de textos

@@ -2,8 +2,8 @@
 
 **Versão:** 1.0 | **Data:** 12/12/2026 | **Status:** Aprovado via entrevista de negócio  
 **Repositório:** `https://github.com/estudemarxismo/site`  
-**Identidade Visual:** **Atlas Dialético** ([`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md))  
-**Políticas Obrigatórias:** Versões Estáveis/LTS, Testes Pré-Commit, Privacidade LGPD/GDPR & Curadoria `marxists.org` ([`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
+**Identidade Visual:** **Atlas Dialético** ([`docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md))  
+**Políticas Obrigatórias:** Versões Estáveis/LTS, Testes Pré-Commit, Privacidade LGPD/GDPR & Curadoria `marxists.org` ([`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
 
 ---
 
@@ -79,7 +79,7 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 
 ## 4. Requisitos Não-Funcionais Obrigatórios (Guardrails)
 
-1. **Segurança & Versões Estáveis/LTS:** apenas linhas estáveis/LTS (Node 26 LTS, Astro `7.4.14`, TS `6.0.3`, React `19.3.1`, Motion `14.14.0`, Tailwind `4.3.5`, Vitest `5.1.2`, Playwright `1.65.2`), cooldown `7d`/`90d`, pinagem exata e `Cloudflare Workers (Static Assets)` — ver [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md).
+1. **Segurança & Versões Estáveis/LTS:** apenas linhas estáveis/LTS (Node 26 LTS, Astro `7.4.14`, TS `6.0.3`, React `19.3.1`, Motion `14.14.0`, Tailwind `4.3.5`, Vitest `5.1.2`, Playwright `1.65.2`), cooldown `7d`/`90d`, pinagem exata e `Cloudflare Workers (Static Assets)` — ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md).
 2. **Testes Obrigatórios & Gate Pré-Commit:** todo código implementado deve ter testes automatizados (`Vitest` + `Testing Library` + `Playwright`) e passar em `npm run lint`, `npx astro check` e `npm test` antes de qualquer commit (`Husky pre-commit`), seguido de `git push` imediato.
 3. **Privacidade by Design (LGPD & GDPR):** zero área de membros/login, zero cookies de rastreamento, fontes 100% self-hosted, *click-to-load facade* em vídeos externos e Cloudflare Web Analytics sem cookies.
 4. **Acessibilidade & Performance:** WCAG 2.2 AA (AAA no texto corrido dos 3 temas), navegação 100% por teclado, `prefers-reduced-motion`, LCP < 2.0s, CLS < 0.05 e INP < 100ms.

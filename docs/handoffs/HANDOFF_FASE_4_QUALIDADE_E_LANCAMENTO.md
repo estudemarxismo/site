@@ -5,10 +5,10 @@
 - **Data de conclusão:** 14/12/2026
 - **Aprovado por:** Pedro Pontes (`opedropontes`)
 - **Handoffs anteriores consultados:**
-  - [`Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](HANDOFF_FASE_1_FUNDACAO_TECNICA.md)
-  - [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
-  - [`Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](HANDOFF_FASE_2_CORE_VISUAL.md)
-  - [`Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md)
+  - [`docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](HANDOFF_FASE_1_FUNDACAO_TECNICA.md)
+  - [`docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
+  - [`docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](HANDOFF_FASE_2_CORE_VISUAL.md)
+  - [`docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md)
 - **Issues concluídas na Fase 4:** `#15` (Done), `#16` (Done), `#17` (Done)
 - **Commits de referência:** `a2400b8`, `1cbb711`, `90ec2c3`, `b82133b`
 
@@ -44,7 +44,7 @@
 - [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml): deploy automático para **Cloudflare Workers Static Assets** via `npx --yes wrangler@4 deploy`, condicionado a `workflow_run` após conclusão `success` de `CI — Qualidade, Segurança e Testes` na `main` (e `workflow_dispatch`), validado com sucesso na run `#49381911210` (`https://estudemarxismo.pspontes.workers.dev` + Custom Domain `https://estudemarxismo.com.br`).
 - **Cloudflare Web Analytics & CSP:** ativado monitoramento agregado sem cookies (Zone Analytics na borda + Web Analytics automático na Cloudflare), com suporte opcional a `PUBLIC_CF_WEB_ANALYTICS_TOKEN` em [`BaseLayout.astro`](../../src/layouts/BaseLayout.astro) e liberação de `https://static.cloudflareinsights.com` / `https://cloudflareinsights.com` em [`public/_headers`](../../public/_headers).
 - [`src/pages/apoie/index.astro`](../../src/pages/apoie/index.astro): seção transparente de sustentabilidade com **Associação Solidária (OpenCollective com livro aberto)** e **Apoio Pontual via Pix direto sem intermediários**, preservando 100% do acesso gratuito.
-- [`Docs/CHECKLIST_LANCAMENTO_BETA.md`](../CHECKLIST_LANCAMENTO_BETA.md): guia operacional completo de lançamento, SSL Full (strict), Web Analytics, Google Search Console, Bing Webmaster Tools e roteiro para sessão com leitores piloto.
+- [`docs/CHECKLIST_LANCAMENTO_BETA.md`](../CHECKLIST_LANCAMENTO_BETA.md): guia operacional completo de lançamento, SSL Full (strict), Web Analytics, Google Search Console, Bing Webmaster Tools e roteiro para sessão com leitores piloto.
 
 ### Estado Final da Suíte de Qualidade (MVP v1 em Produção)
 - **`npm run lint`:** 0 erros, 0 avisos

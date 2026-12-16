@@ -4,13 +4,13 @@ import { chromium } from '@playwright/test';
 
 const GUIDES = [
   {
-    input: 'Docs/GUIA_ESCRITORES_E_EDITORES.md',
-    output: 'Docs/GUIA_ESCRITORES_E_EDITORES.pdf',
+    input: 'docs/GUIA_ESCRITORES_E_EDITORES.md',
+    output: 'docs/GUIA_ESCRITORES_E_EDITORES.pdf',
     footerTitle: 'Estude Marxismo — Guia de Uso para Escritores e Editores',
   },
   {
-    input: 'Docs/GUIA_WEBMASTER.md',
-    output: 'Docs/GUIA_WEBMASTER.pdf',
+    input: 'docs/GUIA_WEBMASTER.md',
+    output: 'docs/GUIA_WEBMASTER.pdf',
     footerTitle: 'Estude Marxismo — Guia de Administração para o Webmaster',
   },
 ];

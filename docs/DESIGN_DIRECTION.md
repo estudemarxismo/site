@@ -3,7 +3,7 @@
 **Versão:** 2.2 (Atlas Dialético — Política Estável/LTS) | **Data:** Dezembro 2026 | **Status:** Oficializado para Fase 1 (Implementação)  
 **Stack:** Astro 7.4.x + Tailwind CSS 4.3.x (CSS-first) + React 19.3 Islands (`@astrojs/react`) + Motion 14 (`motion/react`) + TypeScript 6.0 + Node 26 LTS + Astro View Transitions  
 **Identidade Visual Autoral:** **Atlas Dialético** *(Cartografia de Ideias, Grid Editorial Suíço e linguagem visual ISOTYPE inspirada em Otto Neurath — com o rigor de acabamento e ritmo de motion inspirados em [mosbyfiles.com](https://www.mosbyfiles.com/), sem copiar a metáfora de pastas/fichário)*  
-**Fonte Canônica de Tokens:** [`design-tokens.json`](./design-tokens.json) | **Mockups Aprovados:** [`Docs/mockups/`](./mockups/)
+**Fonte Canônica de Tokens:** [`design-tokens.json`](./design-tokens.json) | **Mockups Aprovados:** [`docs/mockups/`](./mockups/)
 
 ---
 
@@ -112,7 +112,7 @@ Inspirado no forte contraste de vozes do `mosbyfiles.com`, todas as fontes são 
 
 ## 4. Arquitetura Visual & Layouts ("Atlas Dialético")
 
-Referências visuais aprovadas em [`Docs/mockups/`](./mockups/):
+Referências visuais aprovadas em [`docs/mockups/`](./mockups/):
 - Conceito geral: [`01-atlas-dialetico-conceito.jpg`](./mockups/01-atlas-dialetico-conceito.jpg)
 - Home Modo Escuro + Grafo: [`02-home-modo-escuro-grafo.jpg`](./mockups/02-home-modo-escuro-grafo.jpg)
 - Leitura Longa Sépia + Foco + Glossário: [`03-leitura-sepia-foco-glossario.jpg`](./mockups/03-leitura-sepia-foco-glossario.jpg)
@@ -362,7 +362,7 @@ src/
 ## 9. Checklist de Prontidão para Implementação (Fases 1–4 no GitHub)
 
 - [ ] **Gate Pré-Código (Fase 1.5 — Figma / FigCraft):** Design System/Variables (3 temas + 6 categorias), componentes, telas Desktop/Tablet/Mobile e Design Sign-Off aprovados antes de codificar a UI da Fase 2
-- [ ] Scaffold Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + TypeScript `6.0.3` + Pagefind `1.6.0` + ESLint `10.x` (`.npmrc` pinado, `.node-version = 26`, conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
+- [ ] Scaffold Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + TypeScript `6.0.3` + Pagefind `1.6.0` + ESLint `10.x` (`.npmrc` pinado, `.node-version = 26`, conforme [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
 - [ ] Fontes OFL self-hosted (`woff2`, subset `latin + latin-ext`) em `public/fonts/`
 - [ ] `global.css` + `prose.css` com 3 temas (`Papel`, `Arquivo`, `Sépia`) e 6 categorias validados WCAG 2.2 AA/AAA
 - [ ] Home **Atlas Dialético** (`AtlasAccordionHome.tsx` + `ConceptGraph.tsx`, desktop vertical + mobile horizontal)

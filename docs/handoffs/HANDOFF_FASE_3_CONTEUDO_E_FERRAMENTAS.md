@@ -5,9 +5,9 @@
 - **Data de conclusão:** 14/12/2026
 - **Aprovado por:** Pedro Pontes (`opedropontes`)
 - **Handoffs anteriores consultados:**
-  - [`Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](HANDOFF_FASE_1_FUNDACAO_TECNICA.md)
-  - [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
-  - [`Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](HANDOFF_FASE_2_CORE_VISUAL.md)
+  - [`docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](HANDOFF_FASE_1_FUNDACAO_TECNICA.md)
+  - [`docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](HANDOFF_FASE_1_5_DESIGN_UI.md)
+  - [`docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](HANDOFF_FASE_2_CORE_VISUAL.md)
 - **Issues concluídas na Fase 3:** `#10` (Done), `#11` (Done), `#12` (Done), `#13` (Done), `#14` (Done), `#21` (Done), `#23` (Done)
 - **Commits de referência:** `0f0ef5e`, `d7bfc51`, `ba5dafb`, `d207608`, `1fe2e33`, `57958b2`, `a255245`, `4ebe2ce`, `9028b07`
 

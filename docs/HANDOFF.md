@@ -27,7 +27,7 @@
 - **Hospedagem & CDN:** **Cloudflare Workers (Static Assets)** (Free Plan) — recomendação oficial da Cloudflare para novos projetos (em vez de Cloudflare Pages, mantido apenas para projetos existentes). Deploy automático direto do Git via **Workers Builds** (`wrangler.jsonc` com `"assets": { "directory": "./dist" }`), preview URLs por branch, CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx.
 
 ### 1.4 Identidade Visual & Referências
-- **Conceito Autoral Escolhido — "Atlas Dialético":** Cartografia de Ideias + Grid Editorial Suíço + linguagem visual **ISOTYPE** (Otto Neurath). Home em acordeão espacial de 6 pranchas com grafo interativo de conceitos; leitura longa com régua cronológica no topo, diagramas ISOTYPE animados passo a passo, minimapa geométrico de traços e Modo Foco "Lanterna de Leitura". Mockups em [`Docs/mockups/`](./mockups/).
+- **Conceito Autoral Escolhido — "Atlas Dialético":** Cartografia de Ideias + Grid Editorial Suíço + linguagem visual **ISOTYPE** (Otto Neurath). Home em acordeão espacial de 6 pranchas com grafo interativo de conceitos; leitura longa com régua cronológica no topo, diagramas ISOTYPE animados passo a passo, minimapa geométrico de traços e Modo Foco "Lanterna de Leitura". Mockups em [`docs/mockups/`](./mockups/).
 - **[mosbyfiles.com](https://www.mosbyfiles.com/):** referência de barra de qualidade estética, organização visual e ritmo de motion (inspiração de acabamento, sem copiar a metáfora de pastas/fichário).
 - **marxists.org (MIA):** arquitetura de informação multi-eixo (autor / tema / período + glossário + seção estudantes).
 - **Zinn Education Project:** taxonomia pedagógica (tema × período × nível × formato).
@@ -37,7 +37,7 @@
 | Fase (Milestone) | Descrição | Status |
 |---|---|---|
 | **Fase 0 — Pesquisa, Design & Governança** | Benchmarks, auditoria v2.0, identidade **Atlas Dialético**, mockups, setup GitHub | ✅ Concluída |
-| **Fase 1 — Fundação Técnica & Design System** | Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 (versões estáveis/LTS conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)), tokens WCAG 2.2, fontes self-hosted, ESLint e deploy Cloudflare Workers Static Assets | ⏳ Próxima |
+| **Fase 1 — Fundação Técnica & Design System** | Scaffold Astro 7.4 + Tailwind 4.3 + React 19.3 + Motion 14 + TS 6.0 (versões estáveis/LTS conforme [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)), tokens WCAG 2.2, fontes self-hosted, ESLint e deploy Cloudflare Workers Static Assets | ⏳ Próxima |
 | **Fase 1.5 — Design UI em Figma / FigCraft (Pré-Código)** | **Gate obrigatório antes da UI em código:** Design System/Variables (3 temas + 6 categorias), biblioteca de componentes, telas Desktop/Tablet/Mobile, diagramas ISOTYPE e Sign-Off final | 📋 Planejada |
 | **Fase 2 — Core Visual Atlas Dialético & Leitura** | Implementação em código (após Sign-Off da Fase 1.5): Home Acordeão + Grafo, Folha de Estudo (3 temas, Modo Foco Lanterna, Glossário/Footnotes, Minimapa, ISOTYPE, Media Lightbox) e Mobile | 📋 Planejada |
 | **Fase 3 — Ferramentas de Estudo, Busca & Conteúdo** | Content Collections (Zod), Pagefind (`⌘K`), Linha do Tempo Dialética, Anotações Offline (IndexedDB) e 10 textos piloto | 📋 Planejada |
@@ -49,7 +49,7 @@
 
 ## 2. Stack Técnica Definitiva (v2.2 — Estável/LTS)
 
-> Política completa de versões, cooldowns (7 dias minor/patch, 90 dias major) e pinagem: [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md).
+> Política completa de versões, cooldowns (7 dias minor/patch, 90 dias major) e pinagem: [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md).
 
 | Camada | Tecnologia & Versão Aprovada | Papel |
 |---|---|---|
@@ -90,11 +90,11 @@ GitHub (repo + CI: lint/check/audit/a11y) ──▶ Workers Builds (astro build 
 5. **Coreografia de Motion para Foco:** transições espaciais de rota (`<ClientRouter />`), Modo Foco animado com opção de destaque de parágrafo ("Lanterna de Leitura"), Glossário e Footnotes em popover sem perda de scroll, e `MediaLightbox` para vídeos/imagens/diagramas.
 6. **Cloudflare Workers (Static Assets) em vez de Cloudflare Pages ou VPS Oracle manual:** segue a orientação oficial atual da Cloudflare (Workers Static Assets para novos projetos; Pages apenas para manter deploys existentes), mantendo custo zero, deploy atômico, preview por branch, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado).
 7. **Sustentabilidade sem fins lucrativos:** gratuidade radical, zero publicidade, estrutura sugerida de associação civil + OpenCollective (com ressalva jurídica correta de que dedutibilidade fiscal depende de mecanismos legais específicos, não sendo automática).
-8. **Segurança e estabilidade acima de novidade:** adoção exclusiva de versões estáveis/LTS (Node 26 LTS, TypeScript 6.0.3, Motion 14.14.x, Astro 7.4.14), cooldown obrigatório (7 dias minor/patch, 90 dias major), pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`) e verificação contínua da cadeia de suprimentos (ver [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)).
+8. **Segurança e estabilidade acima de novidade:** adoção exclusiva de versões estáveis/LTS (Node 26 LTS, TypeScript 6.0.3, Motion 14.14.x, Astro 7.4.14), cooldown obrigatório (7 dias minor/patch, 90 dias major), pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`) e verificação contínua da cadeia de suprimentos (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)).
 9. **Testes obrigatórios antes de cada commit e sincronização imediata com o GitHub:** todo código implementado deve ter testes automatizados (unitários/componentes com Vitest + Testing Library e E2E/acessibilidade com Playwright + axe-core), protegidos por hook `pre-commit` (Husky) que impede commits se qualquer teste, lint ou checagem de tipos falhar, seguido de `git push` imediato a cada commit.
 10. **Privacidade by Design (LGPD/GDPR) & Progresso Local-First:** sem área de membros, sem login, sem cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade* (`youtube-nocookie.com`). O progresso de estudo ("Continuar de onde parou", capítulos/trilhas concluídos) e anotações são salvos **exclusivamente no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup JSON/MD e limpeza de dados em 1 clique.
 11. **Trilhas de Estudo por Perfil & Grafo de Conhecimento Auto-Referenciado (estilo Obsidian):** trilhas segmentadas por perfil e tempo disponível (total iniciante, pouco tempo / 15 min por dia, intermediária, avançada) + conteúdo 100% interligado via frontmatter (`pre_requisitos`, `proximo_topico`, `conceitos_chave`, `relacionados`), backlinks automáticos em build-time, validação de integridade referencial em testes e **Visão de Grafo Local e Global (`/mapa-do-conhecimento/`)** integrada ao progresso local do leitor.
-12. **Curadoria `marxists.org` (MIA) & Licença `CC BY-SA 4.0`:** adoção de **`CC BY-SA 4.0`** (100% compatível com o *ShareAlike* de traduções/transcrições de voluntários do MIA), triagem obrigatória por documento respeitando a LDA brasileira para traduções (70 anos após a morte do tradutor), proibição de copiar obras com copyright de terceiros (usar guia autoral + link externo) e bloco automático de atribuição/procedência validado via `astro/zod` (ver [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md), Seção 9).
+12. **Curadoria `marxists.org` (MIA) & Licença `CC BY-SA 4.0`:** adoção de **`CC BY-SA 4.0`** (100% compatível com o *ShareAlike* de traduções/transcrições de voluntários do MIA), triagem obrigatória por documento respeitando a LDA brasileira para traduções (70 anos após a morte do tradutor), proibição de copiar obras com copyright de terceiros (usar guia autoral + link externo) e bloco automático de atribuição/procedência validado via `astro/zod` (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md), Seção 9).
 
 ---
 
@@ -113,7 +113,7 @@ Erros encontrados tanto em testes anteriores quanto na auditoria v2.0 — **não
 | **Divisão por zero na ProgressBar** | Proteger cálculo quando `docHeight <= 0` e calcular progresso relativo ao `<article>`. |
 | **Recursos inexistentes no Cloudflare Free** | Não contar com `Cloudflare Polish` (pago), `Auto Minify` (descontinuado) ou `Page Rules` (usar `Cache Rules` + `Astro Assets`). |
 | **Sobreposição de colagem no mobile (`375px`)** | Manter imagens e cards multimídia no fluxo normal em telas estreitas, nunca sobrepondo parágrafos. |
-| **Versões recentes incompatíveis & Pages legado** | Seguir [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md): manter **TypeScript 6.0.3** (TS 7 quebra `@astrojs/check` e `typescript-eslint`), **Motion 14.14.x** (v15 tem apenas 8 dias), **Astro 7.4.14** (7.5.x em cooldown) e usar **Cloudflare Workers (Static Assets)** em vez de Pages para novos projetos. |
+| **Versões recentes incompatíveis & Pages legado** | Seguir [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md): manter **TypeScript 6.0.3** (TS 7 quebra `@astrojs/check` e `typescript-eslint`), **Motion 14.14.x** (v15 tem apenas 8 dias), **Astro 7.4.14** (7.5.x em cooldown) e usar **Cloudflare Workers (Static Assets)** em vez de Pages para novos projetos. |
 
 ---
 
@@ -136,17 +136,17 @@ Erros encontrados tanto em testes anteriores quanto na auditoria v2.0 — **não
 
 ---
 
-## 6. Mapa de Documentação (`Docs/`)
+## 6. Mapa de Documentação (`docs/`)
 
 Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\pspon\Desktop\20-Areas\Dev\estudemarxismo.com.br\Docs\`:
 
 | Artefato | Arquivo | Papel |
 |---|---|---|
-| **PRD de Produto (MVP vs. v2)** | [`Docs/PRD_PRODUTO.md`](./PRD_PRODUTO.md) | Personas, matriz completa de recursos MVP vs. v2 (leitura, trilhas, grafo, áudio, PWA, RSS) e rastreabilidade |
-| **Política de Versões & Segurança** | [`Docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Regras de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
-| **Tokens Canônicos** | [`Docs/design-tokens.json`](./design-tokens.json) | Fonte única da verdade (3 temas, 6 categorias WCAG AA/AAA, tipografia 19–21px, motion, layout) |
-| **Direção de Design & Motion** | [`Docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md) | Identidade **Atlas Dialético**, coreografia de foco, componentes, Tailwind 4 corrigido |
-| **Pesquisa de UX** | [`Docs/UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Fundamentos de leitura longa, benchmarks, padrões marxistas de estudo e acessibilidade |
-| **Pesquisa Técnica & Arquitetura** | [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](./RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | IA, stack Astro + React Islands, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
-| **Sumário Estruturado** | [`Docs/report_output.json`](./report_output.json) | Resumo JSON dos achados e stack recomendada |
-| **Mockups Aprovados** | [`Docs/mockups/`](./mockups/) | 5 mockups conceituais do sistema visual **Atlas Dialético** (Desktop Claro/Escuro/Sépia, Timeline ISOTYPE e Mobile) |
+| **PRD de Produto (MVP vs. v2)** | [`docs/PRD_PRODUTO.md`](./PRD_PRODUTO.md) | Personas, matriz completa de recursos MVP vs. v2 (leitura, trilhas, grafo, áudio, PWA, RSS) e rastreabilidade |
+| **Política de Versões & Segurança** | [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Regras de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
+| **Tokens Canônicos** | [`docs/design-tokens.json`](./design-tokens.json) | Fonte única da verdade (3 temas, 6 categorias WCAG AA/AAA, tipografia 19–21px, motion, layout) |
+| **Direção de Design & Motion** | [`docs/DESIGN_DIRECTION.md`](./DESIGN_DIRECTION.md) | Identidade **Atlas Dialético**, coreografia de foco, componentes, Tailwind 4 corrigido |
+| **Pesquisa de UX** | [`docs/UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Fundamentos de leitura longa, benchmarks, padrões marxistas de estudo e acessibilidade |
+| **Pesquisa Técnica & Arquitetura** | [`docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](./RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | IA, stack Astro + React Islands, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
+| **Sumário Estruturado** | [`docs/report_output.json`](./report_output.json) | Resumo JSON dos achados e stack recomendada |
+| **Mockups Aprovados** | [`docs/mockups/`](./mockups/) | 5 mockups conceituais do sistema visual **Atlas Dialético** (Desktop Claro/Escuro/Sépia, Timeline ISOTYPE e Mobile) |

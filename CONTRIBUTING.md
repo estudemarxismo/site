@@ -29,7 +29,7 @@ Todo o conteúdo editorial vive em `src/content/` e é validado automaticamente 
 
 ### Regra obrigatória de Direitos Autorais (Lei nº 9.610/1998 & MIA)
 
-Antes de enviar qualquer material, confira a Seção 9 de `Docs/POLITICA_VERSOES_SEGURANCA.md`:
+Antes de enviar qualquer material, confira a Seção 9 de `docs/POLITICA_VERSOES_SEGURANCA.md`:
 
 1. **Domínio Público ou `CC BY-SA` de voluntários do Marxists Internet Archive (MIA):** permitido publicar mediante atribuição completa (`fonte_nome`, `fonte_url`, `tradutores`, `transcritores_mia`, `licenca` e `revisao_direitos_autorais: true`).
 2. **Traduções ou obras com copyright de terceiros (editoras/herdeiros):** **não copie** o texto integral. Publique um guia de leitura autoral (`tipo: 'guia'` em `src/content/analises/pt-br/`) com link externo de referência.

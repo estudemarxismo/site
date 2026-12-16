@@ -343,6 +343,6 @@
     "analytics": "Cloudflare Web Analytics (ou Umami self-hosted futuro)",
     "accessibilityTarget": "WCAG 2.2 AA",
     "i18nStrategy": "Subdiretórios Astro i18n (/pt-br/, /es/, /en/) com fallback — MVP PT-BR",
-    "versionPolicy": "Docs/POLITICA_VERSOES_SEGURANCA.md"
+    "versionPolicy": "docs/POLITICA_VERSOES_SEGURANCA.md"
   }
 }

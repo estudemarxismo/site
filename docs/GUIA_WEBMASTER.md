@@ -11,7 +11,7 @@ Este manual técnico-operacional documenta **onde está cada peça estrutural do
 | **Menus do cabeçalho e CTA principal** | `src/data/navigation.ts`, `src/components/SiteHeader.astro` |
 | **Links e colunas do rodapé** | `src/components/SiteFooter.astro` |
 | **As 6 seções/categorias temáticas e seus rótulos** | `src/lib/content-schemas.ts` (`CATEGORY_META`) |
-| **Cores, fontes e tokens dos 3 temas (`Papel`, `Escuro`, `Sépia`)** | `Docs/design-tokens.json`, `src/styles/global.css`, `src/styles/prose.css`, `src/styles/fonts.css` |
+| **Cores, fontes e tokens dos 3 temas (`Papel`, `Escuro`, `Sépia`)** | `docs/design-tokens.json`, `src/styles/global.css`, `src/styles/prose.css`, `src/styles/fonts.css` |
 | **Layout base (`<head>`, SEO, Open Graph, preload, temas, PWA)** | `src/layouts/BaseLayout.astro` |
 | **Layout das páginas de leitura longa** | `src/layouts/ReadingLayout.astro` |
 | **Páginas estáticas e rotas** | `src/pages/` (cada pasta/arquivo vira uma URL) |
@@ -48,7 +48,7 @@ Este manual técnico-operacional documenta **onde está cada peça estrutural do
 - Os dados auxiliares da Home (acordeão espacial) ficam em `src/data/sections.ts` e são renderizados por `src/components/islands/AtlasAccordionHome.tsx` + `src/components/islands/ConceptGraph.tsx` em `src/pages/index.astro`.
 
 ### 3.2. Alterar cores ou contraste das categorias
-- Os tokens de cor por categoria (`--cat-materialismo-*`, `--cat-economia-*`, etc.) para os 3 temas (`papel`, `dark`, `sepia`) ficam em `src/styles/global.css` (e documentados em `Docs/design-tokens.json`).
+- Os tokens de cor por categoria (`--cat-materialismo-*`, `--cat-economia-*`, etc.) para os 3 temas (`papel`, `dark`, `sepia`) ficam em `src/styles/global.css` (e documentados em `docs/design-tokens.json`).
 - **Importante:** qualquer ajuste de cor precisa manter contraste mínimo **WCAG 2.2 AA (`4.5:1`)** — sempre rode `npm run test:e2e` após alterar cores.
 
 ---

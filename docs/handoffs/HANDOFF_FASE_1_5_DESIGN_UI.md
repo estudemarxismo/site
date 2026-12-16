@@ -5,11 +5,11 @@
 - **Data do Design Sign-Off:** 12/12/2026
 - **Aprovado por:** Pedro Pontes (`opedropontes`)
 - **Artefato principal:** [`design/estudemarxismo-atlas-dialetico.figcraft`](../../design/estudemarxismo-atlas-dialetico.figcraft)
-- **Tokens canônicos:** [`Docs/design-tokens.json`](../design-tokens.json) (`v2.2.1`) e [`Docs/DESIGN_DIRECTION.md`](../DESIGN_DIRECTION.md)
+- **Tokens canônicos:** [`docs/design-tokens.json`](../design-tokens.json) (`v2.2.1`) e [`docs/DESIGN_DIRECTION.md`](../DESIGN_DIRECTION.md)
 - **Issues concluídas:** `#25` (Done), `#26` (Done), `#27` (Done)
 - **Commits de referência:** `cdbb1e5`, `740d2dd`, `ac90135`, `4f9d700`, `5277758`, `9692768`
 
-> **Regra de Governança de Handoffs:** Ao encerrar toda fase do projeto, um documento de Handoff deve ser criado em `Docs/handoffs/` contendo entregáveis, decisões, **lições aprendidas** e **próximos passos**. Ao iniciar qualquer nova fase, o documento de Handoff da fase anterior deve ser lido obrigatoriamente antes de qualquer implementação.
+> **Regra de Governança de Handoffs:** Ao encerrar toda fase do projeto, um documento de Handoff deve ser criado em `docs/handoffs/` contendo entregáveis, decisões, **lições aprendidas** e **próximos passos**. Ao iniciar qualquer nova fase, o documento de Handoff da fase anterior deve ser lido obrigatoriamente antes de qualquer implementação.
 
 ---
 
@@ -67,10 +67,10 @@ O arquivo [`design/estudemarxismo-atlas-dialetico.figcraft`](../../design/estude
 Com o **Design Sign-Off da Fase 1.5 concluído**, o próximo ciclo é a **Fase 1 — Fundação Técnica & Design System** (Milestone `#2`), executando em ordem:
 
 1. **Issue `#1` (`[Infra 1]` — Scaffold Astro + Tailwind + React + Motion + Testes + Husky):**
-   - Auditar via `npm view <pkg> time` as versões exatas respeitando a política de estabilidade/LTS e cooldowns (`7d` minor/patch, `90d` major) de [`Docs/POLITICA_VERSOES_SEGURANCA.md`](../POLITICA_VERSOES_SEGURANCA.md).
+   - Auditar via `npm view <pkg> time` as versões exatas respeitando a política de estabilidade/LTS e cooldowns (`7d` minor/patch, `90d` major) de [`docs/POLITICA_VERSOES_SEGURANCA.md`](../POLITICA_VERSOES_SEGURANCA.md).
    - Configurar `.npmrc` (`save-exact=true`), `.node-version` (`26`), `package.json`, `astro.config.mjs`, `tsconfig.json` (TS `6.0.3`), ESLint `10.x` + `eslint-plugin-astro` + `eslint-plugin-jsx-a11y`, Vitest `5.1.2` + Testing Library + Playwright `1.65.2` + `@axe-core/playwright`, e Husky `9.1.7` (`pre-commit` rodando `lint`, `astro check` e `npm test`).
 2. **Issue `#2` (`[Design System]` — Fontes OFL self-hosted + `global.css` + `prose.css` + No-FOUC):**
    - Incorporar `woff2` das 4 famílias em `public/fonts/`, tokens `v2.2.1` (zero `#ffffff`) com `@custom-variant dark` e `sepia`, e script inline anti-FOUC com testes unitários.
 3. **Issue `#3` (`[CI/CD]` — Cloudflare Workers Static Assets + GitHub Actions + Dependabot):**
    - Configurar `wrangler.jsonc` (`assets: { directory: "./dist" }`), `public/_headers` (CSP, HSTS, X-Frame-Options), `.github/workflows/ci.yml` (actions pinadas por SHA) e `.github/dependabot.yml` com cooldowns.
-4. Ao encerrar a **Fase 1**, gerar `Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md` antes de iniciar a **Fase 2** (`#4`–`#9`).
+4. Ao encerrar a **Fase 1**, gerar `docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md` antes de iniciar a **Fase 2** (`#4`–`#9`).

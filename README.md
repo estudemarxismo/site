@@ -26,11 +26,11 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 
 | Home Escura & Grafo Conceitual | Leitura Longa (Sépia + Foco + Glossário) |
 |---|---|
-| ![Home Modo Escuro](Docs/mockups/02-home-modo-escuro-grafo.jpg) | ![Leitura Sépia](Docs/mockups/03-leitura-sepia-foco-glossario.jpg) |
+| ![Home Modo Escuro](docs/mockups/02-home-modo-escuro-grafo.jpg) | ![Leitura Sépia](docs/mockups/03-leitura-sepia-foco-glossario.jpg) |
 
 | Linha do Tempo & Explorador ISOTYPE | Mobile Responsivo (3 telas) |
 |---|---|
-| ![Linha do Tempo ISOTYPE](Docs/mockups/04-linha-do-tempo-isotype.jpg) | ![Mobile Responsivo](Docs/mockups/05-mobile-responsivo.jpg) |
+| ![Linha do Tempo ISOTYPE](docs/mockups/04-linha-do-tempo-isotype.jpg) | ![Mobile Responsivo](docs/mockups/05-mobile-responsivo.jpg) |
 
 ---
 
@@ -66,29 +66,29 @@ npm run test:e2e  # Suíte E2E + acessibilidade WCAG 2.2 (Playwright + axe-core)
 - **Testes obrigatórios pré-commit:** todo código deve passar por `npm run lint`, `npx astro check` e `npm test` via Husky `pre-commit`, além de 100% da suíte E2E/`axe-core` no CI.
 - **Privacidade by Design (LGPD & GDPR):** sem área de membros ou login, zero cookies de rastreamento, fontes 100% self-hosted e vídeos externos em *click-to-load facade*. Progresso de estudo, grifos, anotações e preferências ficam **100% no navegador do leitor** (`localStorage` + `IndexedDB`), com exportação/importação de backup e limpeza em 1 clique.
 
-Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md).
+Detalhes completos em [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md).
 
 ---
 
-## Documentação Centralizada (`Docs/`)
+## Documentação Centralizada (`docs/`)
 
 | Documento | Descrição |
 |---|---|
-| [`Docs/PRD_PRODUTO.md`](Docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz **MVP (v1) vs. v2** e rastreabilidade com Issues |
-| [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md) | Política de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
-| [`Docs/DESIGN_DIRECTION.md`](Docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, motion e regras técnicas |
-| [`Docs/design-tokens.json`](Docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia, motion, layout) |
-| [`Docs/UX-RESEARCH-REPORT.md`](Docs/UX-RESEARCH-REPORT.md) | Pesquisa de UX para leitura longa (30min–2h+), benchmarks e padrões de estudo marxista |
-| [`Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](Docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | Arquitetura de informação, stack, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
-| [`Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](Docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md) | Handoff da Fase 1 — Fundação Técnica & Design System |
-| [`Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](Docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md) | Handoff da Fase 1.5 — Design UI & Mockups |
-| [`Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](Docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md) | Handoff da Fase 2 — Core Visual Atlas Dialético & Leitura Longa |
-| [`Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](Docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
-| [`Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md`](Docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md) | Handoff da Fase 4 — WCAG 2.2 AA, SEO Acadêmico, i18n & Lançamento Soft Beta |
-| [`Docs/CHECKLIST_LANCAMENTO_BETA.md`](Docs/CHECKLIST_LANCAMENTO_BETA.md) | Checklist operacional de deploy Cloudflare Workers, SSL, Analytics e Search Console |
-| [`Docs/GUIA_ESCRITORES_E_EDITORES.md`](Docs/GUIA_ESCRITORES_E_EDITORES.md) | Guia editorial passo a passo para criação e revisão dos 5 tipos de conteúdo ([PDF](Docs/GUIA_ESCRITORES_E_EDITORES.pdf)) |
-| [`Docs/GUIA_WEBMASTER.md`](Docs/GUIA_WEBMASTER.md) | Guia de administração para o Webmaster: menus, seções, categorias, SEO e deploy ([PDF](Docs/GUIA_WEBMASTER.pdf)) |
-| [`Docs/mockups/`](Docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
+| [`docs/PRD_PRODUTO.md`](docs/PRD_PRODUTO.md) | **PRD oficial do produto**: personas, matriz **MVP (v1) vs. v2** e rastreabilidade com Issues |
+| [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) | Política de versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria `marxists.org` (`CC BY-SA 4.0`) |
+| [`docs/DESIGN_DIRECTION.md`](docs/DESIGN_DIRECTION.md) | Direção de Design **Atlas Dialético** (v2.2): paleta WCAG validada, tipografia, layouts, motion e regras técnicas |
+| [`docs/design-tokens.json`](docs/design-tokens.json) | Fonte única da verdade dos tokens (3 temas, 6 categorias, tipografia, motion, layout) |
+| [`docs/UX-RESEARCH-REPORT.md`](docs/UX-RESEARCH-REPORT.md) | Pesquisa de UX para leitura longa (30min–2h+), benchmarks e padrões de estudo marxista |
+| [`docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | Arquitetura de informação, stack, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
+| [`docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md`](docs/handoffs/HANDOFF_FASE_1_FUNDACAO_TECNICA.md) | Handoff da Fase 1 — Fundação Técnica & Design System |
+| [`docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md`](docs/handoffs/HANDOFF_FASE_1_5_DESIGN_UI.md) | Handoff da Fase 1.5 — Design UI & Mockups |
+| [`docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md) | Handoff da Fase 2 — Core Visual Atlas Dialético & Leitura Longa |
+| [`docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
+| [`docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md`](docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md) | Handoff da Fase 4 — WCAG 2.2 AA, SEO Acadêmico, i18n & Lançamento Soft Beta |
+| [`docs/CHECKLIST_LANCAMENTO_BETA.md`](docs/CHECKLIST_LANCAMENTO_BETA.md) | Checklist operacional de deploy Cloudflare Workers, SSL, Analytics e Search Console |
+| [`docs/GUIA_ESCRITORES_E_EDITORES.md`](docs/GUIA_ESCRITORES_E_EDITORES.md) | Guia editorial passo a passo para criação e revisão dos 5 tipos de conteúdo ([PDF](docs/GUIA_ESCRITORES_E_EDITORES.pdf)) |
+| [`docs/GUIA_WEBMASTER.md`](docs/GUIA_WEBMASTER.md) | Guia de administração para o Webmaster: menus, seções, categorias, SEO e deploy ([PDF](docs/GUIA_WEBMASTER.pdf)) |
+| [`docs/mockups/`](docs/mockups/) | Mockups conceituais aprovados do sistema visual **Atlas Dialético** |
 
 ---
 
@@ -106,4 +106,4 @@ Detalhes completos em [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSO
 
 ## Licença
 
-Conteúdo educacional autoral sob **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR)** (compatível com o *ShareAlike* do **Marxists Internet Archive**; textos importados mantêm sua licença de origem — `Domínio Público` ou `CC BY-SA` — com atribuição explícita conforme [`Docs/POLITICA_VERSOES_SEGURANCA.md`](Docs/POLITICA_VERSOES_SEGURANCA.md), Seção 9). Gratuidade radical, sem publicidade.
+Conteúdo educacional autoral sob **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR)** (compatível com o *ShareAlike* do **Marxists Internet Archive**; textos importados mantêm sua licença de origem — `Domínio Público` ou `CC BY-SA` — com atribuição explícita conforme [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md), Seção 9). Gratuidade radical, sem publicidade.
