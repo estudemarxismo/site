@@ -23,6 +23,7 @@
     "@astrojs/mdx": "8.1.6",
     "@astrojs/react": "7.1.9",
     "@astrojs/sitemap": "3.7.7",
+    "@estudemarxismo/shared": "1.0.0",
     "@floating-ui/react": "0.27.20",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.5",
@@ -31,7 +32,11 @@
     "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

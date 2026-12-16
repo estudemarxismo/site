@@ -61,7 +61,22 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
   - Permissões restritivas por padrão (`permissions: contents: read`).
 - **Segredos e superfície de ataque:**
   - Nenhum segredo, token ou chave privada no repositório.
-  - Manter o conjunto de dependências enxuto (ex.: usar `astro/zod` nativo em vez de instalar `zod` à parte; não instalar `vite` diretamente).
+  - Manter o conjunto de dependências enxuto (ex.: usar `astro/zod` nativo; não instalar `vite` diretamente).
+  - A dependência direta de `zod` é permitida **apenas** sob a emenda condicional da Seção 4.1.
+
+### 4.1 Emenda: instância única de `zod` (autorizada em 16/12/2026)
+
+A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` à parte. Como `astro/zod` é um reexport de `zod/v4` e o pacote compartilhado `@estudemarxismo/shared` declara `zod` como `peerDependency`, o site passou a declarar `zod` diretamente. Para preservar a **instância única** (garantir que a Content Layer valide os schemas exatamente com o `zod` que o Astro usa em runtime), a emenda fixa:
+
+- **Versão única obrigatória:** `zod` é permitido **apenas na versão idêntica à bundlada pelo Astro** (`astro/zod`), com **pin exato** (`"zod": "4.6.7"`). Qualquer **divergência de versão é proibida** — a árvore de dependências do site deve conter **exatamente uma** versão de `zod`.
+- **Mitigação de duplicidade:** `overrides` no `package.json` (`"overrides": { "zod": "4.6.7" }`) força toda a árvore a resolver para a versão pinada.
+
+**A emenda é condicional e só permanece válida enquanto os dois guardas existirem:**
+
+- **(a) Guard de CI (obrigatório):** step no workflow `.github/workflows/ci.yml` que **falha** o build quando `npm ls zod --json` acusa **mais de uma** versão de `zod`, com mensagem explicando o motivo (instância única requerida pela Content Layer).
+- **(b) `overrides` de `zod` (obrigatório):** `"overrides": { "zod": "4.6.7" }` no `package.json`, forçando a versão única em toda a árvore.
+
+**Remover qualquer um dos dois — o guard de CI (a) ou os `overrides` (b) — invalida automaticamente esta emenda:** o site volta a ficar sujeito à regra original (uso exclusivo de `astro/zod`, sem `zod` instalado à parte). Enquanto a emenda valer, subir a versão de `zod` só é permitido quando o Astro passar a bundlar a **mesma** versão.
 
 ---
 
@@ -93,7 +108,7 @@ Na criação e manutenção do projeto (Fase 1 / Issue #1):
 | **ESLint + Ecossistema** | **ESLint 10.x** (≥ 7 dias) + `typescript-eslint` `8.75.x` + `eslint-plugin-astro` `3.2.x` + `eslint-plugin-jsx-a11y` | `eslint 10.17.0` | `eslint-plugin-astro@3.2.3` exige `eslint >= 10.0.0`, `typescript-eslint >= 8.61.0` e `eslint-plugin-jsx-a11y >= 6.10.2`. `typescript-eslint` exige `typescript < 6.1.0`. |
 | **`@floating-ui/react`** | **0.27.20** *(pin exato)* | `0.27.20` (11/07/2026) | Linha `0.x` estável oficial e madura (> 5 meses desde a publicação). |
 | **Pagefind** | **1.6.0** | `1.6.0` (01/11/2026) | Publicada em 01/11/2026 (> 7 dias); indexação estática em build-time sem servidor. |
-| **Zod / Vite** | **Via Astro (`astro/zod`)** / **Transitivo do Astro** | — | Não instalar separadamente para evitar duplicidade e conflitos de versão. |
+| **Zod / Vite** | **`zod` pinado na versão do Astro (emenda §4.1)** / **Vite transitivo do Astro** | — | `zod` como dependência direta é permitido **apenas** sob a emenda condicional da §4.1: versão idêntica à bundlada pelo Astro + `overrides`, mantendo instância única. O `vite` permanece transitivo do Astro (não instalar diretamente). |
 | **Hospedagem** | **Cloudflare Workers (Static Assets)** | — | Substitui Cloudflare Pages conforme recomendação oficial da Cloudflare para novos projetos (Pages fica restrito a projetos legados). Output estático (`./dist`) via `wrangler.jsonc`, gratuito e com Workers Builds. |
 | **CLI Cloudflare** | **Wrangler 4.x** (≥ 7 dias; confirmar no scaffold) | `4.173.1` (10/12/2026) | Estável e GA. `4.173.1` é de 10/12/2026; usar patch `4.x` com ≥ 7 dias. **CLI `cf` (beta) é proibido.** |
 | **Testes Unitários / Componentes** | **Vitest `5.1.2`** + **`@testing-library/react 16.3.3`** | `vitest 5.1.2` (`25/11/2026`) | `vitest 5.0.0` saiu em `03/09/2026` (100 dias > 90 dias), aceita `vite ^8` (Astro 7) e Node `>=24`. `@testing-library/react 16.3.3` publicada em `27/08/2026`. |

@@ -32,6 +32,45 @@ jobs:
       - name: Install exact dependencies (npm ci)
         run: npm ci
 
+      - name: Guard — instância única de zod (POLITICA_VERSOES_SEGURANCA.md §4)
+        run: |
+          node - <<'GUARD'
+          const { execSync } = require('node:child_process');
+          let tree;
+          try {
+            tree = JSON.parse(execSync('npm ls zod --json', { encoding: 'utf8' }));
+          } catch (error) {
+            // npm ls sai != 0 quando a árvore tem problemas (ex.: dependência ausente).
+            console.error('❌ Guard POLITICA §4: não foi possível resolver a árvore de dependências do zod.');
+            console.error(error.stdout || error.message);
+            process.exit(1);
+          }
+          const versions = new Set();
+          const walk = (node) => {
+            const deps = node && node.dependencies;
+            if (!deps) return;
+            for (const [name, child] of Object.entries(deps)) {
+              if (name === 'zod' && child && child.version) versions.add(child.version);
+              walk(child);
+            }
+          };
+          walk(tree);
+          if (versions.size !== 1) {
+            console.error(
+              `❌ Guard POLITICA §4: esperado exatamente 1 versão de zod, encontrado ${versions.size}: ${[...versions].join(', ')}`,
+            );
+            console.error(
+              'Os schemas de conteúdo de @estudemarxismo/shared e o Astro precisam operar sobre a MESMA instância de zod',
+            );
+            console.error(
+              '(POLITICA_VERSOES_SEGURANCA.md, §4). Múltiplas versões quebram a validação da Content Layer e',
+            );
+            console.error('invalidam a emenda §4, que só vale enquanto pin exato + overrides de zod forem mantidos.');
+            process.exit(1);
+          }
+          console.log(`✅ Guard POLITICA §4: instância única de zod (${[...versions][0]}).`);
+          GUARD
+
       - name: Supply-chain audit (high/critical)
         run: npm audit --audit-level=high
 
