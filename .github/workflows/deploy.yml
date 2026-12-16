@@ -41,9 +41,23 @@ jobs:
       - name: Install dependencies (npm ci)
         run: npm ci
 
+      - name: Compute build metadata (versão, SHA, timestamp)
+        id: buildmeta
+        env:
+          # head_sha vem do workflow_run (hash hex do commit que passou no CI) — input confiável, mas
+          # passado via env: para evitar interpolação direta em `run:`.
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Production static build (Astro + Pagefind)
         env:
           PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+          PUBLIC_APP_VERSION: ${{ steps.buildmeta.outputs.version }}
+          PUBLIC_COMMIT_SHA: ${{ steps.buildmeta.outputs.sha }}
+          PUBLIC_BUILT_AT: ${{ steps.buildmeta.outputs.built_at }}
         run: npm run build
 
       - name: Deploy Static Assets para Cloudflare Workers

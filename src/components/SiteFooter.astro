@@ -1,8 +1,10 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import { InstallPwaButton } from './islands/InstallPwaButton';
+import { getAppVersion } from '../lib/app-version';
 
 const year = new Date().getFullYear();
+const appVersion = getAppVersion(import.meta.env);
 const currentPath = Astro.url.pathname;
 const suggestHref = `https://github.com/estudemarxismo/site/issues/new?title=${encodeURIComponent(
   `Sugestão editorial (${currentPath})`,
@@ -104,6 +106,29 @@ const groups = [
         >
           Sugerir melhoria / contribuir (GitHub)
         </a>
+      </p>
+      <p class="flex items-center gap-x-2" data-testid="footer-version">
+        {
+          appVersion.href ? (
+            <a
+              href={appVersion.href}
+              rel="noopener noreferrer"
+              title={appVersion.title}
+              data-testid="footer-version-link"
+              class="font-mono tracking-tight text-[var(--color-ink-muted)] underline-offset-2 transition-colors hover:text-[var(--color-accent)] hover:underline"
+            >
+              {appVersion.label}
+            </a>
+          ) : (
+            <span
+              title={appVersion.title}
+              data-testid="footer-version-text"
+              class="font-mono tracking-tight text-[var(--color-ink-muted)]"
+            >
+              {appVersion.label}
+            </span>
+          )
+        }
       </p>
     </div>
   </div>

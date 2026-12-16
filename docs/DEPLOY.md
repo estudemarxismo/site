@@ -84,6 +84,34 @@ Configurar em **GitHub → Settings → Secrets and variables → Actions**.
 > Secrets nunca são impressos em log; o Wrangler os lê das variáveis de ambiente do step
 > (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 
+### 3.1 Metadados de build — versão no rodapé (`PUBLIC_APP_VERSION` / `PUBLIC_COMMIT_SHA` / `PUBLIC_BUILT_AT`)
+
+O rodapé do site exibe a **versão em produção** (`v0.1.0 · 8c11ce3 · 16/12/2026 15:34`) de forma
+**discreta e zero-custo**: como o site é **estático**, os valores são injetados em **build time** e
+chegam pré-renderizados ao HTML — **nenhuma requisição é feita em runtime**.
+
+As três variáveis **não são configuradas como secrets/variables do repositório** — são **derivadas no
+próprio workflow** (`.github/workflows/deploy.yml`, step *"Compute build metadata"*) e passadas ao
+step de build:
+
+| Variável (pública, `import.meta.env`) | Origem | Exemplo |
+| :--- | :--- | :--- |
+| `PUBLIC_APP_VERSION` | `node -p "require('./package.json').version"` | `0.1.0` |
+| `PUBLIC_COMMIT_SHA` | `github.event.workflow_run.head_sha` (7 primeiros) | `8c11ce3` |
+| `PUBLIC_BUILT_AT` | `date -u +%Y-%m-%dT%H:%M:%SZ` no momento do build | `2026-12-16T18:34:00Z` |
+
+- Consumo no código: [`src/lib/app-version.ts`](../src/lib/app-version.ts) (`getAppVersion(import.meta.env)`)
+  → renderizado por [`src/components/SiteFooter.astro`](../src/components/SiteFooter.astro).
+- Rótulo curto em pt-BR (`America/Sao_Paulo`); o atributo `title` carrega o ISO completo; quando há
+  SHA real, o rótulo vira link para o **commit** publicado (`…/commit/<sha>`).
+- **Fallbacks em dev/ausência de env:** `dev` / `local` / timestamp atual (sem link). Por isso o
+  build local e o preview **não dependem de nenhum secret** para compilar.
+- Testes: [`tests/unit/app-version.test.ts`](../tests/unit/app-version.test.ts) (valores, formato,
+  normalização de SHA/data e fallbacks).
+
+> Para alterar a versão publicada, basta atualizar `version` em `package.json` e publicar em `main` —
+> o próximo deploy lê o novo valor automaticamente.
+
 ---
 
 ## 4. Rollback
