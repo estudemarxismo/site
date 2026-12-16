@@ -1,21 +1,11 @@
-import { z } from 'astro/zod';
 import type { PerfilTrilha } from './content-schemas';
+import { normalizeQuizAnswersMap, type QuizAnswerRecord, type QuizAnswersMap } from './study-guards';
+
+export type { QuizAnswerRecord, QuizAnswersMap } from './study-guards';
 
 export const QUIZ_ANSWERS_STORAGE_KEY = 'estudemarxismo:quiz-answers';
 export const ACTIVE_TRACK_STORAGE_KEY = 'estudemarxismo:active-track';
 export const TRACK_STATE_CHANGED_EVENT = 'estude:study-data-changed';
-
-export const quizAnswerRecordSchema = z.object({
-  selectedIndex: z.number().int().min(0).max(10),
-  correct: z.boolean(),
-  answeredAt: z.string().min(10),
-});
-
-export type QuizAnswerRecord = z.infer<typeof quizAnswerRecordSchema>;
-
-export const quizAnswersMapSchema = z.record(z.string().min(1).max(120), quizAnswerRecordSchema);
-
-export type QuizAnswersMap = Record<string, QuizAnswerRecord>;
 
 let memoryQuizAnswers: QuizAnswersMap = {};
 let memoryActiveTrack: string | null = null;
@@ -42,8 +32,8 @@ export function readQuizAnswers(storage?: Storage | null): QuizAnswersMap {
   try {
     const raw = target.getItem(QUIZ_ANSWERS_STORAGE_KEY);
     if (!raw) return {};
-    const parsed = quizAnswersMapSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : {};
+    const parsed = normalizeQuizAnswersMap(JSON.parse(raw));
+    return parsed ?? {};
   } catch {
     return { ...memoryQuizAnswers };
   }

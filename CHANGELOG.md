@@ -37,6 +37,12 @@ plataforma estiver em beta — ver
 <!-- Mudanças em funcionalidades existentes. -->
 - **Paridade de schemas site ↔ CMS (`#37`, Fase 5.3):** `authorRefSchema.nome` passa a aplicar `.trim()` também no site. O schema é reexportado de `@estudemarxismo/shared@1.0.1` (`src/lib/content-schemas.ts`), que já reconciliava o lado mais estrito; uma **trava de paridade no CI** (`tests/unit/author-ref-parity.test.ts` + golden cases em `tests/unit/fixtures/author-ref-parity.cases.json`) garante que site e CMS não voltem a divergir.
 - Notas de release passam a ser geradas dos **commits reais** (`Conventional Commits`, agrupados por tipo) via `--notes-file`, substituindo `--generate-notes` (que dependia de PRs mergeados e saía vazio neste repositório de commits diretos) (`scripts/gen-release-notes.sh`).
+- **Separação build × cliente do zod (`#38`, Fase 5.4):** a camada de apresentação consumida pelo cliente (rótulos/metadados e validações de storage) foi extraída para módulos livres de zod — `src/lib/catalog.ts` e `src/lib/study-guards.ts`. `src/lib/content-schemas.ts` passa a ser **apenas de build** (frontmatter Astro, `content.config.ts`, endpoints e testes), único ponto que reexporta os schemas zod de `@estudemarxismo/shared`. As ilhas (`client:*`) importam **apenas tipos** (apagados em build) de `content-schemas`. A política de instância única de `zod` (§4.1) permanece intacta (`npm ls zod` → 1 versão). Paridade travada por `tests/unit/catalog-parity.test.ts` e `tests/unit/study-guards.test.ts`.
+
+### Performance
+
+<!-- Ganhos de desempenho (bundle, tempo de build, runtime). -->
+- **`#38` — zod removido do bundle do cliente (−90 KB):** as ilhas de grafo/timeline/trilhas/leitura deixaram de carregar o chunk de schemas zod (`schemas.*.js`, ~90 KB / ~25 KB gzip). Total de JS do cliente: **819,6 KB → 726,0 KB** (raw, −93,6 KB / −11,4%) e **261,4 KB → 235,0 KB** (gzip, −26,4 KB / −10,1%); um chunk inteiro de 89,7 KB foi eliminado. Validações de runtime migraram para **guards TS puros** e os rótulos para um catálogo client-safe.
 
 ### Fixed
 

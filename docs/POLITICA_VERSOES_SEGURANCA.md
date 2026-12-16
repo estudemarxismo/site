@@ -78,6 +78,13 @@ A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` 
 
 **Remover qualquer um dos dois — o guard de CI (a) ou os `overrides` (b) — invalida automaticamente esta emenda:** o site volta a ficar sujeito à regra original (uso exclusivo de `astro/zod`, sem `zod` instalado à parte). Enquanto a emenda valer, subir a versão de `zod` só é permitido quando o Astro passar a bundlar a **mesma** versão.
 
+**`zod` é estritamente de build (`#38`, Fase 5.4):** a instância única existe para validar a Content Layer em build-time; o bundle do **cliente** não pode conter zod. Por isso as ilhas (`client:*`) e os módulos de runtime do cliente consomem apenas:
+
+- `src/lib/catalog.ts` — catálogo de apresentação (rótulos/metadados), **sem** reexportar `@estudemarxismo/shared/content`; as constantes duplicadas são travadas por `tests/unit/catalog-parity.test.ts`.
+- `src/lib/study-guards.ts` — guards TS puros (sem lib) que substituem os schemas zod de `study-storage`/`study-tracks`, com paridade garantida por `tests/unit/study-guards.test.ts`.
+
+`src/lib/content-schemas.ts` permanece como adaptador **de build** (frontmatter Astro, `content.config.ts`, endpoints, testes) e é o único caminho que reexporta os schemas zod. Regressão a evitar: importar **valores** (não apenas tipos) de `content-schemas`/`shared/content` a partir de ilhas — isso reintroduz o zod (~90 KB) no cliente.
+
 ---
 
 ## 5. Baseline de Navegadores e Progressive Enhancement

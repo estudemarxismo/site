@@ -31,11 +31,8 @@ import {
   type GraphNode,
   type GraphNodeType,
 } from '../../lib/content-graph';
-import {
-  CATEGORY_META,
-  type CategoriaPrincipal,
-  type CategoryToken,
-} from '../../lib/content-schemas';
+import { CATEGORY_META } from '../../lib/catalog';
+import type { CategoriaPrincipal, CategoryToken } from '../../lib/content-schemas';
 import {
   applyTrackballDrag,
   computeGlobeGraphLayout,

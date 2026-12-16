@@ -1,13 +1,12 @@
-import {
-  CATEGORY_META,
-  LEVEL_LABELS,
-  type AnaliseData,
-  type CategoriaPrincipal,
-  type CategoryToken,
-  type GlossarioData,
-  type TextoData,
-  type TimelineData,
-  type TrilhaData,
+import { CATEGORY_META, LEVEL_LABELS } from './catalog';
+import type {
+  AnaliseData,
+  CategoriaPrincipal,
+  CategoryToken,
+  GlossarioData,
+  TextoData,
+  TimelineData,
+  TrilhaData,
 } from './content-schemas';
 
 export type GraphNodeType = 'texto' | 'glossario' | 'trilha' | 'analise' | 'timeline';

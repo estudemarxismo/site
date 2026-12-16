@@ -129,7 +129,7 @@ describe('study-storage local-first (Issue #13)', () => {
     expect(snapshot.lastRead?.slug).toBe('manifesto-do-partido-comunista');
   });
 
-  it('exporta backup .json e caderno .md, valida importação com Zod e limpa 100% dos dados locais', async () => {
+  it('exporta backup .json e caderno .md, valida importação com guards puros e limpa 100% dos dados locais', async () => {
     const store = createStudyStorage({
       indexedDB: null,
       localStorage: window.localStorage,

@@ -1,4 +1,3 @@
-import { z } from 'astro/zod';
 import { LAST_SECTION_STORAGE_KEY } from './last-section';
 import {
   DEFAULT_READING_PREFS,
@@ -12,12 +11,24 @@ import {
   QUIZ_ANSWERS_STORAGE_KEY,
   clearActiveTrack,
   clearAllQuizAnswers,
-  quizAnswersMapSchema,
   readActiveTrack,
   readQuizAnswers,
   saveActiveTrack,
   type QuizAnswersMap,
 } from './study-tracks';
+import {
+  isParallelMode,
+  normalizeLastReadSummary,
+  normalizeReadingProgress,
+  normalizeStudyAnnotation,
+  parseStudyBackup,
+  type HighlightColor,
+  type LastReadSummary,
+  type ParallelTextMode,
+  type ReadingProgressRecord,
+  type StudyAnnotationRecord,
+  type StudyBackupPayload,
+} from './study-guards';
 import {
   THEME_STORAGE_KEY,
   isValidTheme,
@@ -36,9 +47,16 @@ export const STUDY_FALLBACK_STORAGE_KEY = 'estudemarxismo:study-fallback';
 export const PARALLEL_MODE_STORAGE_KEY = 'estudemarxismo:parallel-mode';
 export const STUDY_DATA_CHANGED_EVENT = 'estude:study-data-changed';
 
-export type HighlightColor = 'ouro' | 'carmesim' | 'azul' | 'verde';
-export type ParallelTextMode = 'pt' | 'side-by-side' | 'stacked';
 export type StudyStorageBackend = 'indexeddb' | 'localstorage' | 'memory';
+
+export type {
+  HighlightColor,
+  ParallelTextMode,
+  ReadingProgressRecord,
+  StudyAnnotationRecord,
+  LastReadSummary,
+  StudyBackupPayload,
+} from './study-guards';
 
 export const HIGHLIGHT_COLORS: readonly {
   id: HighlightColor;
@@ -81,79 +99,10 @@ export const KNOWN_STORAGE_KEYS: readonly {
   },
 ] as const;
 
-export const highlightColorSchema = z.enum(['ouro', 'carmesim', 'azul', 'verde']);
-export const parallelModeSchema = z.enum(['pt', 'side-by-side', 'stacked']);
-
-export const readingProgressSchema = z.object({
-  slug: z.string().min(1).max(160),
-  title: z.string().min(1).max(300),
-  href: z.string().min(1).max(300),
-  kind: z.enum(['texto', 'analise']).default('texto'),
-  categoryTitle: z.string().min(1).max(120).default('Acervo'),
-  percent: z.number().min(0).max(100),
-  scrollY: z.number().min(0).default(0),
-  completed: z.boolean().default(false),
-  startedAt: z.string().min(10),
-  updatedAt: z.string().min(10),
-  completedAt: z.string().min(10).optional(),
-});
-
-export type ReadingProgressRecord = z.infer<typeof readingProgressSchema>;
-
-export const studyAnnotationSchema = z.object({
-  id: z.string().min(4).max(120),
-  slug: z.string().min(1).max(160),
-  title: z.string().min(1).max(300),
-  href: z.string().min(1).max(300),
-  quote: z.string().min(1).max(2000),
-  note: z.string().max(4000).default(''),
-  color: highlightColorSchema.default('ouro'),
-  contextBefore: z.string().max(120).default(''),
-  contextAfter: z.string().max(120).default(''),
-  createdAt: z.string().min(10),
-  updatedAt: z.string().min(10),
-});
-
-export type StudyAnnotationRecord = z.infer<typeof studyAnnotationSchema>;
-
-export const lastReadSummarySchema = z.object({
-  slug: z.string().min(1).max(160),
-  title: z.string().min(1).max(300),
-  href: z.string().min(1).max(300),
-  categoryTitle: z.string().min(1).max(120),
-  percent: z.number().min(0).max(100),
-  scrollY: z.number().min(0),
-  completed: z.boolean(),
-  updatedAt: z.string().min(10),
-});
-
-export type LastReadSummary = z.infer<typeof lastReadSummarySchema>;
-
-const backupPreferencesSchema = z.object({
-  theme: z.enum(['papel', 'dark', 'sepia']).optional(),
-  lastSection: z.string().max(80).optional(),
-  parallelMode: parallelModeSchema.optional(),
-  activeTrack: z.string().max(80).optional(),
-  quizAnswers: quizAnswersMapSchema.optional(),
-  readingPrefs: z
-    .object({
-      fontSize: z.union([z.literal(19), z.literal(21), z.literal(23)]),
-      lineHeight: z.enum(['normal', 'relaxed']),
-      toolbarMode: z.enum(['visible', 'auto-hide', 'hidden']),
-    })
-    .optional(),
-});
-
-export const studyBackupSchema = z.object({
-  version: z.literal(1),
-  source: z.literal('estudemarxismo.com.br'),
-  exportedAt: z.string().min(10),
-  preferences: backupPreferencesSchema.optional(),
-  progress: z.array(readingProgressSchema).max(500),
-  annotations: z.array(studyAnnotationSchema).max(5000),
-});
-
-export type StudyBackupPayload = z.infer<typeof studyBackupSchema>;
+/* -------------------------------------------------------------------------- */
+/*  Contratos de dados locais                                                  */
+/*  (guards puros sem zod vivem em ./study-guards)                             */
+/* -------------------------------------------------------------------------- */
 
 export interface StudySnapshot {
   backend: StudyStorageBackend;
@@ -258,8 +207,7 @@ export function readParallelMode(storage?: Pick<Storage, 'getItem'> | null): Par
   try {
     const target = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
     const raw = target?.getItem(PARALLEL_MODE_STORAGE_KEY);
-    const parsed = parallelModeSchema.safeParse(raw);
-    return parsed.success ? parsed.data : 'pt';
+    return isParallelMode(raw) ? raw : 'pt';
   } catch {
     return 'pt';
   }
@@ -292,17 +240,7 @@ export function parseStudyBackupJson(
     };
   }
 
-  const parsed = studyBackupSchema.safeParse(decoded);
-  if (!parsed.success) {
-    const first = parsed.error.issues[0];
-    const where = first?.path?.length ? ` (${first.path.join('.')})` : '';
-    return {
-      ok: false,
-      error: `Estrutura de backup inválida${where}: ${first?.message ?? 'formato incompatível.'}`,
-    };
-  }
-
-  return { ok: true, data: parsed.data };
+  return parseStudyBackup(decoded);
 }
 
 export function formatStudyNotebookMarkdown(
@@ -476,15 +414,13 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
       const record = parsed as Record<string, unknown>;
       const progress = Array.isArray(record.progress)
         ? record.progress
-            .map((p) => readingProgressSchema.safeParse(p))
-            .filter((r): r is { success: true; data: ReadingProgressRecord } => r.success)
-            .map((r) => r.data)
+            .map((p) => normalizeReadingProgress(p))
+            .filter((r): r is ReadingProgressRecord => r !== null)
         : [];
       const annotations = Array.isArray(record.annotations)
         ? record.annotations
-            .map((a) => studyAnnotationSchema.safeParse(a))
-            .filter((r): r is { success: true; data: StudyAnnotationRecord } => r.success)
-            .map((r) => r.data)
+            .map((a) => normalizeStudyAnnotation(a))
+            .filter((r): r is StudyAnnotationRecord => r !== null)
         : [];
       return { progress, annotations };
     } catch {
@@ -600,9 +536,8 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
     const items =
       fromIdb !== null
         ? fromIdb
-            .map((raw) => readingProgressSchema.safeParse(raw))
-            .filter((r): r is { success: true; data: ReadingProgressRecord } => r.success)
-            .map((r) => r.data)
+            .map((raw) => normalizeReadingProgress(raw))
+            .filter((r): r is ReadingProgressRecord => r !== null)
         : readFallbackBlob().progress;
 
     return items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -683,8 +618,7 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
     try {
       const raw = ls.getItem(LAST_READ_STORAGE_KEY);
       if (!raw) return memoryLastRead;
-      const parsed = lastReadSummarySchema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : memoryLastRead;
+      return normalizeLastReadSummary(JSON.parse(raw)) ?? memoryLastRead;
     } catch {
       return memoryLastRead;
     }
@@ -695,9 +629,8 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
     const items =
       fromIdb !== null
         ? fromIdb
-            .map((raw) => studyAnnotationSchema.safeParse(raw))
-            .filter((r): r is { success: true; data: StudyAnnotationRecord } => r.success)
-            .map((r) => r.data)
+            .map((raw) => normalizeStudyAnnotation(raw))
+            .filter((r): r is StudyAnnotationRecord => r !== null)
         : readFallbackBlob().annotations;
 
     return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -710,7 +643,7 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
 
   const addAnnotation: StudyStorage['addAnnotation'] = async (input) => {
     const now = new Date().toISOString();
-    const record = studyAnnotationSchema.parse({
+    const record: StudyAnnotationRecord = {
       id: generateId(),
       slug: input.slug,
       title: input.title,
@@ -722,7 +655,7 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
       contextAfter: (input.contextAfter ?? '').slice(0, 120),
       createdAt: now,
       updatedAt: now,
-    });
+    };
 
     const storedInIdb = await idbPut(ANNOTATIONS_STORE_NAME, record);
     if (!storedInIdb) {
@@ -823,7 +756,7 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
       if (Object.keys(storedQuizzes).length > 0) quizAnswers = storedQuizzes;
     }
 
-    const payload: StudyBackupPayload = studyBackupSchema.parse({
+    const payload: StudyBackupPayload = {
       version: 1,
       source: 'estudemarxismo.com.br',
       exportedAt: new Date().toISOString(),
@@ -837,7 +770,7 @@ export function createStudyStorage(options: StudyStorageAdapterOptions = {}): St
       },
       progress,
       annotations,
-    });
+    };
 
     return JSON.stringify(payload, null, 2);
   };

@@ -1,9 +1,8 @@
-import {
-  CATEGORY_META,
-  CATEGORIAS_PRINCIPAIS,
-  type CategoriaPrincipal,
-  type CategoryToken,
-  type TimelineIsotypeConfig,
+import { CATEGORY_META, CATEGORIAS_PRINCIPAIS } from './catalog';
+import type {
+  CategoriaPrincipal,
+  CategoryToken,
+  TimelineIsotypeConfig,
 } from './content-schemas';
 
 export type TimelineFilterValue = 'todos' | CategoriaPrincipal;
