@@ -257,7 +257,72 @@ com Cloudflare Access"*:
 
 ---
 
-## 6. Troubleshooting
+## 6. Performance no CI — Lighthouse (mobile, throttled)
+
+O step **Lighthouse CI** do `ci.yml` roda `npx --yes @lhci/cli@0.15.x autorun` contra o build
+estático servido por [`scripts/serve-dist.mjs`](../scripts/serve-dist.mjs) (porta `4322`), seguindo
+[`lighthouserc.json`](../lighthouserc.json).
+
+**Perfil de medição (desde a Fase 5.6 / issue `#40`):**
+
+- **`formFactor: mobile`** + **`throttlingMethod: simulate`** — Lighthouse mobile real (CPU 4× e
+  rede *slow-4G* simulada: ~1,6 Mbps, 150 ms de RTT), no lugar do preset `desktop` anterior.
+- **`numberOfRuns: 3`** por URL — as assertions avaliam a **mediana** das 3 execuções (reduz ruído).
+  Custo do step ≈ 3,5–4 min para 4 URLs (folga dentro do `timeout-minutes` do job).
+- Sem dependência nova: o `@lhci/cli` continua `0.15.x` (Lighthouse 12.6.1 embutido).
+
+**URLs auditadas:** home `/`, artigo de estudo `/estudo/o-capital-a-mercadoria/`, listagem
+`/analises/` e `/glossario/`.
+
+> **Busca:** não existe rota dedicada `/busca` — a busca é o `SearchModal`, ilha de `BaseLayout`
+> presente em todas as páginas. Por isso não há URL de busca no LHCI (ver issue `#40`).
+
+**Thresholds por URL** (`assertMatrix`, mediana de 3 runs), calibrados sobre o **baseline real
+medido** com margem de ~10–20% — **não afrouxar sem novo baseline documentado**:
+
+| URL | Performance (min) | Acessibilidade (min) | LCP (ms, max) | CLS (max) | TBT (ms, max) |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `/` (home) | 0,70 | 0,98 | 6 000 | 0,05 | 200 |
+| `/estudo/o-capital-a-mercadoria/` | 0,65 | 0,98 | 7 000 | 0,05 | 200 |
+| `/analises/` | 0,70 | 0,98 | 4 500 | 0,25 | 200 |
+| `/glossario/` | 0,70 | 0,98 | 5 500 | 0,05 | 200 |
+
+**Baseline mobile medido** (mediana de 3 runs, 16/12/2026 — ambiente local, `serve-dist`):
+
+| URL | Performance | LCP (ms) | CLS | TBT (ms) |
+| :-- | :-- | :-- | :-- | :-- |
+| `/` | 0,77 | ~4 975 | 0,002 | 0 |
+| `/estudo/o-capital-a-mercadoria/` | 0,69 | ~6 030 | 0,005 | 0 |
+| `/analises/` | 0,77 | ~3 910 | 0,198 | 0 |
+| `/glossario/` | 0,77 | ~4 670 | 0,030 | 0 |
+
+> A **mediana** de 3 runs é estável; a **1ª run de uma sessão** costuma sair pior (cold start da
+> máquina — já observado LCP de ~7,2 s na home e ~7,5 s no artigo). Como o LHCI asserta a mediana,
+> um outlier em 1 de 3 runs não derruba o gate.
+
+- **TBT ≤ 200 ms** é o limite "bom" do Core Web Vitals (baseline medido ≈ 0–16 ms).
+- **INP:** o Lighthouse 12.6.1 (via `@lhci/cli@0.15.x`) **ainda não expõe o INP como métrica
+  assertável** (só o *insight* experimental `interaction-to-next-paint-insight`); o gate usa
+  **TBT** como proxy de bloqueio de main-thread e o INP fica como **lab futuro** (`#47`).
+- ⚠️ **O baseline mobile fica acima dos budgets do PRD** (LCP < 2,0 s, CLS < 0,05, INP < 100 ms —
+  [`PRD_PRODUTO.md`](./PRD_PRODUTO.md) §4). Os thresholds atuais são um **piso de regressão**
+  (o CI passa a detectar piora real em mobile), **não** o alvo de produto. Fechar a lacuna
+  (imagens avif/webp com dimensões, budgets de CWV, correção do shift de `/analises/`) é o escopo
+  da **`#47` (Fase 6)**, que deve **apertar** estes números.
+
+**Como rodar localmente:**
+
+```bash
+npm run build                          # gera dist/ + índice Pagefind
+npx --yes @lhci/cli@0.15.x autorun     # sobe serve-dist (4322), roda 3× por URL e valida
+```
+
+> Para depurar um step vermelho, abra `./.lighthouseci/*.report.html` (ignorado pelo git) — o
+> relatório aponta a métrica que furou e os elementos de LCP / *layout shift*.
+
+---
+
+## 7. Troubleshooting
 
 | Sintoma | Causa provável | Ação |
 | :--- | :--- | :--- |
@@ -270,7 +335,7 @@ com Cloudflare Access"*:
 
 ---
 
-## 7. Referências
+## 8. Referências
 
 - Workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) · [`.github/workflows/preview.yml`](../.github/workflows/preview.yml)
 - Config do Worker: [`wrangler.jsonc`](../wrangler.jsonc)

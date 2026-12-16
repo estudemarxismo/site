@@ -43,7 +43,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 - **Conteúdo & Busca:** MDX (`@astrojs/mdx 8.1.x`) + JSON + `Pagefind 1.6.0` (indexação estática no build) + RSS 2.0 + PWA Service Worker
 - **Fontes Self-Hosted (OFL `woff2`):** `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`
 - **Hospedagem & CDN:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `public/_headers`)
-- **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`119` testes), Playwright `1.65.2` + `@axe-core/playwright` (`107` testes E2E + WCAG 2.2 AA nos 3 temas + auditoria LGPD/GDPR), Lighthouse CI (`Performance 97–99`, `Accessibility 100`) e Husky `9.1.7`
+- **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`119` testes), Playwright `1.65.2` + `@axe-core/playwright` (`107` testes E2E + WCAG 2.2 AA nos 3 temas + auditoria LGPD/GDPR), Lighthouse CI (**mobile *throttled*** — `formFactor: mobile` + `throttlingMethod: simulate`, `numberOfRuns: 3`; assertions de LCP/CLS/TBT em `lighthouserc.json`, ver `docs/DEPLOY.md` §6) e Husky `9.1.7`
 
 ### Comandos Locais
 

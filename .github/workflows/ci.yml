@@ -102,5 +102,5 @@ jobs:
       - name: E2E & Accessibility tests (Playwright + axe-core)
         run: npm run test:e2e
 
-      - name: Lighthouse CI (Performance >= 95, Accessibility >= 98)
+      - name: Lighthouse CI (mobile, throttled — thresholds em lighthouserc.json)
         run: npx --yes @lhci/cli@0.15.x autorun

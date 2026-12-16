@@ -292,7 +292,7 @@ Além disso, o CI roda **guards** e auditorias de cadeia de suprimentos:
 | **Guard de pin do shared** | Garante que o pin de `@estudemarxismo/shared` é **idêntico** nos dois consumidores (site e CMS). | `scripts/check-shared-pin.mjs`, `ci.yml:37-40` |
 | **Guard de instância única de `zod`** | Falha se a árvore resolver **mais de uma** versão de `zod` (`npm ls zod`). | `ci.yml:42-79`, POLITICA §4.1 |
 | **Supply-chain audit** | `npm audit --audit-level=high` + `npm audit signatures`. | `ci.yml:81-85` |
-| **Lighthouse CI** | Performance ≥ 0.95, Acessibilidade ≥ 0.98, LCP ≤ 2s, CLS ≤ 0.05. | `lighthouserc.json` |
+| **Lighthouse CI** | Mobile *throttled* (`formFactor: mobile` + `throttlingMethod: simulate`, mediana de 3 runs): **LCP**, **CLS** e **TBT** + scores de Performance/Acessibilidade, com thresholds por URL calibrados no baseline medido. | `lighthouserc.json`, `docs/DEPLOY.md` §6 |
 
 > **Atenção ao `zod`:** a dependência direta de `zod` só é permitida sob a **emenda §4.1** da política, e ela **só vale** enquanto (a) o guard de CI e (b) o `overrides` (`package.json:38-40`, `"zod": "4.6.7"`) existirem. Remover qualquer um dos dois invalida a emenda.
 

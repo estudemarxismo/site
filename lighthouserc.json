@@ -6,22 +6,59 @@
       "url": [
         "http://127.0.0.1:4322/",
         "http://127.0.0.1:4322/estudo/o-capital-a-mercadoria/",
-        "http://127.0.0.1:4322/glossario/",
-        "http://127.0.0.1:4322/mapa-do-conhecimento/"
+        "http://127.0.0.1:4322/analises/",
+        "http://127.0.0.1:4322/glossario/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
-        "preset": "desktop",
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
         "chromeFlags": "--no-sandbox --headless=new"
       }
     },
     "assert": {
-      "assertions": {
-        "categories:performance": ["error", { "minScore": 0.95 }],
-        "categories:accessibility": ["error", { "minScore": 0.98 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }]
-      }
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "127\\.0\\.0\\.1:4322/$",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.7 }],
+            "categories:accessibility": ["error", { "minScore": 0.98 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 6000 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/estudo/o-capital-a-mercadoria/$",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.65 }],
+            "categories:accessibility": ["error", { "minScore": 0.98 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 7000 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/analises/$",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.7 }],
+            "categories:accessibility": ["error", { "minScore": 0.98 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 4500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.25 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/glossario/$",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.7 }],
+            "categories:accessibility": ["error", { "minScore": 0.98 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 5500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200 }]
+          }
+        }
+      ]
     },
     "upload": {
       "target": "filesystem",
