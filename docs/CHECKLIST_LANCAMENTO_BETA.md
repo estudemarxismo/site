@@ -6,6 +6,8 @@ Este guia operacional reúne os passos finais da **Issue `#17`** para publicar `
 
 ## 1. Deploy Automático no Cloudflare Workers (Static Assets)
 
+> **Modelo oficial de deploy:** [`docs/DEPLOY.md`](./DEPLOY.md) (GitHub Actions → Cloudflare Workers). Este checklist repete apenas os passos operacionais; em caso de divergência, o `DEPLOY.md` é a fonte da verdade.
+
 O projeto já possui [`wrangler.jsonc`](../wrangler.jsonc), [`public/_headers`](../public/_headers) e o workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
 
 1. No painel da **Cloudflare**, crie um API Token com permissão `Account: Workers Scripts: Edit` e `Zone: Workers Routes: Edit`.

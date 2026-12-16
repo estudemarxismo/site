@@ -24,7 +24,7 @@
 ### 1.3 Domínio, Idioma e Hospedagem
 - **Domínio:** `estudemarxismo.com.br` (registrado, DNS Cloudflare).
 - **Idioma:** **PT-BR primeiro** (MVP), com arquitetura preparada para **ES** e **EN** (Astro i18n nativo com fallback).
-- **Hospedagem & CDN:** **Cloudflare Workers (Static Assets)** (Free Plan) — recomendação oficial da Cloudflare para novos projetos (em vez de Cloudflare Pages, mantido apenas para projetos existentes). Deploy automático direto do Git via **Workers Builds** (`wrangler.jsonc` com `"assets": { "directory": "./dist" }`), preview URLs por branch, CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx.
+- **Hospedagem & CDN:** **Cloudflare Workers (Static Assets)** (Free Plan) — recomendação oficial da Cloudflare para novos projetos (em vez de Cloudflare Pages, mantido apenas para projetos existentes). Deploy automático via **GitHub Actions** (`wrangler.jsonc` com `"assets": { "directory": "./dist" }`, disparado por `workflow_run` do CI somente com CI verde), CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx. Modelo de deploy e operação (kill-switch, rollback, previews): [`docs/DEPLOY.md`](./DEPLOY.md).
 
 ### 1.4 Identidade Visual & Referências
 - **Conceito Autoral Escolhido — "Atlas Dialético":** Cartografia de Ideias + Grid Editorial Suíço + linguagem visual **ISOTYPE** (Otto Neurath). Home em acordeão espacial de 6 pranchas com grafo interativo de conceitos; leitura longa com régua cronológica no topo, diagramas ISOTYPE animados passo a passo, minimapa geométrico de traços e Modo Foco "Lanterna de Leitura". Mockups em [`docs/mockups/`](./mockups/).
@@ -66,13 +66,13 @@
 | **Imagens** | **Astro Assets** | Otimização WebP/AVIF em build-time (sem depender de Cloudflare Polish) |
 | **Fontes** | **OFL Self-Hosted (`woff2`)** | `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono` |
 | **Analytics** | **Cloudflare Web Analytics** *(ou Umami futuro)* | Sem cookies, LGPD compliant, custo zero |
-| **Hospedagem & Deploy** | **Cloudflare Workers (Static Assets)** + **Workers Builds** | Output estático (`./dist`) via `wrangler.jsonc` (Wrangler `4.x` estável; CLI `cf` beta proibido), preview por branch, CDN global, SSL Full Strict, Cache Rules |
+| **Hospedagem & Deploy** | **Cloudflare Workers (Static Assets)** + **GitHub Actions** | Output estático (`./dist`) via `wrangler.jsonc` (Wrangler `4.174.0`, pin exato; CLI `cf` beta proibido), deploy via `workflow_run` do CI (só com CI verde), CDN global, SSL Full Strict, Cache Rules. Modelo completo: [`docs/DEPLOY.md`](./DEPLOY.md) |
 | **Testes & Gate Pré-Commit** | **Vitest `5.1.2`** + **Testing Library** + **Playwright `1.65.2`** (`@axe-core/playwright`) + **Husky `9.1.7`** | Todo código deve ter testes; hook `pre-commit` exige `lint`, `astro check` e `npm test` verdes antes de qualquer commit |
 | **Qualidade / CI** | **ESLint `10.x` (`npm run lint`) + `astro check` + `npm test` + `test:e2e` + `npm audit` + Lighthouse CI** | Garantia contínua de qualidade de código, cobertura funcional, cadeia de suprimentos, performance e WCAG 2.2 AA |
 
 ### Arquitetura de Deploy
 ```text
-GitHub (repo + CI: lint/check/audit/a11y) ──▶ Workers Builds (astro build + pagefind) ──▶ Cloudflare Workers Static Assets + Edge CDN (estudemarxismo.com.br)
+GitHub (repo + CI: lint/check/audit/a11y) ──▶ GitHub Actions (workflow_run só com CI verde: astro build + pagefind) ──▶ Cloudflare Workers Static Assets + Edge CDN (estudemarxismo.com.br)
 ```
 
 ---
@@ -88,7 +88,7 @@ GitHub (repo + CI: lint/check/audit/a11y) ──▶ Workers Builds (astro build 
    - **Sépia:** fundo `#fbf5e6`, tinta `#2c241b` (14.04:1 AAA), accent `#a81831` (6.80:1 AA).
    - **6 Categorias color-coded** validadas >= AA nos 3 modos (`#b91c2e`, `#1e40af`, `#eab308`/`#925408`, `#0c6b58`, `#581e70`, `#b53a14`).
 5. **Coreografia de Motion para Foco:** transições espaciais de rota (`<ClientRouter />`), Modo Foco animado com opção de destaque de parágrafo ("Lanterna de Leitura"), Glossário e Footnotes em popover sem perda de scroll, e `MediaLightbox` para vídeos/imagens/diagramas.
-6. **Cloudflare Workers (Static Assets) em vez de Cloudflare Pages ou VPS Oracle manual:** segue a orientação oficial atual da Cloudflare (Workers Static Assets para novos projetos; Pages apenas para manter deploys existentes), mantendo custo zero, deploy atômico, preview por branch, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado).
+6. **Cloudflare Workers (Static Assets) com deploy via GitHub Actions, em vez de Cloudflare Pages ou VPS Oracle manual:** segue a orientação oficial atual da Cloudflare (Workers Static Assets para novos projetos; Pages apenas para manter deploys existentes), mantendo custo zero, deploy atômico, rollback instantâneo e zero manutenção de Ubuntu/Nginx/SSH (VPS fica reservada apenas como opção futura caso surja necessidade de backend dedicado). O deploy é disparado por **GitHub Actions** (`workflow_run` do CI, só com CI verde) — o modelo anterior de **Workers Builds** foi descontinuado. Previews de PR ainda **não implementados** (ver [`docs/DEPLOY.md`](./DEPLOY.md) e ADR-0003 no CMS).
 7. **Sustentabilidade sem fins lucrativos:** gratuidade radical, zero publicidade, estrutura sugerida de associação civil + OpenCollective (com ressalva jurídica correta de que dedutibilidade fiscal depende de mecanismos legais específicos, não sendo automática).
 8. **Segurança e estabilidade acima de novidade:** adoção exclusiva de versões estáveis/LTS (Node 26 LTS, TypeScript 6.0.3, Motion 14.14.x, Astro 7.4.14), cooldown obrigatório (7 dias minor/patch, 90 dias major), pinagem exata (`.npmrc`, `package-lock.json`, `npm ci`) e verificação contínua da cadeia de suprimentos (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)).
 9. **Testes obrigatórios antes de cada commit e sincronização imediata com o GitHub:** todo código implementado deve ter testes automatizados (unitários/componentes com Vitest + Testing Library e E2E/acessibilidade com Playwright + axe-core), protegidos por hook `pre-commit` (Husky) que impede commits se qualquer teste, lint ou checagem de tipos falhar, seguido de `git push` imediato a cada commit.
@@ -149,4 +149,5 @@ Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\ps
 | **Pesquisa de UX** | [`docs/UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Fundamentos de leitura longa, benchmarks, padrões marxistas de estudo e acessibilidade |
 | **Pesquisa Técnica & Arquitetura** | [`docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`](./RELATORIO_PESQUISA_ESTUDEMARXISMO.md) | IA, stack Astro + React Islands, Cloudflare Workers Static Assets, SEO acadêmico, i18n e sustentabilidade |
 | **Sumário Estruturado** | [`docs/report_output.json`](./report_output.json) | Resumo JSON dos achados e stack recomendada |
+| **Deploy & Operação (fonte única)** | [`docs/DEPLOY.md`](./DEPLOY.md) | Modelo oficial de deploy (GitHub Actions → Cloudflare Workers): pipeline, kill-switch, secrets/vars, rollback, previews e troubleshooting |
 | **Mockups Aprovados** | [`docs/mockups/`](./mockups/) | 5 mockups conceituais do sistema visual **Atlas Dialético** (Desktop Claro/Escuro/Sépia, Timeline ISOTYPE e Mobile) |

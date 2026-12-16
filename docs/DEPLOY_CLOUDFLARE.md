@@ -1,5 +1,7 @@
 # Guia de Deploy e Operação — Cloudflare Workers (Static Assets)
 
+> ⚠️ **DOCUMENTO DESATUALIZADO (16/12/2026).** O modelo de deploy descrito abaixo — conexão via **Workers Builds** no painel da Cloudflare — foi **descontinuado**. O **modelo oficial** passou a ser **GitHub Actions → Cloudflare Workers**, documentado em [`docs/DEPLOY.md`](./DEPLOY.md), que é a **fonte única da verdade**. As seções 2 (domínio/SSL) e 3 (interruptor de manutenção) deste guia continuam úteis como referência operacional; a **Seção 1 não deve mais ser executada**.
+
 Este guia documenta a publicação gratuita e contínua do `estudemarxismo.com.br` no **Cloudflare Workers Static Assets** via **Workers Builds** (sem Worker script, sem adapter `@astrojs/cloudflare`, sem recursos pagos/descontinuados).
 
 ---
