@@ -111,20 +111,47 @@ automaticamente a versão corrigida.
 
 ---
 
-## 5. Previews de Pull Request — **NÃO implementados**
+## 5. Previews de Pull Request — **implementados** (via GitHub Actions)
 
-Status atual: **não há preview de PR**.
+Status atual: **implementados** por `.github/workflows/preview.yml`.
 
 - O modelo anterior (**Workers Builds**) gerava *Preview URLs* por branch/PR automaticamente.
-  Como o Workers Builds foi **desconectado pelo dono**, **não há mais nenhuma geração
-  automática de preview**.
-- O workflow atual (`.github/workflows/deploy.yml`) só publica em **produção** e apenas a
-  partir da `main` — PRs executam somente o CI, sem URL de preview.
+  Como o Workers Builds foi **desconectado pelo dono**, a geração de preview foi reimplementada
+  no pipeline de GitHub Actions (decisão do dono, 16/12/2026 — registrada na ADR-0003, CMS:
+  `docs/adr/adr-0003-modelo-deploy-github-actions.md`).
+- O workflow `.github/workflows/preview.yml` roda em eventos `pull_request`
+  (`opened · synchronize · reopened`) com **base `main`**:
 
-**Decisão registrada (ADR-0003)** — CMS: `docs/adr/adr-0003-modelo-deploy-github-actions.md`.
-A implementação de previews via `wrangler versions upload` (upload de uma versão sem promover a
-produção) está **planejada como card de follow-up**, a ser priorizado pelo dono. Até lá, a
-revisão de PR depende da leitura do código e do CI (e2e + Lighthouse), não de uma URL publicada.
+```text
+PR aberto/sincronizado → main
+        │
+        ▼
+Preview — Cloudflare Workers (Static Assets)  (.github/workflows/preview.yml)
+        │  (checkout · setup-node · npm ci · build)
+        ▼
+npx --yes wrangler@4.174.0 versions upload  →  versão NÃO promovida a produção
+        │  captura "Version Preview URL"
+        ▼
+comentário no PR com a URL (marcador <!-- preview-url -->)
+```
+
+- **`wrangler versions upload`** carrega uma **nova versão** do Worker **sem promover a
+  produção** — a URL de preview aponta para essa versão e é o que o revisor abre.
+- A **URL de preview é comentada automaticamente no PR** via `gh` (`GITHUB_TOKEN`). O
+  comentário carrega o marcador `<!-- preview-url -->` e é **atualizado no lugar** a cada novo
+  push (`synchronize`), evitando duplicação de comentários.
+- **Guard anti-fork:** o job só executa quando
+  `github.event.pull_request.head.repo.full_name == github.repository`. Secrets
+  (`CLOUDFLARE_*`) **não são expostos a PRs de forks**, portanto previews de fork são pulados
+  por segurança (o CI continua rodando normalmente nesse caso).
+- **Concorrência:** `group: preview-pr-<nº do PR>` com `cancel-in-progress: true` — um novo
+  push no mesmo PR cancela o preview anterior, publicando só a versão mais recente.
+- **Versões acumulam no Workers:** cada upload cria uma versão persistente. Elas **não são
+  removidas automaticamente**; a **limpeza é manual** pelo **dashboard Cloudflare →
+  Workers & Pages → `estudemarxismo` → Deployments / Versions** quando o volume incomodar.
+- Pin exato do `wrangler@4.174.0` (mesma política de pin do deploy de produção, §1).
+- O **preview não substitui o CI**: o PR continua executando `ci.yml` (e2e + Lighthouse) em
+  paralelo. A revisão combina leitura do código, CI verde e a URL de preview.
 
 ---
 
@@ -143,7 +170,7 @@ revisão de PR depende da leitura do código e do CI (e2e + Lighthouse), não de
 
 ## 7. Referências
 
-- Workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
+- Workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) · [`.github/workflows/preview.yml`](../.github/workflows/preview.yml)
 - Config do Worker: [`wrangler.jsonc`](../wrangler.jsonc)
 - Cabeçalhos de segurança/cache: [`public/_headers`](../public/_headers)
 - Política de versões/pinagem: [`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)
