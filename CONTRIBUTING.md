@@ -54,7 +54,7 @@ O arquivo [`CHANGELOG.md`](CHANGELOG.md) segue o [Keep a Changelog](https://keep
 
 - **Todo Pull Request de `feat` ou `fix` deve adicionar a sua linha na seção `[Unreleased]` do `CHANGELOG.md`**, citando a Issue quando fizer sentido (ex.: `#48`). Mudanças em `docs`, `chore` e `ci` são bem-vindas, mas opcionais.
 - **Categorias:** `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` (nesta ordem). Escreva no imperativo, curto e objetivo.
-- **Releases:** são criadas por **tag anotada `v0.y.z`** + Release no GitHub, com **notas geradas automaticamente** a partir dos commits (Conventional Commits). O corte é manual, feito pelo workflow [`.github/workflows/cut-release.yml`](.github/workflows/cut-release.yml):
+- **Releases:** são criadas por **tag anotada `v0.y.z`** + Release no GitHub, com **notas geradas automaticamente** a partir dos **commits reais** do intervalo desde a tag anterior, agrupadas por tipo de Conventional Commit (`feat`, `fix`, `docs`, `ci`, `chore`…). As notas **não** vêm de Pull Requests (este repositório usa commits diretos em `main`). Por isso, **escreva mensagens de commit no padrão `tipo(escopo): descrição`** e cite a Issue (`#NN`) quando fizer sentido — é o que aparece publicamente nas notas da release. O corte é manual, feito pelo workflow [`.github/workflows/cut-release.yml`](.github/workflows/cut-release.yml):
 
   ```bash
   gh workflow run cut-release.yml -f bump=minor   # v0.y.z → próxima minor
