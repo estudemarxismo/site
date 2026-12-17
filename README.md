@@ -89,6 +89,9 @@ Detalhes completos em [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSO
 | [`docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md`](docs/handoffs/HANDOFF_FASE_2_CORE_VISUAL.md) | Handoff da Fase 2 — Core Visual Atlas Dialético & Leitura Longa |
 | [`docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md`](docs/handoffs/HANDOFF_FASE_3_CONTEUDO_E_FERRAMENTAS.md) | Handoff da Fase 3 — Ferramentas de Estudo, Busca, Grafo 3D, Áudio/PWA/RSS & Conteúdo Piloto |
 | [`docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md`](docs/handoffs/HANDOFF_FASE_4_QUALIDADE_E_LANCAMENTO.md) | Handoff da Fase 4 — WCAG 2.2 AA, SEO Acadêmico, i18n & Lançamento Soft Beta |
+| [`docs/handoffs/HANDOFF_FASE_5_AUDITORIA_QUALIDADE.md`](docs/handoffs/HANDOFF_FASE_5_AUDITORIA_QUALIDADE.md) | Handoff da Fase 5 — Auditoria de Qualidade pós-beta (`#34`–`#43`) + incidente P0 busca/CSP × WASM |
+| [`docs/handoffs/HANDOFF_FASE_6_RELEASE_E_IMAGENS.md`](docs/handoffs/HANDOFF_FASE_6_RELEASE_E_IMAGENS.md) | Handoff da Fase 6 — Release (`v0.1.0`/`v0.1.1`), imagens responsivas, documentação e previews protegidos |
+| [`docs/handoffs/README.md`](docs/handoffs/README.md) | **Índice dos handoffs** de todas as fases do portal |
 | [`docs/CHECKLIST_LANCAMENTO_BETA.md`](docs/CHECKLIST_LANCAMENTO_BETA.md) | Checklist operacional de deploy Cloudflare Workers, SSL, Analytics e Search Console |
 | [`docs/GUIA_ESCRITORES_E_EDITORES.md`](docs/GUIA_ESCRITORES_E_EDITORES.md) | Guia editorial passo a passo para criação e revisão dos 5 tipos de conteúdo ([PDF](docs/GUIA_ESCRITORES_E_EDITORES.pdf)) |
 | [`docs/GUIA_WEBMASTER.md`](docs/GUIA_WEBMASTER.md) | Guia de administração para o Webmaster: menus, seções, categorias, SEO e deploy ([PDF](docs/GUIA_WEBMASTER.pdf)) |
