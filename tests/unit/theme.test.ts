@@ -26,16 +26,34 @@ describe('theme utilities', () => {
     expect(isValidTheme(null)).toBe(false);
   });
 
-  it('prefers stored theme over OS preference', () => {
-    expect(resolveInitialTheme('sepia', true)).toBe('sepia');
-    expect(resolveInitialTheme('papel', true)).toBe('papel');
-    expect(resolveInitialTheme('dark', false)).toBe('dark');
+  it('prefers stored theme over any OS preference', () => {
+    expect(resolveInitialTheme('sepia')).toBe('sepia');
+    expect(resolveInitialTheme('papel')).toBe('papel');
+    expect(resolveInitialTheme('dark')).toBe('dark');
   });
 
-  it('falls back to OS preference when storage is empty or invalid', () => {
-    expect(resolveInitialTheme(null, true)).toBe('dark');
-    expect(resolveInitialTheme(null, false)).toBe('papel');
-    expect(resolveInitialTheme('invalid', false)).toBe('papel');
+  it("defaults to 'papel' when storage is empty or invalid (owner decision 17/12/2026)", () => {
+    expect(resolveInitialTheme(null)).toBe('papel');
+    expect(resolveInitialTheme(undefined)).toBe('papel');
+    expect(resolveInitialTheme('')).toBe('papel');
+    expect(resolveInitialTheme('invalid')).toBe('papel');
+  });
+
+  it('never consults prefers-color-scheme to resolve the initial theme', () => {
+    const matchMedia = vi.fn(() => ({ matches: true }));
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: matchMedia,
+    });
+
+    expect(resolveInitialTheme(null)).toBe('papel');
+    expect(resolveSystemDefaultTheme()).toBe('papel');
+    expect(resolveEffectiveTheme()).toBe('papel');
+    expect(matchMedia).not.toHaveBeenCalled();
+
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    expect(resolveEffectiveTheme()).toBe('dark');
   });
 
   it('normalizes legacy PT-BR tokens to canonical values (escuro → dark, claro → papel)', () => {
@@ -49,9 +67,9 @@ describe('theme utilities', () => {
     expect(normalizeThemeToken(null)).toBeNull();
   });
 
-  it('resolves legacy stored preference to canonical token instead of OS fallback', () => {
-    expect(resolveInitialTheme('escuro', false)).toBe('dark');
-    expect(resolveInitialTheme('claro', true)).toBe('papel');
+  it('resolves legacy stored preference to canonical token instead of the default', () => {
+    expect(resolveInitialTheme('escuro')).toBe('dark');
+    expect(resolveInitialTheme('claro')).toBe('papel');
   });
 
   it('reads legacy stored value as canonical and persists the migrated token', () => {
@@ -99,17 +117,17 @@ describe('theme utilities', () => {
     expect(readThemePreference(brokenStorage)).toBeNull();
   });
 
-  it('resolves system default and effective theme consistently when storage is cleared', () => {
+  it("resolves system default and effective theme as Papel when storage is cleared, even on a dark OS", () => {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       configurable: true,
       value: vi.fn(() => ({ matches: true })),
     });
-    expect(resolveSystemDefaultTheme()).toBe('dark');
-    expect(resolveEffectiveTheme()).toBe('dark');
+    expect(resolveSystemDefaultTheme()).toBe('papel');
+    expect(resolveEffectiveTheme()).toBe('papel');
     saveThemePreference('sepia');
     expect(resolveEffectiveTheme()).toBe('sepia');
     window.localStorage.removeItem(THEME_STORAGE_KEY);
-    expect(resolveEffectiveTheme()).toBe('dark');
+    expect(resolveEffectiveTheme()).toBe('papel');
   });
 });

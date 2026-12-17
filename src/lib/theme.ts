@@ -30,23 +30,34 @@ export function normalizeThemeToken(value: unknown): ThemeMode | null {
   return LEGACY_THEME_ALIASES[token] ?? null;
 }
 
-export function resolveInitialTheme(
-  storedValue: string | null | undefined,
-  prefersDark: boolean,
-): ThemeMode {
+/**
+ * Resolve o tema inicial a partir da preferência salva.
+ *
+ * Sem preferência salva o padrão é **sempre `papel`** — o esquema de cores do
+ * sistema operacional (`prefers-color-scheme`) **não** influencia mais esta
+ * resolução. Decisão do dono (17/12/2026, verbatim): "o tema visual padrão deve
+ * ser o Papel e não o Arquivo". `dark`/`sepia` só por escolha explícita do
+ * leitor (persistida em localStorage).
+ *
+ * ATENÇÃO: o script inline anti-FOUC de `src/layouts/BaseLayout.astro` duplica
+ * esta regra (não pode importar TS). Ao mudar aqui, mude lá — o contrato é
+ * coberto por `tests/unit/theme-default-papel.test.ts`.
+ */
+export function resolveInitialTheme(storedValue: string | null | undefined): ThemeMode {
   const stored = normalizeThemeToken(storedValue);
   if (stored) {
     return stored;
   }
-  return prefersDark ? 'dark' : 'papel';
+  return 'papel';
 }
 
+/**
+ * Padrão do produto para quem nunca escolheu tema: **`papel`**, independente do
+ * SO (decisão do dono, 17/12/2026). Função mantida como ponto único de leitura
+ * para os call sites existentes (ex.: limpar dados locais no `LocalDataPanel`).
+ */
 export function resolveSystemDefaultTheme(): ThemeMode {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return resolveInitialTheme(null, prefersDark);
+  return resolveInitialTheme(null);
 }
 
 export function resolveEffectiveTheme(storage?: Pick<Storage, 'getItem'>): ThemeMode {

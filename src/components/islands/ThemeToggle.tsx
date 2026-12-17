@@ -3,7 +3,6 @@ import {
   THEME_CHANGED_EVENT,
   applyThemeToDocument,
   isValidTheme,
-  readThemePreference,
   resolveEffectiveTheme,
   saveThemePreference,
   type ThemeMode,
@@ -37,27 +36,15 @@ export function ThemeToggle() {
       if (isValidTheme(next)) setTheme(next);
     };
 
-    const mediaQuery =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-color-scheme: dark)')
-        : null;
-    const onSystemThemeChange = () => {
-      if (!readThemePreference()) {
-        const next = resolveEffectiveTheme();
-        applyThemeToDocument(next);
-        setTheme(next);
-      }
-    };
-
     window.addEventListener(THEME_CHANGED_EVENT, onThemeChanged);
     document.addEventListener('astro:after-swap', syncFromDocument);
     document.addEventListener('astro:page-load', syncFromDocument);
-    mediaQuery?.addEventListener('change', onSystemThemeChange);
+    // Sem listener de `prefers-color-scheme`: o padrão é Papel sempre e o tema
+    // só muda por escolha explícita do leitor (decisão do dono, 17/12/2026).
     return () => {
       window.removeEventListener(THEME_CHANGED_EVENT, onThemeChanged);
       document.removeEventListener('astro:after-swap', syncFromDocument);
       document.removeEventListener('astro:page-load', syncFromDocument);
-      mediaQuery?.removeEventListener('change', onSystemThemeChange);
     };
   }, []);
 

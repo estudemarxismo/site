@@ -47,11 +47,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 function resolveCurrentTheme(): ThemeMode {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return resolveInitialTheme(readThemePreference(), prefersDark);
+  // Padrão = Papel, sempre (decisão do dono, 17/12/2026): sem consulta a
+  // `prefers-color-scheme`. Ver src/lib/theme.ts#resolveInitialTheme.
+  return resolveInitialTheme(readThemePreference());
 }
 
 export function FocusModeController({ articleId = 'texto-estudo' }: Props) {

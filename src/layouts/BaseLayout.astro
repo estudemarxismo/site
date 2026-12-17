@@ -152,11 +152,12 @@ const cfWebAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim(
           } catch {
             // localStorage indisponível (ex.: navegação restrita)
           }
+          // Padrão do produto = Papel, SEMPRE (decisão do dono, 17/12/2026).
+          // `prefers-color-scheme` NÃO é consultado: em SO escuro o site abriria
+          // em "Arquivo Escuro" (dark). Dark/Sépia só por escolha explícita.
+          // Mesma regra de src/lib/theme.ts#resolveInitialTheme.
           if (!theme) {
-            theme =
-              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'papel';
+            theme = 'papel';
           }
           root.classList.toggle('dark', theme === 'dark');
           root.classList.toggle('sepia', theme === 'sepia');

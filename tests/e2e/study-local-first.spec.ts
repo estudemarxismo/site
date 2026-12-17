@@ -258,7 +258,7 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
     await expect(page.getByTestId('local-data-feedback')).toContainText('apagados deste navegador');
   });
 
-  test('/privacidade/: limpar dados locais sincroniza o ThemeToggle com o tema padrão do sistema (inclusive após navegar)', async ({
+  test('/privacidade/: limpar dados locais sincroniza o ThemeToggle com o tema padrão do produto (Papel), independente do SO — inclusive após navegar', async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -275,10 +275,17 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
     await page.getByTestId('confirm-clear-submit-btn').click();
     await expect(page.getByTestId('local-data-feedback')).toContainText('apagados deste navegador');
 
-    // Documento e ThemeToggle devem voltar imediatamente para Arquivo (padrão do SO escuro)
-    await expect(page.locator('html')).toHaveClass(/dark/);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('radio', { name: 'Arquivo' })).toHaveAttribute('aria-checked', 'true');
+    // Documento e ThemeToggle voltam ao PADRÃO DO PRODUTO = Papel, mesmo com SO
+    // escuro emulado (decisão do dono, 17/12/2026): a resolução inicial não
+    // consulta mais `prefers-color-scheme`.
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.locator('html')).not.toHaveClass(/sepia/);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'papel');
+    await expect(page.getByRole('radio', { name: 'Papel' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('radio', { name: 'Arquivo' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
     await expect(page.getByRole('radio', { name: 'Sépia' })).toHaveAttribute('aria-checked', 'false');
 
     // Navega via View Transitions para a Home e confirma que toggle e tema permanecem sincronizados
@@ -287,7 +294,8 @@ test.describe('Progresso Local-First, Anotações Offline, Textos Paralelos & Pr
       .getByRole('link', { name: 'Início', exact: true })
       .click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('html')).toHaveClass(/dark/);
-    await expect(page.getByRole('radio', { name: 'Arquivo' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'papel');
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.getByRole('radio', { name: 'Papel' })).toHaveAttribute('aria-checked', 'true');
   });
 });

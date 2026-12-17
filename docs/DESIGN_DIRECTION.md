@@ -30,6 +30,8 @@
 
 ### 2.1 Os 3 Temas de Leitura
 
+> **Padrão do produto = Papel (decisão do dono, 17/12/2026, verbatim: "o tema visual padrão deve ser o Papel e não o Arquivo").** Sem preferência salva em `localStorage` (`estudemarxismo:theme`), o site abre **sempre** em **Papel** — `prefers-color-scheme` **não** é consultado na resolução inicial (antes, um SO escuro abria o site em "Arquivo Escuro"). `Arquivo` (`.dark`) e `Sépia` (`.sepia`) valem **apenas por escolha explícita** do leitor, que persiste. Regra implementada em `src/lib/theme.ts#resolveInitialTheme` e duplicada — por ser script inline, sem imports — no script anti-FOUC de `src/layouts/BaseLayout.astro`; o contrato é coberto por `tests/unit/theme.test.ts` e `tests/unit/theme-default-papel.test.ts`. Os `<meta name="theme-color">` com `media="(prefers-color-scheme: …)"` em `BaseLayout.astro` **permanecem**: são apenas a cor da barra do navegador, não o tema do site.
+
 #### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro)
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
 |---|---|---|---|

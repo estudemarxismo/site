@@ -71,3 +71,42 @@ test.describe('Fase 5.2 — Token de tema canônico `dark` nas rotas principais'
     }
   });
 });
+
+/**
+ * Decisão do dono (17/12/2026, verbatim): "o tema visual padrão deve ser o Papel
+ * e não o Arquivo". Simulamos um **SO escuro** (`colorScheme: 'dark'`) e provamos
+ * que o site abre em Papel — a resolução inicial não consulta mais
+ * `prefers-color-scheme`. A asserção em `domcontentloaded` é o proxy de "sem
+ * flash": o script inline do `<head>` já rodou e nada de `.dark` foi pintado.
+ */
+test.describe('Tema padrão = Papel (decisão do dono, 17/12/2026)', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('sem preferência salva, abre em Papel mesmo com SO escuro, em cada rota', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const route of MAIN_ROUTES) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+
+      const html = page.locator('html');
+      await expect(html, `data-theme em ${route}`).toHaveAttribute('data-theme', 'papel');
+      await expect(html, `classe .dark em ${route}`).not.toHaveClass(/dark/);
+      await expect(html, `classe .sepia em ${route}`).not.toHaveClass(/sepia/);
+      expect(await storedTheme(page), `localStorage intocado em ${route}`).toBeNull();
+    }
+  });
+
+  test('preferência explícita `dark` salva continua vencendo o padrão', async ({ page }) => {
+    await page.addInitScript((key) => {
+      window.localStorage.setItem(key, 'dark');
+    }, THEME_STORAGE_KEY);
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(html).toHaveClass(/dark/);
+  });
+});
