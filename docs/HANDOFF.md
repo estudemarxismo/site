@@ -64,7 +64,7 @@
 | **Conteúdo / CMS** | **Markdown / MDX (`@astrojs/mdx 8.1.x`) + Git (GitHub)** | Versionamento nativo, PR workflow, validação via `astro/zod` em build-time |
 | **Busca** | **Pagefind `1.6.0`** | Busca full-text multilíngue gerada no build, client-side, zero custo |
 | **Imagens** | **Astro Assets** | Otimização WebP/AVIF em build-time (sem depender de Cloudflare Polish) |
-| **Fontes** | **OFL Self-Hosted (`woff2`)** | `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono` |
+| **Fontes** | **OFL Self-Hosted (`woff2`)** | `Archivo Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono` |
 | **Analytics** | **Cloudflare Web Analytics** *(ou Umami futuro)* | Sem cookies, LGPD compliant, custo zero |
 | **Hospedagem & Deploy** | **Cloudflare Workers (Static Assets)** + **GitHub Actions** | Output estático (`./dist`) via `wrangler.jsonc` (Wrangler `4.174.0`, pin exato; CLI `cf` beta proibido), deploy via `workflow_run` do CI (só com CI verde), CDN global, SSL Full Strict, Cache Rules. Modelo completo: [`docs/DEPLOY.md`](./DEPLOY.md) |
 | **Testes & Gate Pré-Commit** | **Vitest `5.1.2`** + **Testing Library** + **Playwright `1.65.2`** (`@axe-core/playwright`) + **Husky `9.1.7`** | Todo código deve ter testes; hook `pre-commit` exige `lint`, `astro check` e `npm test` verdes antes de qualquer commit |
@@ -81,7 +81,7 @@ GitHub (repo + CI: lint/check/audit/a11y) ──▶ GitHub Actions (workflow_run
 
 1. **Astro 7 + React Islands (sem Starlight):** combina texto estático super leve e SEO impecável com o ecossistema React + Motion para interações premiáveis; Starlight foi descartado por engessar a estética autoral.
 2. **Identidade Autoral "Atlas Dialético":** Grid Editorial Suíço + 6 pranchas em acordeão espacial com grafo interativo de conceitos na Home/Biblioteca → folha de leitura limpa com régua cronológica, diagramas didáticos ISOTYPE (Otto Neurath) e minimapa geométrico de traços puros na borda direita.
-3. **Tipografia de Leitura Longa (19–21px):** `Source Serif 4 Variable` em `19px` (mobile) → `21px` (desktop), `line-height: 1.65`, medida `680px` (`42.5rem`), combinada com `Fraunces Variable` (display/drop caps), `IBM Plex Sans` (UI/pastas) e `IBM Plex Mono` (metadados/referências).
+3. **Tipografia de Leitura Longa (19–21px):** `Source Serif 4 Variable` em `19px` (mobile) → `21px` (desktop), `line-height: 1.65`, medida `680px` (`42.5rem`), combinada com `Archivo Variable` (títulos 900/800), `IBM Plex Sans` (UI/pastas) e `IBM Plex Mono` (metadados/referências).
 4. **Vermelho Editorial Acessível + 3 Temas + 6 Categorias (WCAG 2.2 AA/AAA validado):**
    - **Papel (Claro):** fundo `#fffcf9`, tinta `#1a1918` (17.17:1 AAA), accent `#c41e3a` (5.72:1 AA).
    - **Arquivo (Escuro):** fundo `#100f0a`, tinta `#f5f0eb` (16.94:1 AAA), accent `#e85d75` (5.71:1 AA).
@@ -122,7 +122,7 @@ Erros encontrados tanto em testes anteriores quanto na auditoria v2.0 — **não
 1. **Aprovação desta documentação v2.2** e da Política LTS/Segurança pelo Pedro.
 2. **Semana 1 — Fundação & Visual Core:**
    - Inicializar repositório Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` + Motion `14.14.0` + TypeScript `6.0.3` + ESLint `10.x` (com `.npmrc` pinado e `.node-version = 26`).
-   - Baixar e configurar fontes self-hosted (`Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`).
+   - Baixar e configurar fontes self-hosted (`Archivo Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`).
    - Implementar `global.css` e `prose.css` a partir de `design-tokens.json` v2.2.
    - Construir a **Home (`AtlasAccordionHome.tsx`)** e uma **página de leitura completa (`ReadingLayout.astro`)** com texto piloto real (ex.: introdução à *Mais-Valia* ou *Manifesto Comunista*), testando os 3 temas, Modo Foco "Lanterna de Leitura", Glossário/Footnotes popup, diagramas ISOTYPE, Media Lightbox e responsividade desktop/mobile.
 3. **Semana 2 — Conteúdo, Busca & Ferramentas de Estudo:**

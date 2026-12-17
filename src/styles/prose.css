@@ -1,6 +1,10 @@
 /* ==========================================================================
    Prosa Protagonista — Leitura Longa (30min–2h+)
    Source Serif 4 · 19–21px · leading 1.65 · measure 680px (42.5rem)
+   Títulos em Archivo (v2.3, decisão do dono 17/12/2026): a hierarquia de display
+   do relatório (H2 clamp 21–29px) é escala de PÁGINA; aqui, na leitura longa,
+   mantém-se a escala editorial própria (H2 30–40px) para não achatar o ritmo de
+   quem lê 30min+ — só família e pesos 800/700 mudam.
    ========================================================================== */
 .reading-prose {
   font-family: var(--font-serif);
@@ -26,20 +30,32 @@
   hyphens: none;
 }
 
-.reading-prose h2 {
+.reading-prose h2:not(.font-mono) {
   font-size: clamp(1.875rem, 1.65rem + 1vw, 2.5rem);
+  font-weight: 800;
   line-height: 1.25;
+  letter-spacing: -0.012em;
   margin-top: 2.25em;
   margin-bottom: 0.75em;
   scroll-margin-top: calc(var(--header-height) + var(--ruler-height) + 1.5rem);
 }
 
-.reading-prose h3 {
+.reading-prose h3:not(.font-mono) {
   font-size: clamp(1.5rem, 1.38rem + 0.55vw, 1.875rem);
+  font-weight: 800;
   line-height: 1.3;
+  letter-spacing: -0.006em;
   margin-top: 1.75em;
   margin-bottom: 0.6em;
   scroll-margin-top: calc(var(--header-height) + var(--ruler-height) + 1.5rem);
+}
+
+/* Destaque inline = negrito do CORPO (Source Serif 4, 700), nunca a display:
+   o peso 900 fica reservado aos títulos. */
+.reading-prose strong,
+.reading-prose b {
+  font-family: var(--font-serif);
+  font-weight: 700;
 }
 
 .reading-prose .heading-anchor {
@@ -76,6 +92,7 @@
 
 .reading-prose a {
   color: var(--color-accent);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;

@@ -1,6 +1,6 @@
 # Design Direction — estudemarxismo.com.br ("Atlas Dialético")
 
-**Versão:** 2.2 (Atlas Dialético — Política Estável/LTS) | **Data:** Dezembro 2026 | **Status:** Oficializado para Fase 1 (Implementação)  
+**Versão:** 2.3 (Atlas Dialético — Política Estável/LTS · revisão de identidade 17/12/2026: Cinza-Papel + Archivo 900) | **Data:** Dezembro 2026 | **Status:** Oficializado para Fase 1 (Implementação)  
 **Stack:** Astro 7.4.x + Tailwind CSS 4.3.x (CSS-first) + React 19.3 Islands (`@astrojs/react`) + Motion 14 (`motion/react`) + TypeScript 6.0 + Node 26 LTS + Astro View Transitions  
 **Identidade Visual Autoral:** **Atlas Dialético** *(Cartografia de Ideias, Grid Editorial Suíço e linguagem visual ISOTYPE inspirada em Otto Neurath — com o rigor de acabamento e ritmo de motion inspirados em [mosbyfiles.com](https://www.mosbyfiles.com/), sem copiar a metáfora de pastas/fichário)*  
 **Fonte Canônica de Tokens:** [`design-tokens.json`](./design-tokens.json) | **Mockups Aprovados:** [`docs/mockups/`](./mockups/)
@@ -32,19 +32,24 @@
 
 > **Padrão do produto = Papel (decisão do dono, 17/12/2026, verbatim: "o tema visual padrão deve ser o Papel e não o Arquivo").** Sem preferência salva em `localStorage` (`estudemarxismo:theme`), o site abre **sempre** em **Papel** — `prefers-color-scheme` **não** é consultado na resolução inicial (antes, um SO escuro abria o site em "Arquivo Escuro"). `Arquivo` (`.dark`) e `Sépia` (`.sepia`) valem **apenas por escolha explícita** do leitor, que persiste. Regra implementada em `src/lib/theme.ts#resolveInitialTheme` e duplicada — por ser script inline, sem imports — no script anti-FOUC de `src/layouts/BaseLayout.astro`; o contrato é coberto por `tests/unit/theme.test.ts` e `tests/unit/theme-default-papel.test.ts`. Os `<meta name="theme-color">` com `media="(prefers-color-scheme: …)"` em `BaseLayout.astro` **permanecem**: são apenas a cor da barra do navegador, não o tema do site.
 
-#### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro)
+#### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro · **Cinza-Papel**)
+> **Revisão de identidade de 17/12/2026 (decisão do dono, verbatim: fundo = "Opção 3 cinza-papel"; títulos = "Opção B" Archivo 900).** Saímos do creme saturado `#faf6ef` (que puxava a página para o "papel envelhecido" e ficava próximo do Sépia) para um neutro levemente quente **`#f2f2f0`**, que deixa o carmesim `#9e1526` ser o único acento cromático da página. Os temas **Arquivo (`.dark`) e Sépia (`.sepia`) não mudaram de fundo** — apenas herdam a nova fonte de título (Archivo).
+>
+> `--color-ink-muted` foi escolhido para **manter AA (≥4,5:1) nas três superfícies** do tema: **`#67665f`** = 5.14:1 vs `bg`, 4.74:1 vs `bg-subtle`, 5.52:1 vs `bg-elevated`. `--color-border-strong` é **derivado** de `--color-border` (um degrau mais escuro: `#a9a9a2`, 2.11:1 vs `bg`).
+
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
 |---|---|---|---|
-| `--color-bg` | `#faf6ef` | Folha de leitura (papel quente suave, sem branco puro) | — |
-| `--color-bg-elevated` | `#fdfbf7` | Cards, popovers, gavetas (marfim claro sem ofuscamento) | — |
-| `--color-bg-subtle` | `#f2ebe0` | Callouts, abas inativas, áreas de apoio | — |
+| `--color-bg` | `#f2f2f0` | Folha de leitura (Cinza-Papel neutro, sem branco puro) | — |
+| `--color-bg-elevated` | `#fafafa` | Cards, popovers, gavetas | — |
+| `--color-bg-subtle` | `#e9e9e5` | Callouts, abas inativas, áreas de apoio | — |
 | `--color-desk-bg` | `#100f0a` | Mesa arquivística escura (Home / Biblioteca) | — |
-| `--color-ink` | `#1a1918` | Texto corrido e títulos | **16.30:1 (AAA)** |
-| `--color-ink-secondary` | `#3d3a36` | Leads, subtítulos, resumos | **10.50:1 (AAA)** |
-| `--color-ink-muted` | `#5c5751` | Metadados, legendas, notas de rodapé | **6.64:1 (AA)** |
-| `--color-border` | `#e6dfd5` | Hairlines (1px), regra de fichário | — |
-| `--color-accent` | `#c41e3a` | **Vermelho Editorial** (links, CTAs, foco) | **5.42:1 (AA)** / marfim `#faf6ef`: **5.42:1 (AA)** |
-| `--color-accent-hover` | `#9b162d` | Hover de links e botões primários | **7.66:1 (AAA)** / marfim `#faf6ef`: **7.66:1 (AAA)** |
+| `--color-ink` | `#191918` | Texto corrido e títulos | **15.70:1 (AAA)** |
+| `--color-ink-secondary` | `#585751` | Leads, subtítulos, resumos | **6.47:1 (AA)** |
+| `--color-ink-muted` | `#67665f` | Metadados, legendas, notas de rodapé | **5.14:1 (AA)** / elev: **5.52:1 (AA)** / subtle: **4.74:1 (AA)** |
+| `--color-border` | `#c8c8c2` | Hairlines (1px), regra de fichário | — |
+| `--color-border-strong` | `#a9a9a2` | Bordas em hover, inputs (derivado) | — |
+| `--color-accent` | `#9e1526` | **Carmesim Editorial** (links, CTAs, foco) | **7.24:1 (AAA)** / marfim `#faf6ef`: **7.53:1 (AAA)** |
+| `--color-accent-hover` | `#7a0f1c` | Hover de links e botões primários | **9.80:1 (AAA)** / marfim `#faf6ef`: **10.19:1 (AAA)** |
 
 #### Tema 2: Arquivo (Escuro — `.dark`)
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
@@ -74,12 +79,12 @@
 
 ### 2.2 Cores Semânticas (Validadas AA/AAA)
 
-| Estado | Claro (`#faf6ef`) | Escuro (`#100f0a`) | Sépia (`#fbf5e6`) |
+| Estado | Claro (`#f2f2f0`) | Escuro (`#100f0a`) | Sépia (`#fbf5e6`) |
 |---|---|---|---|
-| `success` | `#15803d` (4.66:1 AA) | `#4ade80` (11.01:1 AAA) | `#166534` |
-| `warning` | `#a16207` (4.57:1 AA) | `#facc15` (12.53:1 AAA) | `#854d0e` |
-| `error` | `#b91c1c` (6.01:1 AA) | `#f87171` (6.93:1 AA) | `#991b1b` |
-| `info` | `#1d4ed8` (6.22:1 AA) | `#60a5fa` (7.54:1 AAA) | `#1e40af` |
+| `success` | `#15803d` (4.47:1 — AA em texto grande) | `#4ade80` (11.01:1 AAA) | `#166534` |
+| `warning` | `#a16207` (4.39:1 — AA em texto grande) | `#facc15` (12.53:1 AAA) | `#854d0e` |
+| `error` | `#b91c1c` (5.77:1 AA) | `#f87171` (6.93:1 AA) | `#991b1b` |
+| `info` | `#1d4ed8` (5.98:1 AA) | `#60a5fa` (7.54:1 AAA) | `#1e40af` |
 
 ### 2.3 Sistema de 6 Categorias Color-Coded (Pastas Estilo `mosbyfiles.com`)
 
@@ -87,25 +92,46 @@ Cada corrente teórica possui uma cor arquivística usada na **pasta 3D da Home/
 
 | Categoria | Cor da Pasta | Texto na Pasta (Contraste) | Texto no Claro | Texto no Escuro | Texto no Sépia |
 |---|---|---|---|---|---|
-| **Materialismo Histórico** | `#b91c2e` | `#faf6ef` (**5.96:1 AA**) | `#b91c2e` (5.96:1) | `#f27b90` (7.32:1) | `#a81831` (6.80:1) |
-| **Economia Política** | `#1e40af` | `#faf6ef` (**8.10:1 AAA**) | `#1e40af` (8.10:1) | `#60a5fa` (7.54:1) | `#1e40af` (8.02:1) |
-| **Filosofia & Dialética** | `#eab308` | `#100f0a` (**10.00:1 AAA**) | `#925408` (5.58:1) | `#facc15` (12.53:1) | `#854d0e` (6.30:1) |
-| **História & Movimentos** | `#0c6b58` | `#faf6ef` (**5.98:1 AA**) | `#0c6b58` (5.98:1) | `#34d399` (9.98:1) | `#0c6b58` (5.92:1) |
-| **Teoria Crítica** | `#581e70` | `#faf6ef` (**10.63:1 AAA**) | `#581e70` (10.63:1) | `#c084fc` (7.26:1) | `#581e70` (10.52:1) |
-| **Questão Nacional & Colonial** | `#b53a14` | `#faf6ef` (**5.44:1 AA**) | `#b53a14` (5.44:1) | `#fb923c` (8.48:1) | `#9a3412` (6.72:1) |
+| **Materialismo Histórico** | `#b91c2e` | `#faf6ef` (**5.96:1 AA**) | `#b91c2e` (5.73:1) | `#f27b90` (7.32:1) | `#a81831` (6.80:1) |
+| **Economia Política** | `#1e40af` | `#faf6ef` (**8.10:1 AAA**) | `#1e40af` (7.78:1) | `#60a5fa` (7.54:1) | `#1e40af` (8.02:1) |
+| **Filosofia & Dialética** | `#eab308` | `#100f0a` (**10.00:1 AAA**) | `#925408` (5.36:1) | `#facc15` (12.53:1) | `#854d0e` (6.30:1) |
+| **História & Movimentos** | `#0c6b58` | `#faf6ef` (**5.98:1 AA**) | `#0c6b58` (5.75:1) | `#34d399` (9.98:1) | `#0c6b58` (5.92:1) |
+| **Teoria Crítica** | `#581e70` | `#faf6ef` (**10.63:1 AAA**) | `#581e70` (10.21:1) | `#c084fc` (7.26:1) | `#581e70` (10.52:1) |
+| **Questão Nacional & Colonial** | `#b53a14` | `#faf6ef` (**5.44:1 AA**) | `#b53a14` (5.23:1) | `#fb923c` (8.48:1) | `#9a3412` (6.72:1) |
 
 ---
 
 ## 3. Tipografia (Sistema de 4 Vozes — Leitura Longa 19–21px)
 
-Inspirado no forte contraste de vozes do `mosbyfiles.com`, todas as fontes são **OFL, self-hosted em `woff2`** (`latin` + `latin-ext`, excelente cobertura de acentuação PT-BR/ES):
+> **Por que saímos da Fraunces (17/12/2026 — "Opção B" do relatório `propostas-titulos-bold.md`):** (1) o par *Fraunces + Source Serif 4* era serif com serif — lia como "template editorial" e não criava contraste entre título e corpo; (2) uma grotesca black dá **presença imediata** ao H1 e devolve função ao carmesim (só kicker, link e uma palavra), em vez de cor decorativa; (3) a Archivo é variável (eixo `wdth`), então o mesmo arquivo entrega 400–900 **e** a largura 92% do H1. O subset `latin` cobre todo o pt-BR (`ã õ ç á é í ú â ê ô à`) — os arquivos da Fraunces (`latin` + `latin-ext`, ~127 KB) foram **removidos** por ficarem órfãos, junto do `@font-face` e do `preload`.
+
+Inspirado no forte contraste de vozes do `mosbyfiles.com`, todas as fontes são **OFL, self-hosted em `woff2`** (excelente cobertura de acentuação PT-BR):
 
 | Papel | Família | Eixos / Pesos | Uso |
 |---|---|---|---|
-| **Display** | **Fraunces Variable** | `wght`, `opsz`, `SOFT`, `WONK` | Capas, `h1` de obras/dossiês, capitular (*drop cap*) |
-| **Leitura (Protagonista)** | **Source Serif 4 Variable** | `wght` 200–900, `opsz` | Todo texto corrido (`p`, `li`, `blockquote`), resumos |
+| **Display** | **Archivo Variable** | `wght` 400–900, `wdth` 62–125% | `h1` (900, largura 92%), `h2`/`h3` (800), kickers e títulos de seção |
+| **Leitura (Protagonista)** | **Source Serif 4 Variable** | `wght` 200–900, `opsz` | Todo texto corrido (`p`, `li`, `blockquote`), resumos e o **negrito inline** |
 | **UI & Pastas** | **IBM Plex Sans** | 400, 500, 600, 700 | Navegação, abas de pastas, botões, etiquetas |
 | **Arquivística / Meta** | **IBM Plex Mono** | 400, 500, 600 | Autor, ano, edição, referências, legendas de mídia, progresso, código |
+
+### Hierarquia de Títulos (relatório `propostas-titulos-bold.md` · decisão do dono 17/12/2026)
+
+| Elemento | Tamanho | Entrelinha | Peso | Tracking | Cor |
+|---|---|---|---|---|---|
+| kicker / eyebrow | 11px | 1 | 700 | `.18em` | `--color-accent` |
+| H1 | `clamp(32px, 5vw, 50px)` | 1.04 | **900** (largura 92%) | `−.022em` | `--color-ink` |
+| lead | 19px | 1.58 | 400 | 0 | `--color-ink-secondary` |
+| H2 (página) | `clamp(21px, 3vw, 29px)` | 1.14 | **800** | `−.012em` | `--color-ink` |
+| H3 (página) | 19px | 1.25 | 800 | `−.006em` | `--color-ink` |
+| corpo | 17px | 1.68 | 400 | 0 | `--color-ink` |
+| destaque inline (`strong`) | — | — | **700 do CORPO** (Source Serif 4) | 0 | `--color-ink` |
+| link (prosa) | — | — | 700 | 0 | `--color-accent` → hover `--color-accent-hover` |
+
+- **Regra de cor:** peso e cor competem pelo mesmo olho. H1/H2 ficam em **tinta**; o carmesim marca o **kicker**, o **link** e **uma palavra** do H2 — nunca o título inteiro.
+- **Razão H1 : corpo ≈ 3,0×** (50 : 17). Abaixo de ~2,5× o H1 deixa de ser imponente; acima de ~3,5× parece de outra página.
+- **Leitura longa tem escala própria:** na prosa (`.reading-prose`) o H2/H3 mantêm a escala editorial de long-form (`clamp(30–40px)` / `clamp(24–30px)`) em vez do H2 de página de 21–29px — com corpo de 19–21px, um H2 de 21–29px achataria a hierarquia de quem lê 30min+.
+- **Escapes explícitos:** títulos com a classe `font-mono` (rótulos de UI: rodapé, "Conceitos-chave deste texto", cabeçalho da busca) e títulos dentro de `<dialog>` (Anotações, confirmações) **não** recebem a hierarquia editorial — são UI e mantêm a escala utilitária.
+- **Primitivo `.kicker`:** definido em `src/styles/global.css` (11px · 700 · `.18em` · uppercase · carmesim). Os ~91 rótulos "eyebrow" existentes ainda usam `font-mono` inline; migrá-los é decisão pendente do dono (troca mecânica, mas toca ~20 arquivos).
 
 ### Escala Fluida & Regras de Leitura Longa
 - **Corpo de leitura (`--text-body-reading`):** `clamp(1.1875rem, 1.14rem + 0.24vw, 1.3125rem)` (**19px mobile → 21px desktop**) com `line-height: 1.65` e `max-width: 42.5rem` (`680px`, ~68–72 caracteres/linha).
@@ -324,7 +350,7 @@ src/
   --color-accent-hover: var(--color-accent-hover);
   --color-accent-ink: var(--color-accent-ink);
 
-  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-display: "Archivo", "Archivo Black", "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -355,7 +381,7 @@ src/
 
 ## 8. Identidade Visual, Logo & Ilustrações
 
-- **Logomarca:** Símbolo geométrico minimalista de **triângulo dialético aberto na base** (tese/antítese/síntese em processo aberto) + wordmark `estudemarxismo` em **Fraunces Variable 600** (ou compacto `EM` para favicon/app icon).
+- **Logomarca:** Símbolo geométrico minimalista de **triângulo dialético aberto na base** (tese/antítese/síntese em processo aberto) + wordmark `estudemarxismo` em **Archivo 700** (ou compacto `EM` para favicon/app icon).
 - **Iconografia:** Lucide (`2px` stroke, `currentColor`) para UI + SVGs autorais de inspiração arquivística (clipe de papel, régua de escala no rodapé, seta dialética, marcadores de fichário).
 - **Ilustrações & Diagramas:** Linguagem **ISOTYPE Moderna** (referência direta a **Otto Neurath** e Gerd Arntz) combinada com gravura geométrica limpa para retratos/capas — formas planas em `--color-ink` + cores de categoria WCAG validadas, sempre em SVG inline animável.
 
@@ -365,7 +391,7 @@ src/
 
 - [ ] **Gate Pré-Código (Fase 1.5 — Figma / FigCraft):** Design System/Variables (3 temas + 6 categorias), componentes, telas Desktop/Tablet/Mobile e Design Sign-Off aprovados antes de codificar a UI da Fase 2
 - [ ] Scaffold Astro `7.4.14` + Tailwind `4.3.5` + React `19.3.1` (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + TypeScript `6.0.3` + Pagefind `1.6.0` + ESLint `10.x` (`.npmrc` pinado, `.node-version = 26`, conforme [`docs/POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md))
-- [ ] Fontes OFL self-hosted (`woff2`, subset `latin + latin-ext`) em `public/fonts/`
+- [ ] Fontes OFL self-hosted (`woff2`) em `public/fonts/`: Source Serif 4, IBM Plex Sans/Mono (`latin + latin-ext`) e **Archivo** (`latin` — títulos)
 - [ ] `global.css` + `prose.css` com 3 temas (`Papel`, `Arquivo`, `Sépia`) e 6 categorias validados WCAG 2.2 AA/AAA
 - [ ] Home **Atlas Dialético** (`AtlasAccordionHome.tsx` + `ConceptGraph.tsx`, desktop vertical + mobile horizontal)
 - [ ] `ReadingLayout.astro` (régua cronológica, prosa `19–21px`/`680px`, `SectionMinimap.tsx`, barra flutuante de foco)

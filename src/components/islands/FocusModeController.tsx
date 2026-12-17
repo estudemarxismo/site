@@ -31,7 +31,7 @@ import {
 } from '../../lib/reading-prefs';
 
 const THEME_OPTIONS: ReadonlyArray<{ value: ThemeMode; label: string; swatch: string }> = [
-  { value: 'papel', label: 'Papel', swatch: '#faf6ef' },
+  { value: 'papel', label: 'Papel', swatch: '#f2f2f0' },
   { value: 'dark', label: 'Arquivo', swatch: '#100f0a' },
   { value: 'sepia', label: 'Sépia', swatch: '#f4ebd6' },
 ];

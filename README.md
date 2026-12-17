@@ -7,7 +7,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 ## Recursos em Produção (Fases 1–4 Concluídas · Soft Beta no Ar)
 
 - **Home em Acordeão Espacial & Mini-Grafos Dinâmicos (`/`):** 6 seções editoriais color-coded (`01 Materialismo Histórico` a `06 Questão Nacional & Colonial`) que se expandem revelando um **mini-grafo dinâmico real** da categoria (alimentado diretamente pelo acervo) e obras-chave por nível (`Iniciante`, `Intermediário`, `Avançado`).
-- **Folha de Leitura Longa (`Source Serif 4` + `Fraunces` + `IBM Plex`):** medida confortável de `680px`, HTML estático sem hidratação no corpo do texto, **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`), seleção de texto em carmesim, régua cronológica com progresso, minimapa lateral + Sumário (`T`), cópia de citação **ABNT NBR 6023** e impressão limpa em modo apostila (`@media print`).
+- **Folha de Leitura Longa (`Source Serif 4` + `Archivo` + `IBM Plex`):** medida confortável de `680px`, HTML estático sem hidratação no corpo do texto, **3 temas validados WCAG 2.2 AA/AAA** (`Papel`, `Arquivo Escuro`, `Sépia`), seleção de texto em carmesim, régua cronológica com progresso, minimapa lateral + Sumário (`T`), cópia de citação **ABNT NBR 6023** e impressão limpa em modo apostila (`@media print`).
 - **Ferramentas de Estudo & Foco (100% Local-First):**
   - **Modo Foco (`F`) & Lanterna de Leitura (`L`)** com controle de fonte (`19 / 21 / 23px`), espaçamento e barra flutuante recolhível.
   - **Glossário Inline (`?`) & Notas de Rodapé** em popovers acessíveis (`@floating-ui/react`) e *Bottom Sheet* no mobile.
@@ -41,7 +41,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 - **Interatividade & Motion:** React `19.3.1` Islands (`@astrojs/react`) + Motion `14.14.0` + `@floating-ui/react 0.27.20` + `lucide-react`
 - **Estilos:** Tailwind CSS `4.3.5` (`@tailwindcss/vite`, `@custom-variant dark/sepia`, `@tailwindcss/typography`)
 - **Conteúdo & Busca:** MDX (`@astrojs/mdx 8.1.x`) + JSON + `Pagefind 1.6.0` (indexação estática no build) + RSS 2.0 + PWA Service Worker
-- **Fontes Self-Hosted (OFL `woff2`):** `Fraunces Variable`, `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`
+- **Fontes Self-Hosted (OFL `woff2`):** `Archivo Variable` (títulos, 400–900), `Source Serif 4 Variable`, `IBM Plex Sans`, `IBM Plex Mono`
 - **Hospedagem & CDN:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `public/_headers`)
 - **Testes & Gate Pré-Commit:** ESLint `10.x`, `astro check`, Vitest `5.1.2` (`119` testes), Playwright `1.65.2` + `@axe-core/playwright` (`107` testes E2E + WCAG 2.2 AA nos 3 temas + auditoria LGPD/GDPR), Lighthouse CI (**mobile *throttled*** — `formFactor: mobile` + `throttlingMethod: simulate`, `numberOfRuns: 3`; assertions de LCP/CLS/TBT em `lighthouserc.json`, ver `docs/DEPLOY.md` §6) e Husky `9.1.7`
 

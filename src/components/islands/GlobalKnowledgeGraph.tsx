@@ -107,11 +107,11 @@ interface ResolvedThemePalette {
 }
 
 const DEFAULT_PALETTE: ResolvedThemePalette = {
-  bgElevated: '#fdfbf7',
-  ink: '#1a1918',
-  border: '#e6dfd5',
-  borderStrong: '#cfc6b8',
-  accent: '#c41e3a',
+  bgElevated: '#fafafa',
+  ink: '#191918',
+  border: '#c8c8c2',
+  borderStrong: '#a9a9a2',
+  accent: '#9e1526',
   success: '#15803d',
   catBg: {
     materialismo: '#b91c2e',

@@ -110,3 +110,140 @@ test.describe('Tema padrão = Papel (decisão do dono, 17/12/2026)', () => {
     await expect(html).toHaveClass(/dark/);
   });
 });
+/**
+ * Revisão de identidade de 17/12/2026 (decisão do dono, verbatim: fundo = "Opção 3
+ * cinza-papel"; títulos = "Opção B" Archivo 900). Os tokens vivem SÓ no CSS do tema
+ * claro — o JS de tema não conhece cor nenhuma — então esta é a trava de regressão
+ * no navegador: fundo computado do Papel, família/peso do H1 e o negrito inline do
+ * corpo. Também prova que Arquivo e Sépia não mudaram de fundo.
+ */
+const PAPER_BG = 'rgb(242, 242, 240)';
+const PAPER_BG_ELEVATED = '#fafafa';
+const PAPER_BG_SUBTLE = '#e9e9e5';
+const PAPER_INK = '#191918';
+const PAPER_INK_SECONDARY = '#585751';
+const PAPER_ACCENT = '#9e1526';
+const PAPER_ACCENT_HOVER = '#7a0f1c';
+const DARK_BG = 'rgb(16, 15, 10)';
+const SEPIA_BG = 'rgb(251, 245, 230)';
+const ARQUIVO_ROUTE = '/analises/biografia-karl-marx/';
+
+function readPaperTokens(page: Page): Promise<Record<string, string>> {
+  return page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const read = (name: string) => cs.getPropertyValue(name).trim();
+    return {
+      bg: read('--color-bg'),
+      bgElevated: read('--color-bg-elevated'),
+      bgSubtle: read('--color-bg-subtle'),
+      ink: read('--color-ink'),
+      inkSecondary: read('--color-ink-secondary'),
+      inkMuted: read('--color-ink-muted'),
+      accent: read('--color-accent'),
+      accentHover: read('--color-accent-hover'),
+      border: read('--color-border'),
+      borderStrong: read('--color-border-strong'),
+      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+    };
+  });
+}
+
+test.describe('Identidade 17/12/2026 — Papel Cinza-Papel #f2f2f0 + títulos Archivo', () => {
+  test('aplica os tokens do Cinza-Papel em todas as rotas principais', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const route of MAIN_ROUTES) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      const tokens = await readPaperTokens(page);
+
+      expect(tokens.htmlBg, `fundo computado do <html> em ${route}`).toBe(PAPER_BG);
+      expect(tokens.bodyBg, `fundo computado do <body> em ${route}`).toBe(PAPER_BG);
+      expect(tokens.bg, `--color-bg em ${route}`).toBe('#f2f2f0');
+      expect(tokens.bgElevated).toBe(PAPER_BG_ELEVATED);
+      expect(tokens.bgSubtle).toBe(PAPER_BG_SUBTLE);
+      expect(tokens.ink).toBe(PAPER_INK);
+      expect(tokens.inkSecondary).toBe(PAPER_INK_SECONDARY);
+      expect(tokens.accent).toBe(PAPER_ACCENT);
+      expect(tokens.accentHover).toBe(PAPER_ACCENT_HOVER);
+      expect(tokens.border).toBe('#c8c8c2');
+      expect(tokens.borderStrong).toBe('#a9a9a2');
+    }
+  });
+
+  test('o H1 usa Archivo 900 (variável) com largura 92% — nada de Fraunces', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const h1 = page.locator('h1').first();
+    await expect(h1).toHaveText(/Estude Marxismo/);
+
+    const style = await h1.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        fontFamily: cs.fontFamily,
+        fontWeight: cs.fontWeight,
+        fontStretch: cs.fontStretch,
+        fontSize: parseFloat(cs.fontSize),
+        letterSpacing: cs.letterSpacing,
+        color: cs.color,
+      };
+    });
+
+    expect(style.fontFamily, 'família computada do H1').toContain('Archivo');
+    expect(style.fontFamily, 'Fraunces deve ter saído do bundle').not.toContain('Fraunces');
+    expect(style.fontWeight).toBe('900');
+    expect(style.fontStretch).toBe('92%');
+    // clamp(32px, 5vw, 50px) com viewport de 1440px → teto de 50px.
+    expect(style.fontSize).toBe(50);
+    expect(style.letterSpacing).toBe('-1.1px');
+    expect(style.color).toBe('rgb(25, 25, 24)');
+  });
+
+  test('o destaque inline (strong) da prosa é 700 do CORPO, não da display', async ({ page }) => {
+    await page.goto(ARQUIVO_ROUTE, { waitUntil: 'networkidle' });
+
+    const strong = page.locator('.reading-prose strong').first();
+    await expect(strong).toBeVisible();
+
+    const style = await strong.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontWeight: cs.fontWeight };
+    });
+
+    expect(style.fontFamily).toContain('Source Serif 4');
+    expect(style.fontWeight).toBe('700');
+  });
+
+  test('Arquivo e Sépia mantêm o fundo original (só herdam a fonte de título)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const [theme, expectedBg] of [
+      ['dark', DARK_BG],
+      ['sepia', SEPIA_BG],
+    ] as const) {
+      await page.addInitScript(
+        ([key, value]) => window.localStorage.setItem(key, value),
+        [THEME_STORAGE_KEY, theme] as const,
+      );
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+      const html = page.locator('html');
+      await expect(html).toHaveAttribute('data-theme', theme);
+      const info = await page.evaluate(() => {
+        const h1 = document.querySelector('h1');
+        return {
+          bg: getComputedStyle(document.documentElement).backgroundColor,
+          fontFamily: h1 ? getComputedStyle(h1).fontFamily : '',
+        };
+      });
+      expect(info.bg, `fundo do tema ${theme}`).toBe(expectedBg);
+      expect(info.fontFamily, `fonte de título do tema ${theme}`).toContain('Archivo');
+    }
+  });
+});
+
