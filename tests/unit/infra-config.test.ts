@@ -27,6 +27,36 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(headers).toContain('Cache-Control: public, max-age=31536000, immutable');
   });
 
+  it('libera WASM do Pagefind na CSP sem afrouxar o script-src (P0 busca)', () => {
+    const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf-8');
+    const cspLine = headers
+      .split('\n')
+      .find((line) => line.trimStart().startsWith('Content-Security-Policy:'));
+    expect(cspLine, 'CSP ausente em public/_headers').toBeDefined();
+    const csp = cspLine as string;
+
+    const scriptSrc = csp
+      .split(';')
+      .map((d) => d.trim())
+      .find((d) => d.startsWith('script-src '));
+    expect(scriptSrc, 'diretiva script-src ausente').toBeDefined();
+
+    // Pagefind 1.6 compila WASM → exige 'wasm-unsafe-eval' (não 'unsafe-eval').
+    expect(scriptSrc).toContain("'wasm-unsafe-eval'");
+    // Nunca afrouxar para 'unsafe-eval' — é o vetor de XSS que a CSP existe para barrar.
+    expect(scriptSrc).not.toContain("'unsafe-eval'");
+    // Fontes legítimas preservadas.
+    expect(scriptSrc).toContain("'self'");
+    expect(scriptSrc).toContain("'unsafe-inline'");
+    expect(scriptSrc).toContain('https://static.cloudflareinsights.com');
+
+    // Demais diretivas de endurecimento intactas.
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
   it('pins all GitHub Actions by full 40-char commit SHA with minimal permissions', () => {
     const ci = fs.readFileSync(path.resolve('.github/workflows/ci.yml'), 'utf-8');
     expect(ci).toContain('contents: read');

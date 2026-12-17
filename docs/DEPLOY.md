@@ -387,6 +387,28 @@ npm run test:e2e -- tests/e2e/pwa-audio-offline.spec.ts
 | `Account not found` | `CLOUDFLARE_ACCOUNT_ID` incorreto | Revise o secret com o Account ID real da conta Cloudflare. |
 | Site publica versão antiga | Cache/CDN | Confirme o SHA no log do step de checkout; aguarde propagação do CDN; valide com `curl -sI https://estudemarxismo.com.br`. |
 | Rollback não surte efeito visível | Cache de edge | Verifique via **Workers → Versions** qual versão está ativa; a mudança é imediata na origem. |
+| **Busca morta** — console acusa `Failed to load the Pagefind WASM: CompileError: WebAssembly.instantiate(): violates CSP` | CSP de `public/_headers` sem `'wasm-unsafe-eval'` no `script-src` | O Pagefind 1.6 compila o índice como **WebAssembly**; a diretiva `script-src` precisa liberar `'wasm-unsafe-eval'`. Confirme o header servido com `curl -sI https://estudemarxismo.com.br \| grep -i content-security` e o valor em [`public/_headers`](../public/_headers). |
+
+### 8.1 CSP e o WASM do Pagefind — por que `'wasm-unsafe-eval'` (e **não** `'unsafe-eval'`)
+
+A busca do site é o **Pagefind 1.6**, que **compila o índice de busca como WebAssembly**
+(`WebAssembly.instantiate`). Compilar WASM a partir de bytes é classificado pela CSP como uma
+forma de *eval*: sem a palavra-chave **`'wasm-unsafe-eval'`** no `script-src`, o navegador barra a
+compilação e a busca morre em produção (bug reproduzido em 17/12/2026 — índice OK, 31 páginas).
+
+- **`'wasm-unsafe-eval'`** libera **apenas** a compilação de WebAssembly — é a exceção mínima
+  necessária. Já é suportada por todos os navegadores evergreen (Chrome/Edge 97+, Firefox 102+,
+  Safari 16.4+) e é a forma recomendada pela spec CSP3.
+- **`'unsafe-eval'`** libera `eval()`/`new Function()` arbitrários em JavaScript — **vetor clássico
+  de XSS** — e **não** é necessário aqui. **Nunca** trocar `'wasm-unsafe-eval'` por `'unsafe-eval'`.
+- O restante da CSP (`default-src`, `style-src`, `frame-ancestors 'none'`, `base-uri`,
+  `form-action`, etc.) permanece **inalterado e não afrouxado**.
+
+> **Regressão coberta por teste:** [`tests/unit/infra-config.test.ts`](../tests/unit/infra-config.test.ts)
+> asserta que o `script-src` **contém** `'wasm-unsafe-eval'` e **não contém** `'unsafe-eval'`, além
+> de preservar `'self'`, `'unsafe-inline'` e `https://static.cloudflareinsights.com`. O header é
+> aplicado pela Cloudflare Workers (Static Assets) a partir de `public/_headers`; o `npm run preview`
+> local (Astro) **não** aplica `_headers`, por isso a prova de conteúdo é o teste unitário.
 
 ---
 

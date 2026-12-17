@@ -54,6 +54,7 @@ plataforma estiver em beta — ver
 ### Fixed
 
 <!-- Correções de bugs. -->
+- **Busca morta em produção — CSP bloqueava o WASM do Pagefind (`P0`, 17/12/2026):** o `script-src` da CSP em `public/_headers` passou a incluir **`'wasm-unsafe-eval'`**. O Pagefind 1.6 compila o índice de busca como **WebAssembly** (`WebAssembly.instantiate`), que a CSP trata como *eval*; sem essa palavra-chave o navegador barrava a compilação e a busca não carregava (`Failed to load the Pagefind WASM: CompileError: … violates CSP`). O restante da CSP foi **preservado sem afrouxamento** — em particular, **não** foi adicionado `'unsafe-eval'` (vetor de XSS, desnecessário para WASM). Regressão travada por novo caso em `tests/unit/infra-config.test.ts` (garante `'wasm-unsafe-eval'` presente e `'unsafe-eval'` ausente). Documentação: `docs/DEPLOY.md` §8.1 e `docs/GUIA_WEBMASTER.md` §6.1.
 
 ### Security
 

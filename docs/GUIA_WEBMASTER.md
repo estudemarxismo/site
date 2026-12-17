@@ -96,6 +96,7 @@ Este manual técnico-operacional documenta **onde está cada peça estrutural do
 ### 6.1. Headers HTTP e CSP (`public/_headers`)
 - Define `X-Frame-Options: DENY`, `Strict-Transport-Security` (HSTS), `Referrer-Policy`, `Permissions-Policy`, `Cache-Control` (`immutable` para `/_astro/*`, `/fonts/*`, `/icons/*`) e `Content-Security-Policy` (CSP).
 - A CSP atual libera `https://static.cloudflareinsights.com` (`script-src`) e `https://cloudflareinsights.com` (`connect-src`) para o Cloudflare Web Analytics sem cookies, além de `https://www.youtube-nocookie.com` apenas em `frame-src` (carregado somente após clique do leitor).
+- O `script-src` também inclui **`'wasm-unsafe-eval'`** — necessário para a **busca Pagefind 1.6**, que compila o índice como **WebAssembly**. É a exceção mínima (só WASM); **não** usar `'unsafe-eval'` (libera `eval()`/`new Function()` e é vetor de XSS). Detalhes e teste de regressão em [`DEPLOY.md` §8.1](./DEPLOY.md#81-csp-e-o-wasm-do-pagefind--por-que-wasm-unsafe-eval-e-não-unsafe-eval).
 
 ### 6.2. Pipelines no GitHub Actions
 1. **CI (`.github/workflows/ci.yml`):** roda em todo `push`/`pull_request` para `main`:
