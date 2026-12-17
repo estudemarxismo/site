@@ -330,7 +330,7 @@
     },
     "js": {
       "strategy": "Astro Islands (@astrojs/react) + View Transitions",
-      "islands": ["AtlasAccordionHome", "ConceptGraph", "SectionMinimap", "GlossaryPopover", "FootnotePopover", "FocusModeController", "IsotypeDiagram", "AnnotationLayer", "MediaLightbox", "SearchModal", "DialecticalTimeline", "ThemeToggle"],
+      "islands": ["AtlasAccordionHome", "ConceptGraph", "SectionMinimap", "FocusModeController", "IsotypeDiagram", "AnnotationLayer", "MediaLightbox", "SearchModal", "DialecticalTimeline", "ThemeToggle"],
       "hydration": ["client:visible", "client:idle", "client:load (apenas interações above-the-fold)"]
     }
   },

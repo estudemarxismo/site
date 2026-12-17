@@ -131,7 +131,7 @@ A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` 
 
 ### 7.1 O que deve ser testado obrigatoriamente
 - **Lógica pura, utilitários e schemas (`Vitest`):** cálculos de progresso de leitura (incluindo páginas curtas `docHeight <= 0`), persistência de tema/preferências, filtros multi-eixo, validação de schemas Zod das Content Collections e camada IndexedDB de anotações.
-- **Ilhas React interativas (`Vitest` + `Testing Library`):** `AtlasAccordionHome`, `ConceptGraph`, `ThemeToggle` (Papel/Arquivo/Sépia), `FocusModeController` (atalho `F` e Lanterna de Leitura), `GlossaryPopover` e `FootnotePopover` (incluindo garantia de IDs únicos com múltiplas ocorrências), `IsotypeDiagram`, `MediaLightbox`, `SearchModal` e `DialecticalTimeline`.
+- **Ilhas React interativas (`Vitest` + `Testing Library`):** `AtlasAccordionHome`, `ConceptGraph`, `ThemeToggle` (Papel/Arquivo/Sépia), `FocusModeController` (atalho `F` e Lanterna de Leitura), `ReadingPopovers` (balões de glossário e notas de rodapé por delegação sobre o HTML estático, com garantia de IDs únicos para termos repetidos), `IsotypeDiagram`, `MediaLightbox`, `SearchModal` e `DialecticalTimeline`.
 - **Fluxos críticos, responsividade e acessibilidade (`Playwright` + `@axe-core/playwright`):** renderização sem erros de console, troca de temas independente do SO, navegação por teclado (`Tab`, `Esc`, `F`, `T`), layout mobile `375px` sem overflow horizontal nem sobreposição sobre texto, e auditoria automatizada WCAG 2.2 AA nos 3 temas.
 
 ### 7.2 Gate Automático Antes de Cada Commit & Sincronização GitHub (`Husky`)

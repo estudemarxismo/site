@@ -52,4 +52,12 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(dep).toContain('semver-major-days: 90');
     expect(dep).toContain('version-update:semver-major');
   });
+
+  it('poda os bundles de UI do Pagefind não usados no fim do build (#42)', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf-8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.build).toContain('prune-pagefind-ui.mjs');
+    expect(fs.existsSync(path.resolve('scripts/prune-pagefind-ui.mjs'))).toBe(true);
+  });
 });

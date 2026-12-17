@@ -114,4 +114,24 @@ describe('integridade real do repositório src/content/', () => {
     const mercadoriaBacklinks = getBacklinksForSlug(graph, 'mercadoria');
     expect(mercadoriaBacklinks.some((b) => b.sourceSlug === 'o-capital-a-mercadoria')).toBe(true);
   });
+
+  it('consolida o glossário na collection: os 7 verbetes antes em src/data/glossary.ts resolvem como entrada da collection (fonte única, sem fallback)', () => {
+    const glossario = loadMarkdownCollection<GlossarioData>('glossario', glossarioSchema);
+    const ids = new Set(glossario.map((g) => g.id));
+    for (const migrado of [
+      'mercadoria',
+      'valor-de-uso',
+      'valor-de-troca',
+      'trabalho-abstrato',
+      'mais-valia',
+      'fetichismo',
+      'tempo-de-trabalho-socialmente-necessario',
+    ]) {
+      expect(ids.has(migrado)).toBe(true);
+    }
+  });
+
+  it('removeu o data file duplicado src/data/glossary.ts (nenhuma collection paralela de glossário)', () => {
+    expect(fs.existsSync(path.join(process.cwd(), 'src/data/glossary.ts'))).toBe(false);
+  });
 });

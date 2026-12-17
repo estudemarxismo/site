@@ -239,8 +239,6 @@ src/
 │   │   ├── AtlasAccordionHome.tsx
 │   │   ├── ConceptGraph.tsx
 │   │   ├── SectionMinimap.tsx
-│   │   ├── GlossaryPopover.tsx
-│   │   ├── FootnotePopover.tsx
 │   │   ├── FocusModeController.tsx
 │   │   ├── IsotypeDiagram.tsx
 │   │   ├── AnnotationLayer.tsx

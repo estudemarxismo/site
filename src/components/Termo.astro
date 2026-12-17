@@ -1,10 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
-import { lookupGlossaryEntry } from '../data/glossary';
 import { CATEGORY_META } from '../lib/content-schemas';
 
 interface Props {
-  /** ID de um verbete na collection glossario (ou em src/data/glossary.ts). */
+  /** ID de um verbete na content collection `glossario` (fonte única de verdade). */
   id?: string;
   /** Definição pontual inline para palavras incomuns ou termos locais do texto. */
   definicao?: string;
@@ -19,18 +18,14 @@ interface Props {
 const { id, definicao, titulo, categoria, href } = Astro.props;
 
 const collectionEntry = id ? await getEntry('glossario', id) : undefined;
-const fallbackEntry = id && !collectionEntry ? lookupGlossaryEntry(id) : undefined;
 
-const resolvedDef =
-  definicao ?? collectionEntry?.data.definicao_curta ?? fallbackEntry?.summary ?? '';
-const resolvedTitle = titulo ?? collectionEntry?.data.termo ?? fallbackEntry?.term ?? '';
+const resolvedDef = definicao ?? collectionEntry?.data.definicao_curta ?? '';
+const resolvedTitle = titulo ?? collectionEntry?.data.termo ?? '';
 const resolvedCategory =
   categoria ??
   (collectionEntry ? CATEGORY_META[collectionEntry.data.categoria_principal].title : undefined) ??
-  fallbackEntry?.category ??
   'Significado';
-const resolvedHref =
-  href ?? (collectionEntry ? `/glossario/#${collectionEntry.id}` : fallbackEntry?.href) ?? '';
+const resolvedHref = href ?? (collectionEntry ? `/glossario/#${collectionEntry.id}` : '');
 ---
 
 <span class="glossary-wrapper"
