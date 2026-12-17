@@ -263,6 +263,20 @@ O step **Lighthouse CI** do `ci.yml` roda `npx --yes @lhci/cli@0.15.x autorun` c
 estático servido por [`scripts/serve-dist.mjs`](../scripts/serve-dist.mjs) (porta `4322`), seguindo
 [`lighthouserc.json`](../lighthouserc.json).
 
+> **Paridade dev↔edge — o harness aplica o `_headers`.** Desde a correção do P0 da busca,
+> [`scripts/serve-dist.mjs`](../scripts/serve-dist.mjs) faz o **parse do formato Cloudflare
+> `_headers`** (blocos `/*` e por-path) e injeta os headers (`Content-Security-Policy`,
+> `X-Frame-Options`, `Cache-Control` imutável de `/_astro/*` etc.) em **todas** as respostas do
+> build local. Ou seja, os E2E/PWA e o Lighthouse rodam sob a **CSP real de produção** — não mais
+> num ambiente sem headers. O `astro preview` **não** aplica `_headers`; use sempre o harness
+> (`npm run test:e2e`, que sobe o `serve-dist` via `playwright.config.ts`) quando o comportamento
+> depender de CSP/cache. Aplicação **aditiva**: overrides de fixture (ex.: `/audio/*` de teste) e
+> os headers do próprio handler continuam funcionando; as seções específicas posteriores do
+> `_headers` sobrescrevem as anteriores. A paridade é coberta por
+> [`tests/e2e/search-csp.spec.ts`](../tests/e2e/search-csp.spec.ts), que asserta o header servido
+> e a busca Pagefind real sob CSP.
+
+
 **Perfil de medição (desde a Fase 5.6 / issue `#40`):**
 
 - **`formFactor: mobile`** + **`throttlingMethod: simulate`** — Lighthouse mobile real (CPU 4× e
@@ -406,9 +420,16 @@ compilação e a busca morre em produção (bug reproduzido em 17/12/2026 — í
 
 > **Regressão coberta por teste:** [`tests/unit/infra-config.test.ts`](../tests/unit/infra-config.test.ts)
 > asserta que o `script-src` **contém** `'wasm-unsafe-eval'` e **não contém** `'unsafe-eval'`, além
-> de preservar `'self'`, `'unsafe-inline'` e `https://static.cloudflareinsights.com`. O header é
-> aplicado pela Cloudflare Workers (Static Assets) a partir de `public/_headers`; o `npm run preview`
-> local (Astro) **não** aplica `_headers`, por isso a prova de conteúdo é o teste unitário.
+> de preservar `'self'`, `'unsafe-inline'` e `https://static.cloudflareinsights.com`. O contrato
+> **capacidade ↔ CSP** ([`tests/unit/csp-pagefind-contract.test.ts`](../tests/unit/csp-pagefind-contract.test.ts))
+> deriva a presença do Pagefind (deps/build/lock/source) e exige a diretiva de WASM enquanto a
+> capacidade existir. O header é aplicado pela Cloudflare Workers (Static Assets) a partir de
+> `public/_headers`; o `npm run preview` local (Astro) **não** aplica `_headers`, por isso a prova
+> de conteúdo fica no teste unitário **e** o harness E2E
+> ([`scripts/serve-dist.mjs`](../scripts/serve-dist.mjs)) **replica o `_headers`** em todas as
+> respostas — a busca Pagefind é exercitada de verdade sob a CSP em
+> [`tests/e2e/search-csp.spec.ts`](../tests/e2e/search-csp.spec.ts) (prova que teria ficado vermelha
+> com a CSP antiga).
 
 ---
 

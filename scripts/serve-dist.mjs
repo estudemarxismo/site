@@ -17,6 +17,17 @@ const FIXTURES_DIR = path.resolve(
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PORT || 4322);
 
+// Paridade dev↔edge: o harness reproduz o `_headers` do Cloudflare (Workers Static
+// Assets) para que os E2E/PWA/Lighthouse rodem sob a CSP e demais headers REAIS de
+// produção — o `astro preview` NÃO aplica `_headers`, e essa lacuna deixou o bug P0
+// da busca (WASM do Pagefind bloqueado por CSP) passar verde nos testes locais.
+// Preferimos o artefato do build (`dist/_headers`, cópia de `public/_headers`); se
+// ausente, lemos direto de `public/_headers`.
+const HEADERS_FILE_CANDIDATES = [
+  path.join(DIST_DIR, '_headers'),
+  path.resolve(process.cwd(), 'public', '_headers'),
+];
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -48,6 +59,81 @@ const COMPRESSIBLE_EXTS = new Set([
   '.xml',
   '.txt',
 ]);
+
+/**
+ * Parse do formato Cloudflare `_headers`: blocos começando por um padrão de caminho
+ * (sem indentação, ex.: `/*`, `/_astro/*`, `/sw.js`) seguidos de linhas `Nome: valor`
+ * indentadas. Linhas em branco e comentários (`#`) são ignorados.
+ *
+ * @returns {Array<{ pattern: string, headers: Record<string, string> }>}
+ */
+function parseHeadersFile(text) {
+  const rules = [];
+  let current = null;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/\s+$/, '');
+    if (!line.trim()) continue;
+    if (line.trimStart().startsWith('#')) continue;
+    if (/^\s/.test(line)) {
+      // Linha de header (indentada) do bloco corrente.
+      if (!current) continue;
+      const idx = line.indexOf(':');
+      if (idx === -1) continue;
+      const name = line.slice(0, idx).trim();
+      const value = line.slice(idx + 1).trim();
+      if (name) current.headers[name] = value;
+      continue;
+    }
+    // Nova seção de caminho.
+    current = { pattern: line.trim(), headers: {} };
+    rules.push(current);
+  }
+  return rules;
+}
+
+function loadHeaderRules() {
+  for (const candidate of HEADERS_FILE_CANDIDATES) {
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return parseHeadersFile(fs.readFileSync(candidate, 'utf-8'));
+      }
+    } catch (error) {
+      console.warn(`Harness: falha ao ler ${candidate}: ${error.message}`);
+    }
+  }
+  return [];
+}
+
+const HEADER_RULES = loadHeaderRules();
+
+/**
+ * Semântica de match do `_headers` (subconjunto suficiente): `/*` casa tudo; um
+ * padrão com sufixo `/*` casa por prefixo; caso contrário, igualdade exata.
+ */
+function matchHeaderRule(pattern, pathname) {
+  if (pattern === '/*' || pattern === '*') return true;
+  if (pattern.endsWith('/*')) {
+    const prefix = pattern.slice(0, -1); // mantém a barra final: '/_astro/'
+    return pathname.startsWith(prefix);
+  }
+  return pathname === pattern;
+}
+
+/**
+ * Aplica os headers do `_headers` sobre um conjunto base (additivo): regras são
+ * avaliadas na ordem do arquivo e as seções mais específicas (e posteriores)
+ * sobrescrevem as anteriores. O `base` (Content-Type, Range etc.) permanece para
+ * chaves não declaradas no `_headers`.
+ */
+function applyHeaderRules(pathname, base) {
+  const merged = { ...base };
+  for (const rule of HEADER_RULES) {
+    if (matchHeaderRule(rule.pattern, pathname)) {
+      Object.assign(merged, rule.headers);
+    }
+  }
+  return merged;
+}
 
 function statFile(candidate, root) {
   if (!candidate || !candidate.startsWith(root)) return null;
@@ -89,6 +175,7 @@ function parseRangeHeader(rangeHeader, size) {
 }
 
 const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(String(req.url || '/').split('?')[0]);
   const filePath = resolveFilePath(req.url || '/');
   if (filePath) {
     const ext = path.extname(filePath).toLowerCase();
@@ -97,13 +184,16 @@ const server = http.createServer((req, res) => {
     const range = req.headers.range ? parseRangeHeader(req.headers.range, size) : null;
 
     if (range) {
-      res.writeHead(206, {
-        'Content-Type': contentType,
-        'Content-Range': `bytes ${range.start}-${range.end}/${size}`,
-        'Content-Length': range.end - range.start + 1,
-        'Accept-Ranges': 'bytes',
-        'Cache-Control': 'no-cache',
-      });
+      res.writeHead(
+        206,
+        applyHeaderRules(pathname, {
+          'Content-Type': contentType,
+          'Content-Range': `bytes ${range.start}-${range.end}/${size}`,
+          'Content-Length': range.end - range.start + 1,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'no-cache',
+        }),
+      );
       fs.createReadStream(filePath, { start: range.start, end: range.end }).pipe(res);
       return;
     }
@@ -112,37 +202,46 @@ const server = http.createServer((req, res) => {
     const canGzip = COMPRESSIBLE_EXTS.has(ext) && /\bgzip\b/i.test(acceptEncoding);
 
     if (canGzip) {
-      res.writeHead(200, {
-        'Content-Type': contentType,
-        'Content-Encoding': 'gzip',
-        Vary: 'Accept-Encoding',
-        'Accept-Ranges': 'bytes',
-        'Cache-Control': 'no-cache',
-      });
+      res.writeHead(
+        200,
+        applyHeaderRules(pathname, {
+          'Content-Type': contentType,
+          'Content-Encoding': 'gzip',
+          Vary: 'Accept-Encoding',
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'no-cache',
+        }),
+      );
       fs.createReadStream(filePath).pipe(zlib.createGzip()).pipe(res);
       return;
     }
 
-    res.writeHead(200, {
-      'Content-Type': contentType,
-      'Accept-Ranges': 'bytes',
-      'Cache-Control': 'no-cache',
-    });
+    res.writeHead(
+      200,
+      applyHeaderRules(pathname, {
+        'Content-Type': contentType,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-cache',
+      }),
+    );
     fs.createReadStream(filePath).pipe(res);
     return;
   }
 
   const notFound = path.join(DIST_DIR, '404.html');
   if (fs.existsSync(notFound)) {
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.writeHead(404, applyHeaderRules(pathname, { 'Content-Type': 'text/html; charset=utf-8' }));
     fs.createReadStream(notFound).pipe(res);
     return;
   }
 
-  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.writeHead(404, applyHeaderRules(pathname, { 'Content-Type': 'text/plain; charset=utf-8' }));
   res.end('Not Found');
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Serving dist/ (+ fixtures overlay) at http://${HOST}:${PORT}`);
+  const headerNote = HEADER_RULES.length > 0
+    ? `aplicando _headers (${HEADER_RULES.length} seções)`
+    : 'sem _headers (arquivo ausente)';
+  console.log(`Serving dist/ (+ fixtures overlay, ${headerNote}) at http://${HOST}:${PORT}`);
 });
