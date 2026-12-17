@@ -250,6 +250,24 @@ describe('AudioReaderPlayer & utilitários de narração (#23)', () => {
     });
     expect(parsed.success).toBe(true);
   });
+
+  it('exibe aviso gracioso quando a narração gravada (MP3 opcional) não carrega', () => {
+    render(
+      <AudioReaderPlayer
+        title="Manifesto Comunista"
+        audioUrl="/audio/ausente.mp3"
+        defaultOpen
+      />,
+    );
+
+    const box = screen.getByTestId('audio-recorded-box');
+    const audioEl = box.querySelector('audio')!;
+    expect(screen.queryByTestId('audio-recorded-error')).not.toBeInTheDocument();
+
+    fireEvent.error(audioEl);
+    expect(screen.getByTestId('audio-recorded-error')).toBeInTheDocument();
+    expect(screen.getByTestId('audio-recorded-error')).toHaveTextContent(/Voz do navegador/);
+  });
 });
 
 describe('Feed RSS 2.0 / Atom & Manifesto PWA (#23)', () => {
@@ -332,5 +350,10 @@ describe('Feed RSS 2.0 / Atom & Manifesto PWA (#23)', () => {
     expect(sw).toContain('cacheFirstAsset');
     expect(sw).toContain('staleWhileRevalidatePage');
     expect(sw).toContain("'/offline/'");
+    // Cache de /audio/ com orçamento explícito e suporte a Range (#43)
+    expect(sw).toContain("url.pathname.startsWith('/audio/')");
+    expect(sw).toContain('AUDIO_MAX_ENTRIES = 10');
+    expect(sw).toContain('AUDIO_MAX_BYTES = 50 * 1024 * 1024');
+    expect(sw).toContain('Content-Range');
   });
 });

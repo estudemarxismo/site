@@ -2,17 +2,37 @@
  * - Cache-first para assets imutáveis e fontes (/_astro/*, /fonts/*, /brand/*, /icons/*, /pagefind/*)
  * - Stale-while-revalidate para páginas HTML visitadas (leitura offline no celular/transporte)
  * - Fallback editorial /offline/ quando sem rede em rota ainda não visitada
+ * - Áudio (/audio/*): cache-first com orçamento limitado (LRU) e suporte a Range (MP3 offline)
  */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const ASSETS_CACHE = `estudemarxismo-assets-${CACHE_VERSION}`;
 const PAGES_CACHE = `estudemarxismo-pages-${CACHE_VERSION}`;
+const AUDIO_CACHE = `estudemarxismo-audio-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline/';
+
+// Chave sintética (fora de /audio/) onde guardamos o índice LRU dos episódios em cache.
+const AUDIO_INDEX_KEY = '/__em-audio-index__';
+
+// Orçamento explícito do cache de áudio: no máximo 10 arquivos e 50 MB no total.
+// Ao estourar qualquer limite, os episódios menos recentemente usados são descartados (LRU).
+const AUDIO_MAX_ENTRIES = 10;
+const AUDIO_MAX_BYTES = 50 * 1024 * 1024;
 
 const CORE_PRECACHE = ['/', OFFLINE_URL, '/manifest.webmanifest', '/favicon.svg'];
 
 const IMMUTABLE_ASSET_RE =
   /^\/(_astro|fonts|brand|icons|pagefind)\/|^\/(favicon\.svg|manifest\.webmanifest)$/;
+
+const AUDIO_MIME_BY_EXT = {
+  mp3: 'audio/mpeg',
+  opus: 'audio/opus',
+  ogg: 'audio/ogg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  wav: 'audio/wav',
+  webm: 'audio/webm',
+};
 
 const INLINE_OFFLINE_HTML = `<!doctype html>
 <html lang="pt-BR">
@@ -55,7 +75,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const validCaches = new Set([ASSETS_CACHE, PAGES_CACHE]);
+  const validCaches = new Set([ASSETS_CACHE, PAGES_CACHE, AUDIO_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -83,6 +103,214 @@ async function cacheFirstAsset(request) {
     cache.put(request, response.clone()).catch(() => undefined);
   }
   return response;
+}
+
+function guessAudioMime(pathname) {
+  const ext = pathname.split('.').pop()?.toLowerCase() ?? '';
+  return AUDIO_MIME_BY_EXT[ext] ?? 'audio/mpeg';
+}
+
+/**
+ * Interpreta um header `Range` (`bytes=start-end`, `bytes=start-` ou `bytes=-suffix`).
+ * Retorna `{ start, end }` (end inclusivo) ou `{ unsatisfiable: true }` quando o início
+ * excede o tamanho, ou `null` quando o header é inválido/ausente.
+ */
+function parseRangeHeader(header, totalSize) {
+  if (!header) return null;
+  const match = /bytes=(\d*)-(\d*)/.exec(String(header).trim());
+  if (!match) return null;
+  const [, startRaw, endRaw] = match;
+  if (startRaw === '' && endRaw === '') return null;
+
+  let start;
+  let end;
+  if (startRaw === '') {
+    const suffix = Number(endRaw);
+    if (!Number.isFinite(suffix) || suffix <= 0) return null;
+    start = Math.max(0, totalSize - suffix);
+    end = totalSize - 1;
+  } else {
+    start = Number(startRaw);
+    end = endRaw === '' ? totalSize - 1 : Number(endRaw);
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  if (start >= totalSize) return { unsatisfiable: true };
+  if (start > end) return null;
+  end = Math.min(end, totalSize - 1);
+  return { start, end };
+}
+
+/**
+ * Monta a resposta de um arquivo de áudio a partir do corpo já em memória,
+ * respondendo `206 Partial Content` quando o cliente pede um Range (necessário
+ * para o seek/streaming de MP3 em navegadores Chromium).
+ */
+function buildAudioResponse(rangeHeader, buffer, contentType) {
+  const total = buffer.byteLength;
+  const baseHeaders = { 'Content-Type': contentType, 'Accept-Ranges': 'bytes' };
+
+  if (!rangeHeader) {
+    return new Response(buffer, {
+      status: 200,
+      headers: { ...baseHeaders, 'Content-Length': String(total) },
+    });
+  }
+
+  const parsed = parseRangeHeader(rangeHeader, total);
+  if (parsed && parsed.unsatisfiable) {
+    return new Response(null, {
+      status: 416,
+      statusText: 'Range Not Satisfiable',
+      headers: { 'Content-Range': `bytes */${total}`, 'Accept-Ranges': 'bytes' },
+    });
+  }
+  if (!parsed) {
+    return new Response(buffer, {
+      status: 200,
+      headers: { ...baseHeaders, 'Content-Length': String(total) },
+    });
+  }
+
+  const { start, end } = parsed;
+  const chunk = buffer.slice(start, end + 1);
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': contentType,
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Content-Length': String(chunk.byteLength),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
+function audioOfflineResponse() {
+  return new Response('Episódio de áudio indisponível sem conexão.', {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
+async function readAudioIndex(cache) {
+  try {
+    const res = await cache.match(AUDIO_INDEX_KEY, { ignoreVary: true });
+    if (!res) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data.filter((e) => e && typeof e.key === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeAudioIndex(cache, entries) {
+  try {
+    await cache.put(
+      AUDIO_INDEX_KEY,
+      new Response(JSON.stringify(entries), {
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+  } catch {
+    // Índice é apenas otimização de orçamento; falha é ignorada silenciosamente.
+  }
+}
+
+/**
+ * Aplica a política LRU: mantém no máximo `AUDIO_MAX_ENTRIES` arquivos e
+ * `AUDIO_MAX_BYTES` no total, descartando os mais antigos (do fim da lista).
+ */
+async function trimAudioIndex(cache, entries) {
+  let total = entries.reduce((sum, e) => sum + (Number(e.size) || 0), 0);
+  while (entries.length > AUDIO_MAX_ENTRIES || total > AUDIO_MAX_BYTES) {
+    const oldest = entries.pop();
+    if (!oldest) break;
+    total -= Number(oldest.size) || 0;
+    try {
+      await cache.delete(oldest.key, { ignoreVary: true });
+    } catch {
+      // ignore
+    }
+  }
+  return entries;
+}
+
+async function putAudio(cache, key, buffer, contentType) {
+  try {
+    await cache.put(
+      key,
+      new Response(buffer, {
+        status: 200,
+        headers: {
+          'Content-Type': contentType,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': String(buffer.byteLength),
+        },
+      }),
+    );
+  } catch {
+    return;
+  }
+
+  const entries = await readAudioIndex(cache);
+  const reordered = [{ key, size: buffer.byteLength, at: Date.now() }].concat(
+    entries.filter((e) => e.key !== key),
+  );
+  const trimmed = await trimAudioIndex(cache, reordered);
+  await writeAudioIndex(cache, trimmed);
+}
+
+async function touchAudioEntry(cache, key) {
+  try {
+    const entries = await readAudioIndex(cache);
+    const found = entries.find((e) => e.key === key);
+    if (!found) return;
+    found.at = Date.now();
+    const reordered = [found].concat(entries.filter((e) => e.key !== key));
+    await writeAudioIndex(cache, reordered);
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Estratégia de `/audio/*`: cache-first com orçamento (LRU) e suporte a Range.
+ * - Sem Range: serve o arquivo inteiro do cache; em miss, baixa, guarda e serve.
+ * - Com Range: serve `206` fatiado do corpo (cache ou rede); o download de
+ *   preenchimento é sempre feito sem Range para armazenar o arquivo completo.
+ * - Sem rede e sem cache: `503` gracioso.
+ */
+async function handleAudioRequest(request) {
+  const url = new URL(request.url);
+  const key = url.origin + url.pathname;
+  const rangeHeader = request.headers.get('range');
+  const cache = await caches.open(AUDIO_CACHE);
+
+  const cached = await cache.match(key, { ignoreVary: true });
+  if (cached) {
+    await touchAudioEntry(cache, key);
+    const buffer = await cached.arrayBuffer();
+    const contentType = cached.headers.get('content-type') || guessAudioMime(url.pathname);
+    return buildAudioResponse(rangeHeader, buffer, contentType);
+  }
+
+  try {
+    // Baixa sempre a representação completa (ignora Range) para poder cachear o arquivo inteiro.
+    const response = await fetch(key, { method: 'GET' });
+    if (!response || !response.ok) {
+      return response || audioOfflineResponse();
+    }
+    const buffer = await response.arrayBuffer();
+    const contentType = response.headers.get('content-type') || guessAudioMime(url.pathname);
+    // Não guarda arquivos maiores que o orçamento inteiro (evita leitura inútil de cache).
+    if (buffer.byteLength > 0 && buffer.byteLength <= AUDIO_MAX_BYTES) {
+      await putAudio(cache, key, buffer, contentType);
+    }
+    return buildAudioResponse(rangeHeader, buffer, contentType);
+  } catch {
+    return audioOfflineResponse();
+  }
 }
 
 async function staleWhileRevalidatePage(request, isHtmlRequest) {
@@ -136,6 +364,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
 
+  if (url.pathname.startsWith('/audio/')) {
+    event.respondWith(handleAudioRequest(request));
+    return;
+  }
+
   if (IMMUTABLE_ASSET_RE.test(url.pathname)) {
     event.respondWith(cacheFirstAsset(request));
     return;
@@ -153,3 +386,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(staleWhileRevalidatePage(request, isHtmlRequest));
   }
 });
+
+// Ganchos internos expostos para testes unitários no harness (Vitest/jsdom).
+// Não afetam o comportamento em produção além de manter referências vivas.
+self.__estudeAudioSw = {
+  AUDIO_CACHE,
+  AUDIO_MAX_ENTRIES,
+  AUDIO_MAX_BYTES,
+  AUDIO_INDEX_KEY,
+  parseRangeHeader,
+  buildAudioResponse,
+  trimAudioIndex,
+  handleAudioRequest,
+};

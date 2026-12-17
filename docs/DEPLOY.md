@@ -328,7 +328,50 @@ npx --yes @lhci/cli@0.15.x autorun     # sobe serve-dist (4322), roda 3× por UR
 
 ---
 
-## 7. Troubleshooting
+## 7. PWA Offline — Service Worker e cache de áudio
+
+O Service Worker `public/sw.js` (clássico, **sem dependência nova** — nenhum Workbox) é registrado
+por `BaseLayout.astro` com escopo `/`. Ele mantém três caches, versionados por `CACHE_VERSION`
+(atualmente `v3`); ao ativar, caches de versões anteriores são descartados:
+
+| Cache | Escopo | Estratégia |
+| :-- | :-- | :-- |
+| `estudemarxismo-pages-v3` | HTML de rotas visitadas + `/offline/` | *stale-while-revalidate* com fallback editorial `/offline/` |
+| `estudemarxismo-assets-v3` | `/_astro/*`, `/fonts/*`, `/brand/*`, `/icons/*`, `/pagefind/*`, `favicon.svg`, `manifest.webmanifest` | *cache-first* (assets imutáveis) |
+| `estudemarxismo-audio-v3` | `/audio/*` (episódios MP3/Opus **opcionais**) | *cache-first* com orçamento (LRU) + suporte a `Range` |
+
+**Cache de áudio (`/audio/*`) — limites explícitos e LRU:**
+
+- **Orçamento:** no máximo **10 arquivos** e **50 MB** no total (`AUDIO_MAX_ENTRIES` /
+  `AUDIO_MAX_BYTES` em `public/sw.js`). Ao estourar qualquer limite, os episódios menos
+  recentemente usados são descartados (índice LRU em `AUDIO_INDEX_KEY`, dentro do próprio cache).
+  Arquivos maiores que o orçamento inteiro (> 50 MB) não são guardados.
+- **`Range` (streaming/seek de MP3):** o download de preenchimento é sempre feito **sem** `Range`
+  (para armazenar o arquivo completo); requisições com `Range` são respondidas como **`206 Partial
+  Content`** fatiando o corpo em memória (`Content-Range`, `Accept-Ranges: bytes`), com `416` para
+  intervalos insatisfazíveis. Sem rede e sem cache, o SW responde `503` gracioso.
+- **HTTP:** `public/_headers` adiciona `/audio/* → Cache-Control: public, max-age=604800` (7 dias;
+  os arquivos não são *content-hashed*, por isso não usamos `immutable`).
+
+**MP3 opcional:** o player (`AudioReaderPlayer`) funciona **com e sem** áudio no build — sem
+`audio_url` no frontmatter, cai na leitura em voz alta (Web Speech API); com `audio_url`, usa o
+player nativo. Se o arquivo gravado estiver ausente/indisponível, exibe um aviso acessível
+(`audio-recorded-error`) sugerindo a Voz do navegador, sem quebrar a página.
+
+**Prova offline:** `tests/e2e/pwa-audio-offline.spec.ts` (Playwright) carrega um fixture MP3 pequeno
+(`tests/fixtures/public/audio/fixture-silence.mp3`, servido só no harness por
+`scripts/serve-dist.mjs` — overlay que nunca entra no `dist/` de produção), confirma o cache do SW
+e, com `context.setOffline(true)`, reproduz o arquivo **e** o `Range` (206) a partir do cache,
+além de `<audio>` carregando metadados sem rede.
+
+```bash
+npm run build          # copia public/sw.js para dist/
+npm run test:e2e -- tests/e2e/pwa-audio-offline.spec.ts
+```
+
+---
+
+## 8. Troubleshooting
 
 | Sintoma | Causa provável | Ação |
 | :--- | :--- | :--- |
@@ -341,7 +384,7 @@ npx --yes @lhci/cli@0.15.x autorun     # sobe serve-dist (4322), roda 3× por UR
 
 ---
 
-## 8. Referências
+## 9. Referências
 
 - Workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) · [`.github/workflows/preview.yml`](../.github/workflows/preview.yml)
 - Config do Worker: [`wrangler.jsonc`](../wrangler.jsonc)

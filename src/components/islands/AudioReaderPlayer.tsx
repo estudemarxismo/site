@@ -99,6 +99,7 @@ export function AudioReaderPlayer({
   const [totalSegments, setTotalSegments] = useState(0);
   const [currentExcerpt, setCurrentExcerpt] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const [recordedError, setRecordedError] = useState(false);
 
   // Carrega velocidade/voz salvas localmente e acompanha vozes do navegador (carregamento assíncrono no Chromium)
   useEffect(() => {
@@ -508,6 +509,8 @@ export function AudioReaderPlayer({
               preload="metadata"
               src={audioUrl}
               aria-label={`Áudio gravado de ${title}`}
+              onError={() => setRecordedError(true)}
+              onLoadedData={() => setRecordedError(false)}
               {...({ loading: 'lazy' } as Record<string, string>)}
               className="h-10 min-w-0 flex-1"
             >
@@ -534,6 +537,18 @@ export function AudioReaderPlayer({
               </select>
             </label>
           </div>
+
+          {recordedError && (
+            <p
+              role="status"
+              data-testid="audio-recorded-error"
+              className="rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-bg-subtle)] px-3 py-2 font-serif text-xs leading-relaxed text-[var(--color-ink-secondary)]"
+            >
+              A narração gravada não pôde ser carregada (arquivo ausente ou sem conexão). Você pode
+              alternar para <strong className="font-semibold">Voz do navegador</strong> e seguir
+              ouvindo o texto normalmente.
+            </p>
+          )}
         </div>
       ) : speechSupported ? (
         <div className="mt-3 space-y-3" data-testid="audio-speech-controls">

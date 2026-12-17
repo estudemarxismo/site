@@ -19,7 +19,7 @@ Plataforma educacional **livre, aberta, sem anúncios e sem fins lucrativos** de
 - **Mapa do Conhecimento (`/mapa-do-conhecimento/`):** grafo interativo em **globo 3D (Canvas 2D 60fps)** ligando os **69 itens** e **412 conexões** do acervo, com busca, filtros, expansão de tela inteira, Play/Pause e **Modo Lista Acessível**.
 - **Busca Full-Text Local (`⌘K` / `Ctrl+K`):** índice estático `Pagefind` carregado sob demanda.
 - **SEO Acadêmico, Open Graph & Estrutura i18n:** `/robots.txt`, `/sitemap-index.xml`, URLs canônicas, `hreflang` (`pt-BR` padrão + fallback `/es/` e `/en/`), imagem Open Graph `1200×630` ([`atlas-dialetico.png`](public/og/atlas-dialetico.png)) e JSON-LD (`WebSite`, `Book`, `ScholarlyArticle`, `Course`, `FAQPage`, `BreadcrumbList`).
-- **PWA Offline & Feed RSS (`/rss.xml`):** instalável no celular/desktop (`manifest.webmanifest` + Service Worker `/sw.js` para releitura offline + fallback `/offline/`) e assinatura RSS 2.0 / Atom sem cadastro de e-mail.
+- **PWA Offline & Feed RSS (`/rss.xml`):** instalável no celular/desktop (`manifest.webmanifest` + Service Worker `/sw.js` para releitura offline + fallback `/offline/`, com cache dedicado de episódios `/audio/*` — *cache-first* com orçamento LRU de 10 arquivos/50 MB e suporte a `Range`) e assinatura RSS 2.0 / Atom sem cadastro de e-mail.
 - **Sustentabilidade Transparente (`/apoie/`):** 100% gratuito e sem anúncios, com previsão de apoio voluntário via OpenCollective e Pix.
 
 ### Prévia dos Conceitos Aprovados
