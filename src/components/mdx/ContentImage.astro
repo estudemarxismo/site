@@ -1,0 +1,122 @@
+---
+/**
+ * Imagem responsiva de conteúdo (issue `#47`, Fase 6).
+ *
+ * Emite `<picture>` com variantes `avif` → `webp` → original **quando as variantes
+ * existirem** (mesmo basename, extensão trocada) e degrada para um `<img>` simples
+ * quando não existirem — compatibilidade total com o conteúdo atual, que não tem
+ * imagens. As variantes são geradas no **publish do CMS** (sharp → avif/webp +
+ * width/height, ADR-0005 / `#44`); o site só as **consome**.
+ *
+ * Anti-CLS: `width`/`height` explícitos são repassados ao `<img>` (obrigatórios no
+ * pipeline do CMS). `loading="lazy"` + `decoding="async"` por padrão; imagens de
+ * hero/LCP usam `priority` (→ `loading="eager"` + `fetchpriority="high"`).
+ *
+ * Zero requisição extra: a existência das variantes é resolvida **em build time**
+ * (`fs` em `public/`), não em runtime. Nenhuma dependência nova.
+ *
+ * @see src/lib/responsive-image.ts
+ * @see docs/ARQUITETURA_IMAGENS.md
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  resolveResponsiveSources,
+  type ResponsiveImageSources,
+} from '../../lib/responsive-image';
+
+interface Props {
+  src: string;
+  alt?: string;
+  width?: number | string;
+  height?: number | string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  sizes?: string;
+  class?: string;
+  /** Hero/LCP: carregamento imediato + prioridade alta. */
+  priority?: boolean;
+  /** Override explícito das variantes (usado por SSR/testes); padrão = autodetecção. */
+  variants?: { avif?: string; webp?: string };
+  [key: string]: unknown;
+}
+
+const {
+  src,
+  alt = '',
+  width,
+  height,
+  loading,
+  decoding = 'async',
+  sizes,
+  class: className,
+  priority = false,
+  variants,
+  ...rest
+} = Astro.props;
+
+const publicDir = path.resolve(process.cwd(), 'public');
+
+/** Existência em build time: `/media/foo.avif` → `<root>/public/media/foo.avif`. */
+const publicFileExists = (candidate: string): boolean => {
+  if (!candidate.startsWith('/')) return false;
+  const absolute = path.join(publicDir, candidate.replace(/^\/+/, ''));
+  try {
+    return fs.existsSync(absolute) && fs.statSync(absolute).isFile();
+  } catch {
+    return false;
+  }
+};
+
+const sources: ResponsiveImageSources =
+  variants !== undefined
+    ? {
+        fallback: src,
+        ...(variants.avif ? { avif: variants.avif } : {}),
+        ...(variants.webp ? { webp: variants.webp } : {}),
+      }
+    : resolveResponsiveSources(src, publicFileExists);
+
+const resolvedLoading = loading ?? (priority ? 'eager' : 'lazy');
+const fetchPriority = priority ? 'high' : undefined;
+
+// `width`/`height` numéricos → atributos explícitos (anti-CLS). Valores não
+// numéricos (ex.: `50%`) são repassados como estão.
+const numericWidth = Number(width);
+const numericHeight = Number(height);
+const hasNumericBox = Number.isFinite(numericWidth) && Number.isFinite(numericHeight);
+const resolvedWidth = width === undefined ? undefined : hasNumericBox ? numericWidth : width;
+const resolvedHeight = height === undefined ? undefined : hasNumericBox ? numericHeight : height;
+---
+
+{
+  sources.avif || sources.webp ? (
+    <picture>
+      {sources.avif && <source srcset={sources.avif} type="image/avif" sizes={sizes} />}
+      {sources.webp && <source srcset={sources.webp} type="image/webp" sizes={sizes} />}
+      <img
+        src={sources.fallback}
+        alt={alt}
+        width={resolvedWidth}
+        height={resolvedHeight}
+        loading={resolvedLoading}
+        decoding={decoding}
+        fetchpriority={fetchPriority}
+        class={className}
+        {...rest}
+      />
+    </picture>
+  ) : (
+    <img
+      src={src}
+      alt={alt}
+      width={resolvedWidth}
+      height={resolvedHeight}
+      loading={resolvedLoading}
+      decoding={decoding}
+      fetchpriority={fetchPriority}
+      class={className}
+      {...rest}
+    />
+  )
+}

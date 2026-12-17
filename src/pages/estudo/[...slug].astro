@@ -3,6 +3,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import HeadingH2 from '../../components/mdx/HeadingH2.astro';
 import HeadingH3 from '../../components/mdx/HeadingH3.astro';
+import ContentImage from '../../components/mdx/ContentImage.astro';
 import ExternalResourcesBlock from '../../components/ExternalResourcesBlock.astro';
 import { IsotypeDiagram } from '../../components/islands/IsotypeDiagram';
 import { VideoCard } from '../../components/islands/VideoCard';
@@ -167,7 +168,7 @@ const studyJsonLd = [
   prevChapter={prevChapter}
   nextChapter={nextChapter}
 >
-  <Content components={{ h2: HeadingH2, h3: HeadingH3 }} />
+  <Content components={{ h2: HeadingH2, h3: HeadingH3, img: ContentImage }} />
 
   {
     hasStudyMedia && (

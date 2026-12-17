@@ -315,6 +315,12 @@ medido** com margem de ~10–20% — **não afrouxar sem novo baseline documenta
   (o CI passa a detectar piora real em mobile), **não** o alvo de produto. Fechar a lacuna
   (imagens avif/webp com dimensões, budgets de CWV, correção do shift de `/analises/`) é o escopo
   da **`#47` (Fase 6)**, que deve **apertar** estes números.
+  - **Consumo de imagens avif/webp** (issue `#47`, parte *site*): implementado em
+    [`docs/ARQUITETURA_IMAGENS.md`](./ARQUITETURA_IMAGENS.md) — componente
+    [`ContentImage.astro`](../src/components/mdx/ContentImage.astro) emite `<picture>`
+    (avif → webp → original) com dimensões explícitas e degrada para `<img>`. Este
+    `lighthouserc.json` **não** é alterado por essa frente (os budgets LCP/CLS/TBT/a11y
+    seguem como a **fonte única**, definidos na `#40`).
 
 **Como rodar localmente:**
 
@@ -388,6 +394,7 @@ npm run test:e2e -- tests/e2e/pwa-audio-offline.spec.ts
 
 - Workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) · [`.github/workflows/preview.yml`](../.github/workflows/preview.yml)
 - Config do Worker: [`wrangler.jsonc`](../wrangler.jsonc)
+- Arquitetura de imagens (avif/webp + dimensões, issue `#47`): [`ARQUITETURA_IMAGENS.md`](./ARQUITETURA_IMAGENS.md)
 - Cabeçalhos de segurança/cache: [`public/_headers`](../public/_headers)
 - Política de versões/pinagem: [`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)
 - Checklist operacional de lançamento: [`CHECKLIST_LANCAMENTO_BETA.md`](./CHECKLIST_LANCAMENTO_BETA.md)
