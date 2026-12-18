@@ -162,6 +162,11 @@ test.describe('Home — Acordeão Espacial', () => {
       '/privacidade/',
     );
     await expect(footer.getByRole('link', { name: 'CC BY-SA 4.0' })).toBeVisible();
+    // O `compressHTML` do build já "comeu" o espaço entre texto e `<a>` inline
+    // quando ele mora só na quebra de linha do template (bug do dono, 18/12).
+    // Estas asserções rodam contra o `dist/` compilado e pegam recaídas.
+    await expect(footer).toContainText('a partir do Marxists Internet Archive');
+    await expect(footer).toContainText('sob licença CC BY-SA 4.0');
   });
 
   test('lembra a última seção visitada após recarregar; padrão é a primeira', async ({ page }) => {

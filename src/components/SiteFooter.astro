@@ -82,14 +82,14 @@ const groups = [
       class="mx-auto flex max-w-[90rem] flex-col gap-2 px-4 py-5 text-xs text-[var(--color-ink-muted)] lg:flex-row lg:justify-between lg:px-8"
     >
       <p>
-        © {year} Estude Marxismo. Textos curados a partir do
+        © {year} Estude Marxismo. Textos curados a partir do{' '}
         <a
           href="https://www.marxists.org/"
           rel="noopener noreferrer"
           class="underline underline-offset-2 hover:text-[var(--color-accent)]"
           >Marxists Internet Archive</a
-        >
-        sob licença
+        >{' '}
+        sob licença{' '}
         <a
           href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br"
           rel="noopener noreferrer"
@@ -107,7 +107,7 @@ const groups = [
           Sugerir melhoria / contribuir (GitHub)
         </a>
       </p>
-      <p class="flex items-center gap-x-2" data-testid="footer-version">
+      <p class="flex items-center gap-x-2 whitespace-nowrap" data-testid="footer-version">
         {
           appVersion.href ? (
             <a
