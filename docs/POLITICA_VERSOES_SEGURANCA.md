@@ -215,25 +215,66 @@ A importação em bloco/cega é **proibida**. Todo documento precisa passar por 
 
 ---
 
-## 11. Versionamento do Produto (semver manual por marco)
+## 11. Versionamento do Produto (semver a cada commit)
 
-> **Regra do dono (18/12/2026):** a versão do **produto** é bumpada **manualmente, por marco**, em
-> `package.json` — **nunca** por automação (CI, Dependabot ou workflow de release).
+> **Regra do dono (18/12/2026):** a versão do **produto** é atualizada **a cada commit de mudança**,
+> de acordo com o que foi realizado, seguindo o **Semver**. O *bump* entra no **mesmo commit** da
+> mudança — **nunca** por automação (CI, Dependabot ou workflow de release).
+>
+> *(Substitui o critério anterior de "bump manual por marco": a partir de 18/12/2026 todo commit de
+> mudança bumpa a versão — a mecânica está na §11.2.)*
 
 - **Fonte única da verdade:** o campo `version` do `package.json` (hoje **`0.2.0`**), mantido em
   sincronia com o `package-lock.json`. O `version` do lock acompanha o do `package.json`
-  (`npm install --package-lock-only --ignore-scripts` altera **apenas** o `version` do root — sem
-  tocar dependências; se o npm reescrever flags `peer`/`dev` alheias ao nosso diff, edite só as duas
-  linhas de `version` à mão para manter o lock limpo).
-- **Semver em `v0.y.z`** enquanto a plataforma estiver em beta (ver o topo do `CHANGELOG.md`). O
-  *bump* acontece **por marco** (conjunto de entregas relevante) — não por commit, não por PR e não
-  por tag.
+  (`npm version <tipo> --no-git-tag-version` atualiza os dois; se o npm reescrever flags `peer`/`dev`
+  alheias ao nosso diff, edite só as duas linhas de `version` à mão para manter o lock limpo).
+- **Semver em `v0.y.z`** enquanto a plataforma estiver em beta (ver o topo do `CHANGELOG.md`).
+
+### 11.1 Mapeamento tipo de commit → *bump*
+
+| Tipo de commit (*Conventional Commits*) | *Bump* **Semver** | Exemplo |
+| :--- | :--- | :--- |
+| `feat` | **MINOR** | `0.2.0 → 0.3.0` (nova funcionalidade) |
+| `fix`, `perf`, `refactor` | **PATCH** | `0.2.0 → 0.2.1` (correção / performance / refatoração) |
+| breaking — `!` no tipo/escopo **ou** `BREAKING CHANGE:` no corpo | **MAJOR** — **em `0.x`, MINOR** | em `0.x`: `0.2.0 → 0.3.0`; a partir de `1.0.0`: `1.0.0 → 2.0.0` |
+| `docs`, `chore`, `ci`, `test`, `style` | **sem *bump*** | documentação, manutenção, CI, testes, formatação |
+
+> Em `v0.y.z` (beta) ainda não há API pública estável: uma mudança incompatível (*breaking*) vira
+> **MINOR**, conforme o *Semver* §4 — o `MAJOR` só passa a valer a partir de `1.0.0`.
+
+### 11.2 Mecânica (o *bump* entra no **mesmo commit** da mudança)
+
+1. Faça a mudança de código/documentação.
+2. Rode o *bump* **sem** criar tag nem commit do npm:
+   ```bash
+   npm version <patch|minor|major> --no-git-tag-version
+   ```
+   Isso atualiza `package.json` **e** `package-lock.json` de uma vez.
+3. Atualize o `CHANGELOG.md` (bloco `[Unreleased]`).
+4. **Um único commit** carrega a mudança + `package.json` + `package-lock.json` (+ `CHANGELOG.md`),
+   com a mensagem *Conventional Commits* correspondente.
+
+**Exemplos (2–3 linhas cada):**
+
+```bash
+# feat → MINOR (0.2.0 → 0.3.0): bump no mesmo commit da mudança
+npm version minor --no-git-tag-version
+git commit -m "feat(busca): destaque de termos no resultado"
+
+# fix/perf/refactor → PATCH (0.3.0 → 0.3.1): bump no mesmo commit
+npm version patch --no-git-tag-version
+git commit -m "fix(sw): /manutencao network-only"
+
+# docs/chore/ci/test/style → SEM bump (versão inalterada)
+git commit -m "docs(politica): mapeamento tipo→bump"
+```
+
 - **O rodapé identifica cada deploy:** a versão em produção aparece como
   **`v<semver> · <sha> · <data>`** (ex.: `v0.2.0 · 8c11ce3 · 18/12/2026 15:34`). O **SHA** do commit
-  é o identificador **imutável** de cada deploy; a versão é só o rótulo humano do marco. Mecânica do
+  é o identificador **imutável** de cada deploy; a versão é só o rótulo humano. Mecânica do
   rodapé: `src/lib/app-version.ts` + `SiteFooter.astro` (`docs/DEPLOY.md` §3.1).
 - **Proibido bump automático:** nenhuma automação altera `version`. A tag de Release (`vX.Y.Z`,
   cortada manualmente via `cut-release.yml`) é derivada da última tag e é **independente** do bump de
-  `package.json` — a tag **não** substitui a atualização manual da versão do produto.
+  `package.json` — a tag **não** substitui a atualização da versão do produto.
 - **Sem efeito nas §2/§3/§6:** subir a versão do produto **não** autoriza subir dependências — o
   cooldown, a pinagem exata e a stack aprovada continuam valendo integralmente.

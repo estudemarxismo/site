@@ -35,6 +35,7 @@ plataforma estiver em beta — ver
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **Política de versionamento a cada commit (Semver):** todo commit de mudança passa a bumpar a versão no **mesmo commit** da alteração — `feat`→**minor**, `fix`/`perf`/`refactor`→**patch**, breaking→**major** (em `0.x`, **minor**), `docs`/`chore`/`ci`/`test`/`style` **sem bump**. Mecânica: `npm version <tipo> --no-git-tag-version` + lockfile, no commit da mudança (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11).
 
 ### Fixed
 
@@ -50,8 +51,9 @@ plataforma estiver em beta — ver
 
 > **Marco 0.2.0** — consolida a **identidade Cinza-Papel** (títulos Archivo 900, tema padrão papel),
 > o **gate da `/manutencao`** e a revisão do **Service Worker**. A versão do produto é bumpada
-> **manualmente, por marco**, em `package.json` (semver — ver
-> [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11); o rodapé expõe
+> **manualmente** para o marco `0.2.0`, em `package.json` (semver — ver
+> [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11; **desde 18/12/2026**
+> o bump é **a cada commit**); o rodapé expõe
 > `v0.2.0 · <sha> · <data>`, e o **SHA** identifica cada deploy.
 
 ### Added
