@@ -2,9 +2,9 @@ name: CI — Qualidade, Segurança e Testes
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/harness-before]
   pull_request:
-    branches: [main]
+    branches: [main, test/harness-before]
 
 # Uma execução por ref; um push novo cancela a execução anterior do mesmo ref.
 concurrency:
