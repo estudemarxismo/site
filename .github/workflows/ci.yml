@@ -2,7 +2,9 @@ name: CI — Qualidade, Segurança e Testes
 
 on:
   push:
-    branches: [main]
+    # test/fastpath-harness é adicionado TEMPORARIAMENTE só para exercitar o
+    # caminho "push na main" (dedup content-only) sem tocar a main real.
+    branches: [main, test/fastpath-harness]
   pull_request:
     # test/fastpath-harness é adicionado TEMPORARIAMENTE só para exercitar o
     # fast-path num PR cuja base é o branch do harness; não vai para a main.
