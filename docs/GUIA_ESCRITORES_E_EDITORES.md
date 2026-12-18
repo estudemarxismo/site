@@ -254,7 +254,47 @@ Texto principal com explicação<NotaRef id="1" />.
 
 ---
 
-## 5. Como testar antes de publicar
+## 5. Publicar no site pelo painel do CMS (fluxo recomendado)
+
+Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à mão nem abrir o Pull Request manualmente**. O painel faz isso por você: você escreve e revisa numa interface visual e o painel gera o Pull Request no repositório `site` automaticamente. Todo o conteúdo publicado continua versionado no Git (o GitHub é a fonte da verdade).
+
+> **Endereço do painel:** `https://central.estudemarxismo.com.br`
+> *(O host `admin.estudemarxismo.com.br` **não resolve** — use sempre `central.`.)*
+
+### 5.1. Entrar no painel
+1. Acesse `https://central.estudemarxismo.com.br`. A primeira tela é o **login do Cloudflare Access (Zero Trust)**.
+2. Informe seu **e-mail autorizado** e receba/solicite um **código de uso único (OTP)** por e-mail — digite-o para entrar.
+3. Cada pessoa tem um **papel**: `escritor` (cria/edita rascunhos e envia para revisão), `revisor` (revisa, pede ajustes e publica) e `webmaster` (tudo acima + estrutura do site e gestão de usuários). Se o seu e-mail ainda não tem papel provisionado, peça ao webmaster.
+
+### 5.2. Criar ou editar um conteúdo
+1. Clique em **+ Novo Conteúdo** e escolha o **Tipo de conteúdo** (`Texto Clássico` | `Análise & Dossiê`) e, para análises, o **Formato** (guia, dossiê, biografia ou ensaio).
+2. Preencha os campos. O rascunho é **criado na memória** (lazy draft) e **só vai para o banco quando você clica em Salvar** — **não há autosave**.
+3. Preencha a aba de **Licença & Procedência** (licença, fonte, tradutores/transcritores MIA e a marcação `revisao_direitos_autorais`). O salvamento é **bloqueado** se faltar campo obrigatório ou se a marcação de direitos autorais não estiver confirmada.
+4. Use o **Live Preview** para conferir o resultado e clique em **Salvar**. O conteúdo fica com o status **Rascunho**.
+5. *(Glossário, Trilhas e Linha do Tempo seguem o mesmo princípio, com seus editores estruturados próprios no painel.)*
+
+> **Atalho de teclado:** `Esc` fecha primeiro o overlay mais interno; sem overlays abertos, `Esc` fecha o editor (pedindo confirmação se houver alterações não salvas).
+
+### 5.3. Enviar para revisão e publicar
+1. No rascunho, clique em **Enviar para revisão**. O conteúdo entra na **Fila de Revisão** e passa a **Em revisão**.
+2. O **revisor** abre o conteúdo, confere o **Live Preview** e o **diff contra a `main`** e então escolhe:
+   - **Solicitar ajustes** — você recebe as notas e volta a editar (status **Rascunho**);
+   - **Publicar via PR** — o botão dispara o motor de publicação.
+3. Ao clicar em **"Publicar via PR"**, o painel:
+   - roda o **gate de integridade do grafo** (referências, slugs e pré-requisitos) e o **`astro check`** — se algo falhar, **nada é enviado** e o erro aparece na tela;
+   - cria a branch `editorial/<tipo>-<slug>`, gera os arquivos `.mdx`/`.json` e abre (ou atualiza) um **Pull Request** no repositório `estudemarxismo/site`.
+   O status vira **Em PR** e o painel mostra o **link do PR**.
+4. Acompanhe o PR: a **CI** valida lint, tipos, testes e build. Se o CI falhar, o PR fica vermelho — ajuste o rascunho e use **Atualizar PR** para republicar a mesma branch.
+5. Feito o **merge** do PR, o webhook `pull_request.closed` avisa o painel e o status muda automaticamente para **Published**. Em seguida roda o deploy do site (Cloudflare Workers) e o artigo fica no ar em `https://estudemarxismo.com.br`.
+6. Conteúdo **Published** é **somente leitura** no painel. Para alterar, use **Criar nova revisão** (isso gera um novo PR).
+
+> **Prazos:** o deploy do site só ocorre **após a CI verde** do PR. Se o artigo não aparecer logo após o merge, aguarde a CI/deploy concluírem e recarregue.
+
+---
+
+## 6. Fluxo manual (alternativa, sem o painel)
+
+Quem preferir trabalhar direto no repositório (ou não tiver acesso ao painel) pode seguir o caminho manual abaixo — o resultado é idêntico; muda apenas quem abre o PR.
 
 No terminal, dentro da pasta do projeto:
 
@@ -272,4 +312,6 @@ No terminal, dentro da pasta do projeto:
    ```sh
    npm run build
    ```
-4. **Enviar para revisão no GitHub:** crie um branch ou Pull Request com sua alteração. O pipeline automático (`CI`) valida tudo antes de ir ao ar em `https://estudemarxismo.com.br`.
+4. **Abrir o Pull Request:** crie um branch e um Pull Request com sua alteração para a `main` do repositório `estudemarxismo/site`. No frontmatter, o campo `status` deve ser `"publicado"` para o conteúdo aparecer no site (`"rascunho"` fica oculto). A CI valida tudo antes de ir ao ar em `https://estudemarxismo.com.br`.
+
+> **Regra de ouro (vale nos dois caminhos):** nunca faça `push` direto na `main`. O conteúdo entra sempre por **Pull Request**, com a **CI verde** — é o mesmo gate de qualidade.
