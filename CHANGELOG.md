@@ -40,6 +40,7 @@ plataforma estiver em beta — ver
 ### Fixed
 
 <!-- Correções de bugs. -->
+- **Rodapé — barra inferior em 3 colunas de largura igual (`v0.2.2`, 18/12/2026):** no breakpoint `lg` a barra inferior deixa de usar `flex`/`justify-between` (que deixava os dois primeiros blocos “colados”, sem gutter uniforme) e passa a `grid` de **3 colunas de largura igual** com `gap-8` uniforme; o bloco da versão (`v<semver> · <sha> · <data>`) alinha-se à direita da própria coluna (`justify-self-end` + `text-right`). No mobile mantém-se o empilhamento (`flex-col` + `gap-2`). Regressão travada por `tests/unit/footer-spacing.test.ts`.
 - **Rodapé — espaços comidos pelo `compressHTML` + versão quebrando linha (`v0.2.1`, 18/12/2026):** o `compressHTML` do build colapsava a quebra de linha do template e **sumia** com os espaços entre o texto e os `<a>` inline, produzindo `do<a…>Marxists Internet Archive</a>` e `licença<a…>CC BY-SA 4.0</a>` (grudados). Os espaços passam a ser **explícitos** no template (`{' '}` em `src/components/SiteFooter.astro`), independentes do whitespace de quebra de linha. A versão do rodapé (`v<semver> · <sha> · <data>`) não quebra mais linha (`whitespace-nowrap`). Regressão travada por `tests/unit/footer-spacing.test.ts` (Container API com `compressHTML: true`) e pelas asserções de texto em `tests/e2e/home.spec.ts`.
 
 ### Security

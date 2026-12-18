@@ -75,3 +75,54 @@ describe('SiteFooter — espaçamento entre texto e links inline', () => {
     expect(versionBlock).toContain('whitespace-nowrap');
   });
 });
+
+/**
+ * Regressão de layout (dono, 18/12): os dois primeiros blocos da barra
+ * inferior ficavam "colados" no `lg` (flex + justify-between, sem gutter
+ * uniforme). Agora a barra é um grid de 3 colunas de LARGURA IGUAL com gap
+ * uniforme no `lg`, e continua empilhada (flex-col + gap-2) no mobile.
+ */
+describe('SiteFooter — barra inferior em 3 colunas de largura igual (lg)', () => {
+  let html: string;
+
+  beforeAll(async () => {
+    const container = await AstroContainer.create({
+      renderers: [reactRenderer],
+      astroConfig: { compressHTML: true },
+    });
+    html = await container.renderToString(SiteFooter);
+  });
+
+  const barClasses = () =>
+    html.match(
+      /<div class="([^"]*mx-auto flex max-w-\[90rem\] flex-col gap-2[^"]*)"[^>]*>/,
+    )?.[1] ?? '';
+
+  it('usa grid de 3 colunas iguais com gap uniforme no lg', () => {
+    const classes = barClasses();
+    expect(classes).toContain('lg:grid');
+    expect(classes).toContain('lg:grid-cols-3');
+    expect(classes).toContain('lg:items-start');
+    expect(classes).toContain('lg:gap-8');
+  });
+
+  it('não mantém o antigo flex-row/justify-between no lg', () => {
+    const classes = barClasses();
+    expect(classes).not.toContain('lg:flex-row');
+    expect(classes).not.toContain('lg:justify-between');
+  });
+
+  it('mantém empilhamento (flex-col + gap-2) no mobile', () => {
+    const classes = barClasses();
+    expect(classes).toContain('flex');
+    expect(classes).toContain('flex-col');
+    expect(classes).toContain('gap-2');
+  });
+
+  it('alinha o bloco da versão à direita da própria coluna no lg', () => {
+    const versionBlock = html.match(/<p[^>]*data-testid="footer-version"[^>]*>/)?.[0] ?? '';
+    expect(versionBlock).toContain('lg:justify-self-end');
+    expect(versionBlock).toContain('lg:text-right');
+    expect(versionBlock).toContain('whitespace-nowrap');
+  });
+});
