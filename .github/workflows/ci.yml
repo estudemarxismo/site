@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # test/fastpath-harness é adicionado TEMPORARIAMENTE só para exercitar o
+    # fast-path num PR cuja base é o branch do harness; não vai para a main.
+    branches: [main, test/fastpath-harness]
 
 # Uma execução por ref; um push novo cancela a execução anterior do mesmo ref.
 concurrency:
