@@ -2,9 +2,9 @@ name: CI — Qualidade, Segurança e Testes
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/fastpath-harness2]
   pull_request:
-    branches: [main]
+    branches: [main, test/fastpath-harness2]
 
 # Uma execução por ref; um push novo cancela a execução anterior do mesmo ref.
 concurrency:
