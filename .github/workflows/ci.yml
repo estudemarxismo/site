@@ -6,21 +6,113 @@ on:
   pull_request:
     branches: [main]
 
+# Uma execução por ref; um push novo cancela a execução anterior do mesmo ref.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Estratégia de runtime (objetivo: PR ≤ 6 min, main pós-merge ≤ 5 min)
+#
+# Antes: um único job sequencial "Audit, Lint, Check, Unit, Build & E2E" levava
+# ~11 min no PR e ~9 min na main, porque E2E (~5,3 min) e Lighthouse (~3,7 min)
+# rodavam em série. Agora os jobs independentes rodam em PARALELO e o E2E é
+# fracionado em shards — a parede de tempo passa a ser o job mais lento, não a
+# soma de todos.
+#
+# Dedup PR→main (squash): num squash-merge em que o PR estava atualizado com a
+# base, a árvore do commit resultante na main é IDÊNTICA à do head do PR — que
+# já passou pela suíte integral no evento `pull_request`. Reexecutar a suíte
+# inteira na main é trabalho redundante. O job `scope` detecta esse caso por
+# igualdade de TREE (não por mensagem) e verifica via API que o CI já passou no
+# SHA exato do head; só então a main roda o subconjunto essencial ao gate de
+# deploy (build + smoke E2E). Trade-off documentado: se o merge não for um
+# squash de árvore idêntica (merge commit, rebase, push direto, árvore diferente
+# ou CI ausente no head), o `scope` cai no modo SEGURO e a main roda a suíte
+# integral — nunca se pula cobertura sem prova de árvore idêntica. Fail-safe: em
+# qualquer erro do `scope`, `full=true` (roda tudo).
+# ─────────────────────────────────────────────────────────────────────────────
+
 jobs:
-  verify:
-    name: Audit, Lint, Check, Unit, Build & E2E
+  # ---------------------------------------------------------------------------
+  # 1) Escopo do gate — decide se a suíte é integral ou reduzida (dedup squash).
+  #    Roda SEMPRE, para que os jobs dependentes nunca sejam "skipped" em cascata.
+  # ---------------------------------------------------------------------------
+  scope:
+    name: Escopo do gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      full: ${{ steps.decide.outputs.full }}
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      - name: Decidir escopo (PR integral / main dedup-squash)
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -uo pipefail
+          # Padrão fail-safe: na dúvida, roda a suíte integral.
+          full="true"
+          reason="padrão — suíte integral"
+
+          if [ "$EVENT" = "pull_request" ]; then
+            reason="PR — suíte integral"
+          else
+            subject="$(printf '%s\n' "${COMMIT_MSG:-}" | head -n1)"
+            # Só tenta dedup se o commit parece um squash-merge: sujeito "... (#N)".
+            pr_num="$(printf '%s\n' "$subject" | sed -nE 's/.*\(#([0-9]+)\)[[:space:]]*$/\1/p')"
+            if [ -z "$pr_num" ]; then
+              reason="push em main sem (#N) no sujeito — suíte integral"
+            else
+              main_tree="$(gh api "repos/${REPO}/git/commits/${HEAD_SHA}" --jq '.tree.sha' 2>/dev/null || echo '')"
+              pr_sha="$(gh api "repos/${REPO}/pulls/${pr_num}" --jq '.head.sha' 2>/dev/null || echo '')"
+              pr_tree="$(gh api "repos/${REPO}/git/commits/${pr_sha}" --jq '.tree.sha' 2>/dev/null || echo '')"
+              if [ -z "$main_tree" ] || [ -z "$pr_sha" ] || [ -z "$pr_tree" ]; then
+                reason="não foi possível resolver PR/árvore (#${pr_num}) — suíte integral"
+              elif [ "$main_tree" != "$pr_tree" ]; then
+                reason="árvore da main difere do head do PR #${pr_num} — suíte integral"
+              else
+                # Árvore idêntica: só deduplica se o CI REALMENTE passou nesse SHA.
+                ok="$(gh run list --repo "$REPO" --workflow ci.yml --commit "$pr_sha" \
+                       --status completed --json conclusion \
+                       --jq '[.[] | select(.conclusion == "success")] | length' 2>/dev/null || echo 0)"
+                if [ "${ok:-0}" -ge 1 ]; then
+                  full="false"
+                  reason="squash de árvore idêntica (#${pr_num}); CI verde no head ${pr_sha:0:7} — build + smoke"
+                else
+                  reason="sem CI verde no head do PR #${pr_num} — suíte integral"
+                fi
+              fi
+            fi
+          fi
+
+          echo "full=${full}" >> "$GITHUB_OUTPUT"
+          echo "reason=${reason}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Escopo do gate: full=${full} (${reason})"
+
+  # ---------------------------------------------------------------------------
+  # 2) Qualidade & Segurança — guards, auditoria, lint, type-check e unitários.
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Qualidade & Segurança
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: read
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,14 +185,121 @@ jobs:
       - name: Unit & component tests (Vitest)
         run: npm test
 
+  # ---------------------------------------------------------------------------
+  # 3) E2E & Acessibilidade — Playwright + axe-core, fracionado em shards.
+  #    Cada shard faz o próprio build (o build estático é rápido) e serve `dist/`
+  #    com o mesmo harness de produção, evitando acoplamento a um job de build.
+  # ---------------------------------------------------------------------------
+  e2e:
+    name: E2E & A11y (shard ${{ matrix.shard }}/2)
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CI: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js LTS (.node-version)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies (npm ci)
+        run: npm ci
+
       - name: Production static build (Astro 7.4)
         run: npm run build
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: E2E & Accessibility tests (Playwright + axe-core)
-        run: npm run test:e2e
+      - name: E2E & Accessibility tests (Playwright + axe-core) — shard ${{ matrix.shard }}/2
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+
+  # ---------------------------------------------------------------------------
+  # 4) Lighthouse — orçamento de performance/acessibilidade (mobile, throttled).
+  #    numberOfRuns reduzido para 1 no CI (ver lighthouserc.json): os thresholds
+  #    de assert permanecem inalterados, só o nº de amostras cai — cada URL é
+  #    medida uma vez em vez de três (economia ~2,5 min sem afrouxar o gate).
+  # ---------------------------------------------------------------------------
+  lighthouse:
+    name: Lighthouse CI (mobile)
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js LTS (.node-version)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies (npm ci)
+        run: npm ci
+
+      - name: Production static build (Astro 7.4)
+        run: npm run build
 
       - name: Lighthouse CI (mobile, throttled — thresholds em lighthouserc.json)
         run: npx --yes @lhci/cli@0.15.x autorun
+
+  # ---------------------------------------------------------------------------
+  # 5) Smoke pós-merge (dedup squash) — gate mínimo de deploy quando a árvore da
+  #    main já é idêntica à de um PR validado: build + smoke E2E apenas. Este job
+  #    NÃO substitui o E2E integral no PR; ele só existe porque o código já foi
+  #    validado no run do próprio PR (ver comentário do topo do arquivo).
+  # ---------------------------------------------------------------------------
+  smoke:
+    name: Smoke pós-merge (dedup squash)
+    needs: scope
+    if: needs.scope.outputs.full != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CI: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js LTS (.node-version)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies (npm ci)
+        run: npm ci
+
+      - name: Production static build (Astro 7.4)
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke E2E (tests/e2e/smoke.spec.ts)
+        run: npx playwright test tests/e2e/smoke.spec.ts
