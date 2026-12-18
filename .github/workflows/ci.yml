@@ -161,11 +161,12 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 2) Fast-path de conteúdo — roda SÓ quando o change-set é content-only
-  #    (src/content/** ou public/media/**). Executa o gate que de fato importa
-  #    para conteúdo: validação do schema (Astro Check) + build estático (Astro
-  #    valida o frontmatter contra o Zod no build). NÃO roda audit/lint/unit/
-  #    E2E/Lighthouse — nenhum deles protege contra conteúdo inválido, e todos
-  #    são redundantes para uma mudança que não toca código.
+  #    (src/content/** ou public/media/**). No PR roda o gate que de fato
+  #    importa para conteúdo: validação do schema (Astro Check) + build estático
+  #    (o Astro valida o frontmatter contra o Zod no build). Na main (dedup
+  #    content-only) roda só o build — o check já foi provado no PR. NÃO roda
+  #    audit/lint/unit/E2E/Lighthouse — nenhum deles protege contra conteúdo
+  #    inválido, e todos são redundantes para uma mudança que não toca código.
   # ---------------------------------------------------------------------------
   content:
     name: Content-only (Astro check + build)
@@ -191,7 +192,11 @@ jobs:
       - name: Install exact dependencies (npm ci)
         run: npm ci
 
+      # Astro Check é redundante na main: o PR content-only já provou o check e
+      # o schema é revalidado no build. Na main (dedup content-only) basta o
+      # build — alinhado ao objetivo "build + deploy".
       - name: Type-check (Astro Check — valida schemas de conteúdo)
+        if: github.event_name == 'pull_request'
         run: npx astro check
 
       - name: Production static build (Astro 7.4) — gate do schema de conteúdo
