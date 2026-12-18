@@ -56,3 +56,17 @@ Para criar o interruptor de manutenção no painel da Cloudflare (grátis):
    - **URL:** `https://estudemarxismo.com.br/manutencao/`
    - **Status code:** `302` *(temporário — protege o SEO das páginas definitivas)*
 5. Salve a regra **desligada** (ou ligada enquanto o site estiver em construção). Para ligar ou desligar a qualquer momento, basta clicar no switch da regra (efeito em ~1 segundo, sem rebuild).
+
+### 3.1 Retorno automático de `/manutencao` para a raiz (pedido do dono, 18/12/2026)
+
+A página `/manutencao` é **estática**, então quando a Redirect Rule é desligada quem tinha o link salvo continuaria na tela de manutenção. Para evitar isso, [`src/pages/manutencao.astro`](../src/pages/manutencao.astro) executa um gate mínimo no carregamento (lógica pura em [`src/lib/maintenance-gate.ts`](../src/lib/maintenance-gate.ts)):
+
+- `GET https://central.estudemarxismo.com.br/api/maintenance/state` (`cache: 'no-store'`, timeout de **1,5s**) — contrato do backend `{ enabled: boolean | null, configured: boolean, error? }`, `Cache-Control: 15s`.
+- `enabled === false` ⇒ `location.replace('/')` (substitui a entrada do histórico, então o "voltar" não recoloca o visitante na página de manutenção).
+- `enabled === true` ⇒ permanece na tela.
+- **Fail-open:** HTTP de erro, timeout, falha de rede, `enabled === null` (não configurado) ou payload inesperado ⇒ permanece na página. Nunca há laço de redirecionamento, mesmo com o CMS fora do ar.
+
+Consequências operacionais:
+
+- A CSP em [`public/_headers`](../public/_headers) libera `https://central.estudemarxismo.com.br` **apenas** em `connect-src` (nenhum outro host foi ampliado). O teste `tests/unit/maintenance-gate.test.ts` trava esse contrato.
+- Em E2E o endpoint é sempre mockado (`tests/e2e/manutencao-redirect.spec.ts`), então a suíte não depende da API real nem da rede do runner.

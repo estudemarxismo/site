@@ -37,6 +37,18 @@ test('persists sepia theme across reload without FOUC', async ({ page }) => {
 test('maintenance page renders cleanly with noindex and zero critical/serious a11y violations', async ({
   page,
 }) => {
+  // A página consulta o flag público do CMS para devolver visitantes à raiz quando o
+  // site já voltou. Mockamos `enabled: true` para o teste medir a tela de manutenção
+  // de forma determinística (sem depender da API real nem da rede do runner).
+  await page.route('**/api/maintenance/state', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ enabled: true, configured: true }),
+    }),
+  );
+
   await page.goto('/manutencao');
   await expect(page.getByRole('heading', { name: 'Estamos organizando o acervo' })).toBeVisible();
   const robots = await page.locator('meta[name="robots"]').getAttribute('content');

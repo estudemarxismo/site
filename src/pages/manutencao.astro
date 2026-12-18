@@ -1,6 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandLogo from '../components/BrandLogo.astro';
+
+/**
+ * `/manutencao` é uma página estática (Cloudflare Workers Static Assets). Para não
+ * prender visitantes depois que o modo manutenção é desligado no CMS, o script abaixo
+ * consulta `GET https://central.estudemarxismo.com.br/api/maintenance/state` e, apenas
+ * quando a resposta confirma `enabled === false`, faz `location.replace('/')`
+ * (sem poluir o histórico). Erro, timeout (1,5s), `enabled === null` ou payload
+ * inesperado ⇒ fail-open: o visitante permanece nesta página — nunca há loop de
+ * redirecionamento. Regras e testes em `src/lib/maintenance-gate.ts`.
+ */
 ---
 
 <BaseLayout
@@ -27,4 +37,14 @@ import BrandLogo from '../components/BrandLogo.astro';
       Licença livre CC BY-SA 4.0 · Zero rastreadores (LGPD/GDPR)
     </div>
   </main>
+
+  <script>
+    // Gate "site já voltou?" — ver comentário no frontmatter (src/lib/maintenance-gate.ts).
+    // Roda no início do carregamento; a página é full-screen, então não há FOUC relevante.
+    import { fetchMaintenanceDecision } from '../lib/maintenance-gate';
+
+    fetchMaintenanceDecision(window.fetch.bind(window)).then((decision) => {
+      if (decision === 'redirect') window.location.replace('/');
+    });
+  </script>
 </BaseLayout>
