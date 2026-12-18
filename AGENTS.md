@@ -76,6 +76,7 @@ Todo agente atuando neste projeto **deve seguir sem exceção**:
 8. **Direitos Autorais e Segurança:**
    - **CMS Auth (`#35`):** nenhum conteúdo interno pode ser renderizado sem sessão autenticada; respostas `401` ou `403` (`USER_INACTIVE` / `USER_NOT_PROVISIONED`) devem limpar a sessão via `onAuthFailure` e redirecionar para `/login`.
    - **Conteúdo editorial:** textos integrais somente em Domínio Público ou `CC BY-SA` do MIA com atribuição completa (`fonte_nome`, `fonte_url`, `tradutores`, `transcritores_mia`, `licenca`, `revisao_direitos_autorais: true`). Obras sob copyright de terceiros entram apenas como guia autoral (`tipo: 'guia'`).
+9. **Versionamento a cada commit (Semver):** todo commit de mudança bumpa a versão (feat→minor, fix/perf/refactor→patch, breaking→major — em 0.x, minor; docs/chore/ci/test/style sem bump), no **mesmo commit** da mudança.
 
 ---
 
