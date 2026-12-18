@@ -86,7 +86,7 @@ Configurar em **GitHub → Settings → Secrets and variables → Actions**.
 
 ### 3.1 Metadados de build — versão no rodapé (`PUBLIC_APP_VERSION` / `PUBLIC_COMMIT_SHA` / `PUBLIC_BUILT_AT`)
 
-O rodapé do site exibe a **versão em produção** (`v0.1.0 · 8c11ce3 · 16/12/2026 15:34`) de forma
+O rodapé do site exibe a **versão em produção** (`v0.2.0 · 8c11ce3 · 18/12/2026 15:34`) de forma
 **discreta e zero-custo**: como o site é **estático**, os valores são injetados em **build time** e
 chegam pré-renderizados ao HTML — **nenhuma requisição é feita em runtime**.
 
@@ -96,7 +96,7 @@ step de build:
 
 | Variável (pública, `import.meta.env`) | Origem | Exemplo |
 | :--- | :--- | :--- |
-| `PUBLIC_APP_VERSION` | `node -p "require('./package.json').version"` | `0.1.0` |
+| `PUBLIC_APP_VERSION` | `node -p "require('./package.json').version"` | `0.2.0` |
 | `PUBLIC_COMMIT_SHA` | `github.event.workflow_run.head_sha` (7 primeiros) | `8c11ce3` |
 | `PUBLIC_BUILT_AT` | `date -u +%Y-%m-%dT%H:%M:%SZ` no momento do build | `2026-12-16T18:34:00Z` |
 

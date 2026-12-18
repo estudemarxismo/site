@@ -212,3 +212,28 @@ A importação em bloco/cega é **proibida**. Todo documento precisa passar por 
   - **A partir de 17/02/2027:** reavaliar `@testing-library/jest-dom 8.x` (após ≥ 90 dias + ≥ 1 patch).
   - **A partir de 04/03/2027 (≥ 90 dias do `15.0.0`):** reavaliar adoção do **Motion 15.x** caso haja patches e compatibilidade plena.
   - **Futuro (condicional):** reavaliar **TypeScript 7.x** apenas quando `@astrojs/check` e `typescript-eslint` declararem suporte oficial em `peerDependencies`.
+
+---
+
+## 11. Versionamento do Produto (semver manual por marco)
+
+> **Regra do dono (18/12/2026):** a versão do **produto** é bumpada **manualmente, por marco**, em
+> `package.json` — **nunca** por automação (CI, Dependabot ou workflow de release).
+
+- **Fonte única da verdade:** o campo `version` do `package.json` (hoje **`0.2.0`**), mantido em
+  sincronia com o `package-lock.json`. O `version` do lock acompanha o do `package.json`
+  (`npm install --package-lock-only --ignore-scripts` altera **apenas** o `version` do root — sem
+  tocar dependências; se o npm reescrever flags `peer`/`dev` alheias ao nosso diff, edite só as duas
+  linhas de `version` à mão para manter o lock limpo).
+- **Semver em `v0.y.z`** enquanto a plataforma estiver em beta (ver o topo do `CHANGELOG.md`). O
+  *bump* acontece **por marco** (conjunto de entregas relevante) — não por commit, não por PR e não
+  por tag.
+- **O rodapé identifica cada deploy:** a versão em produção aparece como
+  **`v<semver> · <sha> · <data>`** (ex.: `v0.2.0 · 8c11ce3 · 18/12/2026 15:34`). O **SHA** do commit
+  é o identificador **imutável** de cada deploy; a versão é só o rótulo humano do marco. Mecânica do
+  rodapé: `src/lib/app-version.ts` + `SiteFooter.astro` (`docs/DEPLOY.md` §3.1).
+- **Proibido bump automático:** nenhuma automação altera `version`. A tag de Release (`vX.Y.Z`,
+  cortada manualmente via `cut-release.yml`) é derivada da última tag e é **independente** do bump de
+  `package.json` — a tag **não** substitui a atualização manual da versão do produto.
+- **Sem efeito nas §2/§3/§6:** subir a versão do produto **não** autoriza subir dependências — o
+  cooldown, a pinagem exata e a stack aprovada continuam valendo integralmente.

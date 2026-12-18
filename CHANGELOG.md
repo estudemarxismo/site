@@ -31,12 +31,41 @@ plataforma estiver em beta — ver
 ### Added
 
 <!-- Novas funcionalidades. -->
+
+### Changed
+
+<!-- Mudanças em funcionalidades existentes. -->
+
+### Fixed
+
+<!-- Correções de bugs. -->
+
+### Security
+
+<!-- Correções de vulnerabilidade / endurecimento. -->
+
+---
+
+## [0.2.0] - 2026-12-18
+
+> **Marco 0.2.0** — consolida a **identidade Cinza-Papel** (títulos Archivo 900, tema padrão papel),
+> o **gate da `/manutencao`** e a revisão do **Service Worker**. A versão do produto é bumpada
+> **manualmente, por marco**, em `package.json` (semver — ver
+> [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11); o rodapé expõe
+> `v0.2.0 · <sha> · <data>`, e o **SHA** identifica cada deploy.
+
+### Added
+
+<!-- Novas funcionalidades. -->
+- **Gate de manutenção do portal — `/manutencao` volta à raiz quando o site está no ar:** a página `/manutencao` deixa de ser um beco sem saída e **redireciona para `/`** quando a manutenção está **desligada**, consultando o endpoint público `GET /api/maintenance/state` do CMS em **fail-open** (sem resposta, permanece na página). A CSP `connect-src` passa a incluir o host canônico `central.estudemarxismo.com.br` (`7a04196`).
 - **Busca Pagefind — filtros de período (ano) e tempo de leitura (`#39`, Fase 5.5):** artigos de `/estudo/` e `/analises/` passam a emitir `data-pagefind-filter` para `year` (ano de publicação) e `reading-time` (faixa `≤5` / `5-10` / `>10` min, derivada de `tempo_leitura_min` via `readingTimeBucket` em `src/lib/reading.ts`). A `SearchModal` ganhou os controles **Período** e **Tempo de leitura**, combináveis com os eixos existentes (Tipo · Categoria · Nível · Autor) e acessíveis (labels associados, teclado); o índice de fallback (`/api/search-fallback.json`) carrega `tempoMin` e o fallback aplica os dois novos filtros.
 - **PWA — cache de áudio (`/audio/*`) no Service Worker (`#43`, Fase 5.9):** o `public/sw.js` (clássico, sem dependência nova) passa a interceptar `/audio/*` com **cache-first** e **orçamento explícito**: no máximo **10 arquivos / 50 MB** (`AUDIO_MAX_ENTRIES` / `AUDIO_MAX_BYTES`), com descarte **LRU** (índice em `AUDIO_INDEX_KEY`) e suporte a **`Range`** — o download de preenchimento é sempre completo (sem `Range`) e requisições parciais recebem **`206 Partial Content`** fatiado do corpo (`Content-Range`/`Accept-Ranges`, `416` para intervalos inválidos, `503` gracioso sem rede e sem cache). `public/_headers` adiciona `/audio/* → Cache-Control: public, max-age=604800`. Novos testes: unitário de SW em `tests/unit/service-worker-audio.test.ts` (eval do `sw.js` com globais simulados — parse de `Range`, LRU e `handleAudioRequest`) e E2E offline em `tests/e2e/pwa-audio-offline.spec.ts` (`context.setOffline(true)` após carga de um fixture MP3 pequeno).
 
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **Identidade visual Cinza-Papel + títulos Archivo 900 (decisão do dono 17/12):** fundo em **Cinza-Papel `#f2f2f0`** e títulos em **Archivo 900** substituem a paleta/typografia anteriores (`4b5283e`).
+- **Tema padrão = Papel (decisão do dono 17/12):** o site abre no tema **Papel** e **ignora `prefers-color-scheme`** até o leitor escolher um tema explicitamente (a escolha salva em `localStorage` prevalece); antes o tema seguia o SO (`e25b356`).
 - **MP3 opcional — aviso gracioso no player de áudio (`#43`, Fase 5.9):** quando um `audio_url` aponta para um arquivo ausente/indisponível, o `AudioReaderPlayer` exibe um aviso acessível (`audio-recorded-error`) sugerindo a **Voz do navegador**, em vez de deixar o player quebrado — o produto segue funcional com e sem áudio no build. O fixture de áudio dos testes vive em `tests/fixtures/public/audio/` e só é servido pelo harness (`scripts/serve-dist.mjs` ganhou overlay de fixtures + MIME de áudio + `Range`), nunca indo ao `dist/` de produção.
 
 - **Glossário com fonte única + poda dos bundles de UI do Pagefind (`#42`, Fase 5.8):** `src/components/Termo.astro` passa a resolver verbetes **somente** pela content collection `glossario` (removido o fallback `src/data/glossary.ts`); os `<Termo id="…">` do conteúdo editorial já resolvem integralmente na collection — comportamento idêntico ao anterior, sem mudança de slug ou link. O teste `tests/unit/content-repository-integrity.test.ts` ganhou travas de consolidação (os 7 IDs migrados existem na collection e `src/data/glossary.ts` não existe mais). Sobre a auditoria *pagefind component-ui*: a busca é **custom** (`SearchModal` + `src/lib/search.ts`, que consome só a API de baixo nível `pagefind.js`), mas o CLI do Pagefind v1.6.0 emite **incondicionalmente** os bundles de UI prontos em `dist/pagefind/` (`pagefind-component-ui.js`/`.css`, `pagefind-ui.js`/`.css`, `pagefind-modular-ui.js`/`.css`), sem que **nada no pipeline** os referencie. Como são comprovadamente mortos (`pagefind.js` não os cita e nenhum HTML gerado faz `<link>`/`<script>` para eles), um passo pós-build `scripts/prune-pagefind-ui.mjs` os remove (~388 KB por build), com allowlist explícita e tolerante a ausência.
@@ -54,6 +83,7 @@ plataforma estiver em beta — ver
 ### Fixed
 
 <!-- Correções de bugs. -->
+- **Service Worker network-only em `/manutencao` (P0, 18/12/2026):** o SW passa a tratar `/manutencao` (e o estado do gate) em **network-only** com `no-store` e `CACHE_VERSION` `v3 → v4`. Antes o cache servia a página sem o gate e o *redirect* só funcionava após *hard reload*; agora o gate age sem recarregar (`6d420f1`).
 - **Busca morta em produção — CSP bloqueava o WASM do Pagefind (`P0`, 17/12/2026):** o `script-src` da CSP em `public/_headers` passou a incluir **`'wasm-unsafe-eval'`**. O Pagefind 1.6 compila o índice de busca como **WebAssembly** (`WebAssembly.instantiate`), que a CSP trata como *eval*; sem essa palavra-chave o navegador barrava a compilação e a busca não carregava (`Failed to load the Pagefind WASM: CompileError: … violates CSP`). O restante da CSP foi **preservado sem afrouxamento** — em particular, **não** foi adicionado `'unsafe-eval'` (vetor de XSS, desnecessário para WASM). Regressão travada por novo caso em `tests/unit/infra-config.test.ts` (garante `'wasm-unsafe-eval'` presente e `'unsafe-eval'` ausente). Documentação: `docs/DEPLOY.md` §8.1 e `docs/GUIA_WEBMASTER.md` §6.1.
 
 ### Security
