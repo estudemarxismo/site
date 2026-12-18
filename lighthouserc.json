@@ -9,7 +9,7 @@
         "http://127.0.0.1:4322/analises/",
         "http://127.0.0.1:4322/glossario/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",
         "throttlingMethod": "simulate",

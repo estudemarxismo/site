@@ -230,9 +230,13 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 4) Lighthouse — orçamento de performance/acessibilidade (mobile, throttled).
-  #    numberOfRuns reduzido para 1 no CI (ver lighthouserc.json): os thresholds
-  #    de assert permanecem inalterados, só o nº de amostras cai — cada URL é
-  #    medida uma vez em vez de três (economia ~2,5 min sem afrouxar o gate).
+  #    numberOfRuns mantido em 3 (mediana de 3 amostras por URL, ver
+  #    lighthouserc.json): testamos `numberOfRuns: 1` e o gate ficou INSTÁVEL —
+  #    sem a mediana, uma única amostra ruidosa reprovou thresholds estáveis
+  #    (ex.: TBT 1934 ms vs. limite de 200 ms). Como o Lighthouse agora roda em
+  #    PARALELO com o E2E (~3,9 min), manter as 3 amostras (~3,7 min) não entra
+  #    no caminho crítico e preserva a confiabilidade do gate. Thresholds
+  #    inalterados.
   # ---------------------------------------------------------------------------
   lighthouse:
     name: Lighthouse CI (mobile)
