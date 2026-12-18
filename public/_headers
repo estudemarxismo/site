@@ -19,6 +19,17 @@
   Cache-Control: public, max-age=604800
   Accept-Ranges: bytes
 
+# Rotas sensíveis a ESTADO EM RUNTIME: o HTML decide no cliente (ex.: /manutencao
+# redireciona para / quando a manutenção já foi desligada), então NUNCA pode ser
+# cacheado — nem pelo navegador, nem por CDN/edge, nem pelo Service Worker
+# (public/sw.js). Ao criar outra rota desse tipo, repita este par de regras e a
+# entrada em RUNTIME_STATE_ROUTE_RE (ver docs/DEPLOY.md §7).
+/manutencao
+  Cache-Control: no-store
+
+/manutencao/*
+  Cache-Control: no-store
+
 /sw.js
   Cache-Control: no-cache, must-revalidate
 

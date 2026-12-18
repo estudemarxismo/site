@@ -142,7 +142,8 @@ Além do fluxo editorial, o webmaster usa o painel para editar a **estrutura do 
 - `src/i18n/ui.ts` armazena os textos traduzíveis da interface (`useTranslations(locale)`).
 
 ### 6.4. Service Worker & Cache Offline (`PWA`)
-- Arquivo em `public/sw.js`. Sempre que mudar a lógica de cache ou os recursos pré-cacheados em `PRECACHE_URLS`, incremente `CACHE_VERSION` (ex.: `'v2'` → `'v3'`) para forçar renovação nos navegadores dos leitores.
+- Arquivo em `public/sw.js`. Sempre que mudar a lógica de cache ou os recursos pré-cacheados em `CORE_PRECACHE`, incremente `CACHE_VERSION` (ex.: `'v3'` → `'v4'`) para forçar renovação nos navegadores dos leitores.
+- **Rotas sensíveis a estado em runtime nunca são cacheadas.** `/manutencao` decide no cliente se o visitante volta para `/`, então o SW a trata como *network-only* (`RUNTIME_STATE_ROUTE_RE`) e `public/_headers` envia `Cache-Control: no-store` para `/manutencao` e `/manutencao/*`. Ao criar outra rota desse tipo, repita o padrão (SW + `_headers` + bump de `CACHE_VERSION` + teste) — ver [`DEPLOY.md` §7.1](./DEPLOY.md#71-rotas-sensíveis-a-estado-em-runtime-manutencao--regra-permanente).
 
 ---
 

@@ -27,6 +27,36 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(headers).toContain('Cache-Control: public, max-age=31536000, immutable');
   });
 
+  it('nunca permite cache de rotas sensíveis a estado em runtime (/manutencao)', () => {
+    const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf-8');
+    const rules = headers
+      .split(/\r?\n/)
+      .reduce<Array<{ pattern: string; headers: Record<string, string> }>>((acc, rawLine) => {
+        const line = rawLine.replace(/\s+$/, '');
+        if (!line.trim() || line.trimStart().startsWith('#')) return acc;
+        if (/^\s/.test(line)) {
+          const idx = line.indexOf(':');
+          if (idx > -1 && acc.length) {
+            acc[acc.length - 1].headers[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+          }
+          return acc;
+        }
+        acc.push({ pattern: line.trim(), headers: {} });
+        return acc;
+      }, []);
+
+    // `_headers` casa por caminho exato; cobrimos a rota com e sem barra final.
+    for (const pattern of ['/manutencao', '/manutencao/*']) {
+      const rule = rules.find((r) => r.pattern === pattern);
+      expect(rule, `regra ${pattern} ausente em public/_headers`).toBeDefined();
+      expect(rule!.headers['Cache-Control']).toBe('no-store');
+    }
+
+    // As rotas estáticas imutáveis continuam com cache longo (sem regressão).
+    const astro = rules.find((r) => r.pattern === '/_astro/*');
+    expect(astro!.headers['Cache-Control']).toBe('public, max-age=31536000, immutable');
+  });
+
   it('libera WASM do Pagefind na CSP sem afrouxar o script-src (P0 busca)', () => {
     const headers = fs.readFileSync(path.resolve('public/_headers'), 'utf-8');
     const cspLine = headers

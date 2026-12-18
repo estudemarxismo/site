@@ -68,5 +68,17 @@ A página `/manutencao` é **estática**, então quando a Redirect Rule é desli
 
 Consequências operacionais:
 
+- **Nunca cacheada em nenhuma camada (regra permanente).** Como a página decide no cliente, uma
+  cópia antiga prenderia o visitante numa manutenção já desligada — foi o bug de 18/12/2026
+  (redirecionava só com `Ctrl+Shift+R`, porque só o hard reload contornava o Service Worker).
+  O Service Worker (`public/sw.js`, `RUNTIME_STATE_ROUTE_RE`) trata `/manutencao` como
+  **network-only** (nunca lê nem grava no cache; sem rede entrega `/offline/`) e o
+  [`public/_headers`](../public/_headers) envia `Cache-Control: no-store` para `/manutencao` e
+  `/manutencao/*`. O `CACHE_VERSION` do SW foi bumpado (`v3` → `v4`) para descartar caches antigos
+  que ainda tivessem a página sem o gate. **Ao criar outra rota sensível a estado em runtime,
+  repita o padrão** (ver [`DEPLOY.md` §7.1](./DEPLOY.md)).
+- A pintura da página só é liberada quando o gate decide (`data-maintenance-gate="pending"` +
+  script inline no `<head>`; teto de segurança de 2,5s), então não há *flash* da tela de
+  manutenção para quem já deveria estar na raiz.
 - A CSP em [`public/_headers`](../public/_headers) libera `https://central.estudemarxismo.com.br` **apenas** em `connect-src` (nenhum outro host foi ampliado). O teste `tests/unit/maintenance-gate.test.ts` trava esse contrato.
-- Em E2E o endpoint é sempre mockado (`tests/e2e/manutencao-redirect.spec.ts`), então a suíte não depende da API real nem da rede do runner.
+- Em E2E o endpoint é sempre mockado (`tests/e2e/manutencao-redirect.spec.ts`), então a suíte não depende da API real nem da rede do runner. O mesmo arquivo cobre o bypass do Service Worker (cópia velha envenenada no cache + visita normal ⇒ redireciona).

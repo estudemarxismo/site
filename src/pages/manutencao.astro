@@ -19,6 +19,25 @@ import BrandLogo from '../components/BrandLogo.astro';
 >
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
+    <!--
+      Nada é pintado antes do gate decidir: quem já deveria estar na raiz não vê a
+      tela de manutenção "piscar" antes do redirecionamento. O atributo é armado por
+      script inline bloqueante (no <head>) e liberado pelo módulo abaixo — ou pelo
+      teto de segurança, caso o módulo não carregue (JS antigo/bloqueado). Sem JS o
+      atributo nunca é armado, então a página aparece normalmente.
+    -->
+    <style is:inline>
+      html[data-maintenance-gate='pending'] body {
+        visibility: hidden;
+      }
+    </style>
+    <script is:inline>
+      document.documentElement.setAttribute('data-maintenance-gate', 'pending');
+      // Teto do fetch do gate (1,5s) + folga para o chunk do módulo chegar.
+      window.setTimeout(() => {
+        document.documentElement.setAttribute('data-maintenance-gate', 'ready');
+      }, 2500);
+    </script>
   </Fragment>
 
   <main class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-20">
@@ -40,11 +59,20 @@ import BrandLogo from '../components/BrandLogo.astro';
 
   <script>
     // Gate "site já voltou?" — ver comentário no frontmatter (src/lib/maintenance-gate.ts).
-    // Roda no início do carregamento; a página é full-screen, então não há FOUC relevante.
+    // Roda assim que o módulo carrega; a página fica oculta (`data-maintenance-gate`)
+    // até esta decisão, então nunca há flash da tela de manutenção para quem já
+    // deveria estar na raiz.
     import { fetchMaintenanceDecision } from '../lib/maintenance-gate';
 
+    const releaseGate = () =>
+      document.documentElement.setAttribute('data-maintenance-gate', 'ready');
+
     fetchMaintenanceDecision(window.fetch.bind(window)).then((decision) => {
-      if (decision === 'redirect') window.location.replace('/');
+      if (decision === 'redirect') {
+        window.location.replace('/');
+        return;
+      }
+      releaseGate();
     });
   </script>
 </BaseLayout>

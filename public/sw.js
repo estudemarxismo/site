@@ -3,9 +3,11 @@
  * - Stale-while-revalidate para páginas HTML visitadas (leitura offline no celular/transporte)
  * - Fallback editorial /offline/ quando sem rede em rota ainda não visitada
  * - Áudio (/audio/*): cache-first com orçamento limitado (LRU) e suporte a Range (MP3 offline)
+ * - Rotas sensíveis a ESTADO EM RUNTIME (/manutencao): NUNCA cacheadas — network-only
+ *   (ver RUNTIME_STATE_ROUTE_RE e docs/DEPLOY.md §7.1)
  */
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const ASSETS_CACHE = `estudemarxismo-assets-${CACHE_VERSION}`;
 const PAGES_CACHE = `estudemarxismo-pages-${CACHE_VERSION}`;
 const AUDIO_CACHE = `estudemarxismo-audio-${CACHE_VERSION}`;
@@ -23,6 +25,23 @@ const CORE_PRECACHE = ['/', OFFLINE_URL, '/manifest.webmanifest', '/favicon.svg'
 
 const IMMUTABLE_ASSET_RE =
   /^\/(_astro|fonts|brand|icons|pagefind)\/|^\/(favicon\.svg|manifest\.webmanifest)$/;
+
+/**
+ * Rotas sensíveis a ESTADO EM RUNTIME: o conteúdo estático delas só decide o que
+ * fazer depois de consultar o CMS (ex.: `/manutencao` redireciona para `/` quando a
+ * manutenção já foi desligada). Servir a cópia do cache prenderia o visitante numa
+ * tela obsoleta — o bug relatado pelo dono em 18/12/2026 ("só redireciona com
+ * Ctrl+Shift+R"). Por isso estas rotas são 100% **network-only** no Service Worker
+ * e levam `Cache-Control: no-store` em `public/_headers`.
+ *
+ * Ao adicionar uma nova rota desse tipo, inclua-a aqui E no `_headers` (ver
+ * docs/DEPLOY.md §7.1).
+ */
+const RUNTIME_STATE_ROUTE_RE = /^\/manutencao(?:\/|$)/;
+
+function isRuntimeStateRoute(pathname) {
+  return RUNTIME_STATE_ROUTE_RE.test(pathname);
+}
 
 const AUDIO_MIME_BY_EXT = {
   mp3: 'audio/mpeg',
@@ -89,6 +108,7 @@ self.addEventListener('activate', (event) => {
           }),
         ),
       )
+      .then(() => purgeRuntimeStateRoutes())
       .then(() => self.clients.claim()),
   );
 });
@@ -313,7 +333,72 @@ async function handleAudioRequest(request) {
   }
 }
 
+/**
+ * Fallback editorial quando não há rede e a rota não está no cache: a página
+ * `/offline/` (precacheada) ou, em último caso, o HTML inline equivalente.
+ */
+async function offlineFallbackResponse() {
+  try {
+    const cache = await caches.open(PAGES_CACHE);
+    const offlineFallback = await cache.match(OFFLINE_URL, {
+      ignoreSearch: true,
+      ignoreVary: true,
+    });
+    if (offlineFallback) return offlineFallback;
+  } catch {
+    // Cache indisponível (ex.: contexto restrito) ⇒ HTML inline abaixo.
+  }
+
+  return new Response(INLINE_OFFLINE_HTML, {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+/**
+ * Rotas sensíveis a estado em runtime (`/manutencao`): **network-only**.
+ *
+ * - Sempre busca na rede com `cache: 'no-store'` (nem o cache HTTP do navegador
+ *   pode devolver uma versão anterior da página).
+ * - Nunca lê nem grava no cache do SW: a versão antiga da tela de manutenção
+ *   jamais volta a ser servida (era exatamente o bug: `Ctrl+Shift+R` funcionava
+ *   porque só ele contornava o Service Worker).
+ * - Sem rede, entrega o fallback `/offline/` — nunca a cópia cacheada da rota.
+ */
+async function fetchRuntimeStateRoute(request) {
+  try {
+    return await fetch(request, { cache: 'no-store' });
+  } catch {
+    return offlineFallbackResponse();
+  }
+}
+
+/**
+ * Descarta qualquer cópia de rota sensível a estado que uma versão anterior do SW
+ * tenha guardado no cache de páginas (defesa em profundidade: o bump de
+ * `CACHE_VERSION` já descarta os caches antigos por inteiro).
+ */
+async function purgeRuntimeStateRoutes() {
+  try {
+    const cache = await caches.open(PAGES_CACHE);
+    await Promise.all(
+      ['/manutencao', '/manutencao/', `${self.location.origin}/manutencao/`].map((key) =>
+        cache.delete(key, { ignoreVary: true }),
+      ),
+    );
+  } catch {
+    // Sem cache disponível: nada a purgar.
+  }
+}
+
 async function staleWhileRevalidatePage(request, isHtmlRequest) {
+  // Rede de segurança (nunca deve acontecer: o listener de fetch desvia as rotas
+  // sensíveis a estado antes de chegar aqui). Se chegar, não toca no cache.
+  if (isRuntimeStateRoute(new URL(request.url).pathname)) {
+    return fetchRuntimeStateRoute(request);
+  }
+
   const cache = await caches.open(PAGES_CACHE);
   const cached = await cache.match(request, { ignoreVary: true });
 
@@ -336,17 +421,7 @@ async function staleWhileRevalidatePage(request, isHtmlRequest) {
   }
 
   if (isHtmlRequest) {
-    const offlineFallback = await cache.match(OFFLINE_URL, {
-      ignoreSearch: true,
-      ignoreVary: true,
-    });
-    if (offlineFallback) return offlineFallback;
-
-    return new Response(INLINE_OFFLINE_HTML, {
-      status: 503,
-      statusText: 'Service Unavailable',
-      headers: { 'Content-Type': 'text/html; charset=utf-8' },
-    });
+    return offlineFallbackResponse();
   }
 
   return new Response('Sem conexão.', {
@@ -363,6 +438,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
+
+  // Rotas sensíveis a estado em runtime: network-only, nunca cache-first.
+  if (isRuntimeStateRoute(url.pathname)) {
+    event.respondWith(fetchRuntimeStateRoute(request));
+    return;
+  }
 
   if (url.pathname.startsWith('/audio/')) {
     event.respondWith(handleAudioRequest(request));
@@ -398,4 +479,17 @@ self.__estudeAudioSw = {
   buildAudioResponse,
   trimAudioIndex,
   handleAudioRequest,
+};
+
+// Ganchos das rotas sensíveis a estado em runtime (`/manutencao`).
+self.__estudeRuntimeStateSw = {
+  CACHE_VERSION,
+  PAGES_CACHE,
+  OFFLINE_URL,
+  CORE_PRECACHE,
+  RUNTIME_STATE_ROUTE_RE,
+  isRuntimeStateRoute,
+  fetchRuntimeStateRoute,
+  purgeRuntimeStateRoutes,
+  staleWhileRevalidatePage,
 };

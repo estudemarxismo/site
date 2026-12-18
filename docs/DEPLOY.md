@@ -352,13 +352,44 @@ npx --yes @lhci/cli@0.15.x autorun     # sobe serve-dist (4322), roda 3× por UR
 
 O Service Worker `public/sw.js` (clássico, **sem dependência nova** — nenhum Workbox) é registrado
 por `BaseLayout.astro` com escopo `/`. Ele mantém três caches, versionados por `CACHE_VERSION`
-(atualmente `v3`); ao ativar, caches de versões anteriores são descartados:
+(atualmente `v4`); ao ativar, caches de versões anteriores são descartados:
 
 | Cache | Escopo | Estratégia |
 | :-- | :-- | :-- |
-| `estudemarxismo-pages-v3` | HTML de rotas visitadas + `/offline/` | *stale-while-revalidate* com fallback editorial `/offline/` |
-| `estudemarxismo-assets-v3` | `/_astro/*`, `/fonts/*`, `/brand/*`, `/icons/*`, `/pagefind/*`, `favicon.svg`, `manifest.webmanifest` | *cache-first* (assets imutáveis) |
-| `estudemarxismo-audio-v3` | `/audio/*` (episódios MP3/Opus **opcionais**) | *cache-first* com orçamento (LRU) + suporte a `Range` |
+| `estudemarxismo-pages-v4` | HTML de rotas visitadas + `/offline/` | *stale-while-revalidate* com fallback editorial `/offline/` |
+| `estudemarxismo-assets-v4` | `/_astro/*`, `/fonts/*`, `/brand/*`, `/icons/*`, `/pagefind/*`, `favicon.svg`, `manifest.webmanifest` | *cache-first* (assets imutáveis) |
+| `estudemarxismo-audio-v4` | `/audio/*` (episódios MP3/Opus **opcionais**) | *cache-first* com orçamento (LRU) + suporte a `Range` |
+| *(nenhum)* | `/manutencao` (e subrotas) | **network-only** — nunca lida nem gravada no cache |
+
+### 7.1 Rotas sensíveis a estado em runtime (`/manutencao`) — regra permanente
+
+`/manutencao` é uma página **estática** cujo conteúdo decide, no cliente, se o visitante deve
+voltar para `/` (gate em [`src/lib/maintenance-gate.ts`](../src/lib/maintenance-gate.ts), ver
+[`DEPLOY_CLOUDFLARE.md` §3.1](./DEPLOY_CLOUDFLARE.md)). Se o Service Worker — ou qualquer cache
+intermediário — devolvesse uma cópia antiga da página, o visitante ficaria preso numa tela de
+manutenção já desligada; foi exatamente o bug relatado pelo dono em **18/12/2026** (o
+redirecionamento só acontecia com `Ctrl+Shift+R`, porque só o hard reload contornava o SW).
+
+Regra: **rota sensível a estado em runtime nunca é cacheada**, em nenhuma camada:
+
+| Camada | Como |
+| :-- | :-- |
+| Service Worker | `RUNTIME_STATE_ROUTE_RE` em `public/sw.js` ⇒ *network-only* (`fetch(..., { cache: 'no-store' })`), nunca `cache.put`; sem rede, entrega `/offline/` (jamais a cópia velha). O `activate` ainda purga cópias legadas. |
+| HTTP / edge | `public/_headers` ⇒ `/manutencao` e `/manutencao/*` com `Cache-Control: no-store`. |
+| Bump de versão | `CACHE_VERSION` foi de `v3` → `v4`: caches antigos (que continham a página sem gate) são descartados no `activate`. |
+| Renderização | `src/pages/manutencao.astro` arma `data-maintenance-gate="pending"` (script inline no `<head>` + CSS) e só libera a pintura quando o gate decide — sem *flash* da tela de manutenção para quem já deveria estar na raiz. |
+
+**Ao adicionar uma nova rota desse tipo**, repita os quatro passos: inclua o caminho em
+`RUNTIME_STATE_ROUTE_RE` (`public/sw.js`), adicione o par de regras `no-store` em
+`public/_headers`, bump `CACHE_VERSION` e cubra com teste
+(`tests/unit/service-worker-maintenance.test.ts`, `tests/e2e/manutencao-redirect.spec.ts`).
+
+**Transição de quem já tem o SW antigo instalado:** o novo `sw.js` chama `skipWaiting()` +
+`clients.claim()`, então assume o controle no primeiro carregamento após o deploy e o `activate`
+descarta os caches `v3` inteiros (com a página de manutenção sem gate que estivesse lá). O pior
+caso residual é o visitante que cai em `/manutencao/` *exatamente* durante essa primeira
+navegação, ainda atendida pelo SW antigo — o próximo carregamento já usa a versão nova (a rota
+deixou de ser cacheável, então não volta a acontecer).
 
 **Cache de áudio (`/audio/*`) — limites explícitos e LRU:**
 

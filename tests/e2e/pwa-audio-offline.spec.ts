@@ -1,7 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
 
 const FIXTURE = '/audio/fixture-silence.mp3';
-const AUDIO_CACHE = 'estudemarxismo-audio-v3';
+
+// Lê a versão do cache direto de `public/sw.js` (copiado para `dist/` no build):
+// um bump de `CACHE_VERSION` no SW não deve quebrar este teste.
+const SW_SOURCE = fs.readFileSync(path.resolve('public/sw.js'), 'utf-8');
+const CACHE_VERSION = /const CACHE_VERSION = '([^']+)'/.exec(SW_SOURCE)?.[1];
+if (!CACHE_VERSION) throw new Error('CACHE_VERSION não encontrada em public/sw.js');
+const AUDIO_CACHE = `estudemarxismo-audio-${CACHE_VERSION}`;
 
 /**
  * Prova de que o Service Worker cacheia `/audio/*` e serve o episódio (MP3 opcional)
