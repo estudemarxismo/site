@@ -12,31 +12,44 @@ concurrency:
   cancel-in-progress: true
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Estratégia de runtime (objetivo: PR ≤ 6 min, main pós-merge ≤ 5 min)
+# Estratégia de runtime (objetivo: PR ≤ 6 min, main pós-merge ≤ 5 min; PR de
+# CONTEÚDO publica em minutos, não dezenas).
 #
-# Antes: um único job sequencial "Audit, Lint, Check, Unit, Build & E2E" levava
-# ~11 min no PR e ~9 min na main, porque E2E (~5,3 min) e Lighthouse (~3,7 min)
-# rodavam em série. Agora os jobs independentes rodam em PARALELO e o E2E é
-# fracionado em shards — a parede de tempo passa a ser o job mais lento, não a
-# soma de todos.
+# 1) Paralelismo (PR <=6min / main <=5min): antes havia um único job sequencial
+#    "Audit, Lint, Check, Unit, Build & E2E" (~11 min no PR / ~9 min na main),
+#    porque E2E (~5,3 min) e Lighthouse (~3,7 min) rodavam em série. Agora os
+#    jobs independentes rodam em PARALELO e o E2E é fracionado em shards — a
+#    parede de tempo passa a ser o job mais lento, não a soma de todos.
 #
-# Dedup PR→main (squash): num squash-merge em que o PR estava atualizado com a
-# base, a árvore do commit resultante na main é IDÊNTICA à do head do PR — que
-# já passou pela suíte integral no evento `pull_request`. Reexecutar a suíte
-# inteira na main é trabalho redundante. O job `scope` detecta esse caso por
-# igualdade de TREE (não por mensagem) e verifica via API que o CI já passou no
-# SHA exato do head; só então a main roda o subconjunto essencial ao gate de
-# deploy (build + smoke E2E). Trade-off documentado: se o merge não for um
-# squash de árvore idêntica (merge commit, rebase, push direto, árvore diferente
-# ou CI ausente no head), o `scope` cai no modo SEGURO e a main roda a suíte
-# integral — nunca se pula cobertura sem prova de árvore idêntica. Fail-safe: em
-# qualquer erro do `scope`, `full=true` (roda tudo).
+# 2) Dedup PR→main (squash): num squash-merge em que o PR estava atualizado com a
+#    base, a árvore do commit resultante na main é IDÊNTICA à do head do PR — que
+#    já passou pela suíte integral no evento `pull_request`. Reexecutar a suíte
+#    inteira na main é trabalho redundante. O job `scope` detecta esse caso por
+#    igualdade de TREE (não por mensagem) e verifica via API que o CI já passou no
+#    SHA exato do head; só então a main roda o subconjunto essencial (build +
+#    smoke E2E; ver item 3 para conteúdo). Trade-off documentado: se o merge não
+#    for um squash de árvore idêntica (merge commit, rebase, push direto, árvore
+#    diferente ou CI ausente no head), o `scope` cai no modo SEGURO e a main roda
+#    a suíte integral — nunca se pula cobertura sem prova de árvore idêntica.
+#    Fail-safe: em qualquer erro do `scope`, full=true (roda tudo).
+#
+# 3) Fast-path de CONTEÚDO (content-only): mudanças apenas em `src/content/**`
+#    (conteúdo editorial) ou `public/media/**` (mídia publicada pelo CMS — ver
+#    `SITE_MEDIA_PUBLIC_DIR` em media-publish.ts do CMS) NÃO podem quebrar código,
+#    então a suíte de código (audit/lint/unit/E2E/Lighthouse) é dispensada. O que
+#    permanece — e é o gate real — é a VALIDAÇÃO DO SCHEMA DE CONTEÚDO, que roda
+#    no `astro check` + `astro build` (job `content`): conteúdo inválido (campo
+#    fora do schema Zod) continua REPROVANDO o PR e a main. PR de CÓDIGO segue
+#    com a suíte completa. A detecção é conservadora: qualquer arquivo que não
+#    seja de conteúdo (ou qualquer erro na classificação) rebaixa para "código" e
+#    roda a suíte integral.
 # ─────────────────────────────────────────────────────────────────────────────
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1) Escopo do gate — decide se a suíte é integral ou reduzida (dedup squash).
-  #    Roda SEMPRE, para que os jobs dependentes nunca sejam "skipped" em cascata.
+  # 1) Escopo do gate — decide se a suíte é integral, content-only (fast-path) ou
+  #    reduzida (dedup squash). Roda SEMPRE, para que os jobs dependentes nunca
+  #    sejam "skipped" em cascata.
   # ---------------------------------------------------------------------------
   scope:
     name: Escopo do gate
@@ -48,9 +61,10 @@ jobs:
       actions: read
     outputs:
       full: ${{ steps.decide.outputs.full }}
+      content_only: ${{ steps.decide.outputs.content_only }}
       reason: ${{ steps.decide.outputs.reason }}
     steps:
-      - name: Decidir escopo (PR integral / main dedup-squash)
+      - name: Decidir escopo (PR integral / content-only / main dedup-squash)
         id: decide
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,14 +72,44 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
           EVENT: ${{ github.event_name }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.before }}
         run: |
           set -uo pipefail
           # Padrão fail-safe: na dúvida, roda a suíte integral.
           full="true"
+          content_only="false"
           reason="padrão — suíte integral"
 
+          # Caminho de conteúdo: conteúdo editorial (src/content/**) e mídia
+          # publicada pelo CMS (public/media/**, ver SITE_MEDIA_PUBLIC_DIR no CMS).
+          CONTENT_RE='^(src/content/|public/media/)'
+
+          # Classifica uma lista de caminhos (um por linha) como "content" (há ao
+          # menos um e TODOS são de conteúdo) ou "code" (qualquer outro / vazio).
+          # Lê o stdin UMA vez (o primeiro grep consumiria o pipe se lesse direto).
+          classify() {
+            local input total non
+            input="$(cat)"
+            total="$(printf '%s\n' "$input" | grep -c . || true)"
+            non="$(printf '%s\n' "$input" | grep -vE "$CONTENT_RE" | grep -c . || true)"
+            if [ "${total:-0}" -gt 0 ] && [ "${non:-0}" -eq 0 ]; then
+              echo content
+            else
+              echo code
+            fi
+          }
+
           if [ "$EVENT" = "pull_request" ]; then
-            reason="PR — suíte integral"
+            files="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+                       --paginate --jq '.[].filename' 2>/dev/null || echo '')"
+            if [ "$(printf '%s\n' "$files" | classify)" = "content" ]; then
+              content_only="true"
+              full="false"
+              reason="PR content-only — Astro check + build (sem audit/lint/unit/E2E/Lighthouse)"
+            else
+              reason="PR com código — suíte integral"
+            fi
           else
             subject="$(printf '%s\n' "${COMMIT_MSG:-}" | head -n1)"
             # Só tenta dedup se o commit parece um squash-merge: sujeito "... (#N)".
@@ -86,8 +130,23 @@ jobs:
                        --status completed --json conclusion \
                        --jq '[.[] | select(.conclusion == "success")] | length' 2>/dev/null || echo 0)"
                 if [ "${ok:-0}" -ge 1 ]; then
+                  # A suíte integral já foi provada no head do PR: a main não a
+                  # repete. Distingue content-only (build basta) do resto (build +
+                  # smoke E2E), sempre com o gate de schema preservado no build.
                   full="false"
-                  reason="squash de árvore idêntica (#${pr_num}); CI verde no head ${pr_sha:0:7} — build + smoke"
+                  changed="$(gh api "repos/${REPO}/compare/${BASE_SHA}...${HEAD_SHA}" \
+                              --jq '.files[].filename' 2>/dev/null || echo '')"
+                  changed_count="$(printf '%s\n' "$changed" | grep -c . || true)"
+                  if [ "${changed_count:-0}" -ge 300 ]; then
+                    # A compare API trunca em 300 arquivos — não classificamos com
+                    # dado parcial; segue com build + smoke (fail-safe).
+                    reason="squash de árvore idêntica (#${pr_num}); compare truncado — build + smoke"
+                  elif [ "$(printf '%s\n' "$changed" | classify)" = "content" ]; then
+                    content_only="true"
+                    reason="squash content-only de árvore idêntica (#${pr_num}); CI verde no head ${pr_sha:0:7} — build"
+                  else
+                    reason="squash de árvore idêntica (#${pr_num}); CI verde no head ${pr_sha:0:7} — build + smoke"
+                  fi
                 else
                   reason="sem CI verde no head do PR #${pr_num} — suíte integral"
                 fi
@@ -96,11 +155,56 @@ jobs:
           fi
 
           echo "full=${full}" >> "$GITHUB_OUTPUT"
+          echo "content_only=${content_only}" >> "$GITHUB_OUTPUT"
           echo "reason=${reason}" >> "$GITHUB_OUTPUT"
-          echo "::notice::Escopo do gate: full=${full} (${reason})"
+          echo "::notice::Escopo do gate: full=${full} content_only=${content_only} (${reason})"
 
   # ---------------------------------------------------------------------------
-  # 2) Qualidade & Segurança — guards, auditoria, lint, type-check e unitários.
+  # 2) Fast-path de conteúdo — roda SÓ quando o change-set é content-only
+  #    (src/content/** ou public/media/**). No PR roda o gate que de fato
+  #    importa para conteúdo: validação do schema (Astro Check) + build estático
+  #    (o Astro valida o frontmatter contra o Zod no build). Na main (dedup
+  #    content-only) roda só o build — o check já foi provado no PR. NÃO roda
+  #    audit/lint/unit/E2E/Lighthouse — nenhum deles protege contra conteúdo
+  #    inválido, e todos são redundantes para uma mudança que não toca código.
+  # ---------------------------------------------------------------------------
+  content:
+    name: Content-only (Astro check + build)
+    needs: scope
+    if: needs.scope.outputs.content_only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js LTS (.node-version)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies (npm ci)
+        run: npm ci
+
+      # Astro Check é redundante na main: o PR content-only já provou o check e
+      # o schema é revalidado no build. Na main (dedup content-only) basta o
+      # build — alinhado ao objetivo "build + deploy".
+      - name: Type-check (Astro Check — valida schemas de conteúdo)
+        if: github.event_name == 'pull_request'
+        run: npx astro check
+
+      - name: Production static build (Astro 7.4) — gate do schema de conteúdo
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 3) Qualidade & Segurança — guards, auditoria, lint, type-check e unitários.
+  #    Só roda na suíte integral (código).
   # ---------------------------------------------------------------------------
   quality:
     name: Qualidade & Segurança
@@ -186,7 +290,7 @@ jobs:
         run: npm test
 
   # ---------------------------------------------------------------------------
-  # 3) E2E & Acessibilidade — Playwright + axe-core, fracionado em shards.
+  # 4) E2E & Acessibilidade — Playwright + axe-core, fracionado em shards.
   #    Cada shard faz o próprio build (o build estático é rápido) e serve `dist/`
   #    com o mesmo harness de produção, evitando acoplamento a um job de build.
   # ---------------------------------------------------------------------------
@@ -229,14 +333,14 @@ jobs:
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
 
   # ---------------------------------------------------------------------------
-  # 4) Lighthouse — orçamento de performance/acessibilidade (mobile, throttled).
+  # 5) Lighthouse — orçamento de performance/acessibilidade (mobile, throttled).
   #    numberOfRuns mantido em 3 (mediana de 3 amostras por URL, ver
   #    lighthouserc.json): testamos `numberOfRuns: 1` e o gate ficou INSTÁVEL —
   #    sem a mediana, uma única amostra ruidosa reprovou thresholds estáveis
   #    (ex.: TBT 1934 ms vs. limite de 200 ms). Como o Lighthouse agora roda em
   #    PARALELO com o E2E (~3,9 min), manter as 3 amostras (~3,7 min) não entra
   #    no caminho crítico e preserva a confiabilidade do gate. Thresholds
-  #    inalterados.
+  #    inalterados. Só roda na suíte integral (código).
   # ---------------------------------------------------------------------------
   lighthouse:
     name: Lighthouse CI (mobile)
@@ -269,15 +373,14 @@ jobs:
         run: npx --yes @lhci/cli@0.15.x autorun
 
   # ---------------------------------------------------------------------------
-  # 5) Smoke pós-merge (dedup squash) — gate mínimo de deploy quando a árvore da
-  #    main já é idêntica à de um PR validado: build + smoke E2E apenas. Este job
-  #    NÃO substitui o E2E integral no PR; ele só existe porque o código já foi
-  #    validado no run do próprio PR (ver comentário do topo do arquivo).
+  # 6) Smoke pós-merge (dedup squash, SEM conteúdo). Gate mínimo de deploy quando
+  #    a árvore da main já é idêntica à de um PR validado: build + smoke E2E. NÃO
+  #    roda quando o change-set é content-only (aí o gate é o job `content`).
   # ---------------------------------------------------------------------------
   smoke:
     name: Smoke pós-merge (dedup squash)
     needs: scope
-    if: needs.scope.outputs.full != 'true'
+    if: needs.scope.outputs.full != 'true' && needs.scope.outputs.content_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
