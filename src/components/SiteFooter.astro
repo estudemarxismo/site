@@ -2,6 +2,7 @@
 import BrandLogo from './BrandLogo.astro';
 import { InstallPwaButton } from './islands/InstallPwaButton';
 import { getAppVersion } from '../lib/app-version';
+import { FOOTER_GROUPS, FOOTER_LICENSE_LINKS, FOOTER_TEXTS } from '../data/footer';
 
 const year = new Date().getFullYear();
 const appVersion = getAppVersion(import.meta.env);
@@ -10,32 +11,10 @@ const suggestHref = `https://github.com/estudemarxismo/site/issues/new?title=${e
   `Sugestão editorial (${currentPath})`,
 )}`;
 
-const groups = [
-  {
-    title: 'Estudar',
-    links: [
-      { label: 'Início', href: '/' },
-      { label: 'Acervo de textos', href: '/textos/' },
-      { label: 'Guias, dossiês e perfis', href: '/analises/' },
-      { label: 'Trilhas de estudo', href: '/trilhas/' },
-      { label: 'Glossário crítico', href: '/glossario/' },
-      { label: 'Linha do Tempo', href: '/linha-do-tempo/' },
-      { label: 'Mapa do Conhecimento', href: '/mapa-do-conhecimento/' },
-    ],
-  },
-  {
-    title: 'Projeto',
-    links: [
-      { label: 'Sobre', href: '/sobre/' },
-      { label: 'Apoie', href: '/apoie/' },
-      { label: 'Guia do estudante', href: '/estudantes/' },
-      { label: 'Perguntas frequentes (FAQ)', href: '/estudantes/faq/' },
-      { label: 'Acessibilidade', href: '/acessibilidade/' },
-      { label: 'Privacidade', href: '/privacidade/' },
-      { label: 'Feed RSS', href: '/rss.xml' },
-    ],
-  },
-];
+// Colunas/links e textos vêm de `src/data/footer.ts` (issue #13 — editor de
+// Rodapé no CMS). O botão de instalação do PWA acompanha o ÚLTIMO grupo.
+const groups = FOOTER_GROUPS;
+const lastGroupIndex = groups.length - 1;
 ---
 
 <footer class="mt-24 border-t border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)]">
@@ -43,13 +22,12 @@ const groups = [
     <div class="max-w-md">
       <a href="/" aria-label="Estude Marxismo — Início"><BrandLogo variant="horizontal" /></a>
       <p class="mt-4 font-serif text-base leading-relaxed text-[var(--color-ink-secondary)]">
-        Plataforma livre, gratuita e sem fins lucrativos para o estudo do Marxismo em língua
-        portuguesa.
+        {FOOTER_TEXTS.institutional}
       </p>
     </div>
 
     {
-      groups.map((group) => (
+      groups.map((group, groupIndex) => (
         <nav aria-label={group.title}>
           <h2 class="font-mono text-xs tracking-[0.14em] uppercase text-[var(--color-ink-muted)]">
             {group.title}
@@ -67,7 +45,7 @@ const groups = [
               </li>
             ))}
           </ul>
-          {group.title === 'Projeto' && (
+          {groupIndex === lastGroupIndex && (
             <div class="mt-1">
               <InstallPwaButton client:idle />
             </div>
@@ -82,29 +60,30 @@ const groups = [
       class="mx-auto flex max-w-[90rem] flex-col gap-2 px-4 py-5 text-xs text-[var(--color-ink-muted)] lg:grid lg:grid-cols-3 lg:items-start lg:gap-8 lg:px-8"
     >
       <p>
-        © {year} Estude Marxismo. Textos curados a partir do{' '}
+        © {year} {FOOTER_TEXTS.copyrightLead}{' '}
         <a
-          href="https://www.marxists.org/"
+          href={FOOTER_LICENSE_LINKS.archive}
           rel="noopener noreferrer"
           class="underline underline-offset-2 hover:text-[var(--color-accent)]"
-          >Marxists Internet Archive</a
+          >{FOOTER_TEXTS.archiveLabel}</a
         >{' '}
-        sob licença{' '}
+        {FOOTER_TEXTS.copyrightMiddle}{' '}
         <a
-          href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br"
+          href={FOOTER_LICENSE_LINKS.license}
           rel="noopener noreferrer"
-          class="underline underline-offset-2 hover:text-[var(--color-accent)]">CC BY-SA 4.0</a
+          class="underline underline-offset-2 hover:text-[var(--color-accent)]"
+          >{FOOTER_TEXTS.licenseLabel}</a
         >.
       </p>
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>Sem cookies de rastreamento · Seu progresso fica apenas no seu navegador.</span>
+        <span>{FOOTER_TEXTS.privacyNotice}</span>
         <a
           href={suggestHref}
           rel="noopener noreferrer"
           data-testid="footer-contribute-link"
           class="font-medium text-[var(--color-ink-secondary)] underline underline-offset-2 transition-colors hover:text-[var(--color-accent)]"
         >
-          Sugerir melhoria / contribuir (GitHub)
+          {FOOTER_TEXTS.contributeLabel}
         </a>
       </p>
       <p

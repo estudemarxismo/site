@@ -32,6 +32,8 @@ export const STATIC_ROUTES: readonly string[] = [
   '/mapa-do-conhecimento/',
   '/offline/',
   '/privacidade/',
+  // Feed público (rota de build, não uma página) — link de "Feed RSS" do rodapé (#13).
+  '/rss.xml',
   '/sobre/',
   '/textos/',
   '/textos/autores/',
@@ -57,6 +59,19 @@ export interface InternalRouteCheck {
 }
 
 /**
+ * `true` quando o href é um **link externo** (absoluto ou não-interno), que não
+ * precisa resolver para uma rota do portal. Espelha o helper homônimo do CMS.
+ *
+ * @param href Valor cru do href.
+ * @returns `true` para `http(s)://`, `mailto:`, `tel:` ou caminhos sem `/` inicial.
+ */
+export function isExternalHref(href: string): boolean {
+  const trimmed = href.trim();
+  if (trimmed === '') return false;
+  return /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || !trimmed.startsWith('/');
+}
+
+/**
  * Remove query (`?…`) e âncora (`#…`) e normaliza a barra final.
  *
  * @param href Caminho cru vindo do editor.
@@ -70,6 +85,9 @@ export function normalizeInternalPath(href: string): string {
   const withoutSuffix = href.split(/[?#]/, 1)[0] ?? '';
   const trimmed = withoutSuffix.trim();
   if (trimmed === '' || trimmed === '/') return '/';
+  // Arquivos com extensão (ex.: `/rss.xml`) não recebem barra final.
+  const lastSegment = trimmed.split('/').pop() ?? '';
+  if (lastSegment.includes('.')) return trimmed;
   return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
 }
 
