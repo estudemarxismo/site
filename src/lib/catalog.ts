@@ -18,8 +18,10 @@ import type {
   NivelLeitura,
   PerfilTrilha,
 } from '@estudemarxismo/shared/content';
+import { CATEGORY_META_DATA, type CategoryMeta, type CategoryToken } from '../data/category-meta';
 
 export type { CategoriaPrincipal, NivelLeitura, PerfilTrilha };
+export type { CategoryMeta, CategoryToken };
 
 /** Espelho local (client-safe) de `CATEGORIAS_PRINCIPAIS`. */
 export const CATEGORIAS_PRINCIPAIS = [
@@ -46,74 +48,18 @@ export const PROFILE_LABELS: Record<PerfilTrilha, string> = {
   avancado: 'Avançado',
 };
 
-export type CategoryToken =
-  | 'materialismo'
-  | 'economia'
-  | 'filosofia'
-  | 'historia'
-  | 'teoria'
-  | 'nacional';
-
-export interface CategoryMeta {
-  slug: CategoriaPrincipal;
-  number: string;
-  title: string;
-  shortTitle: string;
-  token: CategoryToken;
-  description: string;
-}
-
-export const CATEGORY_META: Record<CategoriaPrincipal, CategoryMeta> = {
-  'materialismo-historico': {
-    slug: 'materialismo-historico',
-    number: '01',
-    title: 'Materialismo Histórico',
-    shortTitle: 'Materialismo',
-    token: 'materialismo',
-    description: 'Como as condições materiais de vida moldam a sociedade, a política e as ideias.',
-  },
-  'economia-politica': {
-    slug: 'economia-politica',
-    number: '02',
-    title: 'Economia Política',
-    shortTitle: 'Economia',
-    token: 'economia',
-    description: 'A crítica da economia política: mercadoria, valor, capital e crise.',
-  },
-  'filosofia-dialetica': {
-    slug: 'filosofia-dialetica',
-    number: '03',
-    title: 'Filosofia & Dialética',
-    shortTitle: 'Dialética',
-    token: 'filosofia',
-    description: 'Da dialética hegeliana ao materialismo dialético: método e visão de mundo.',
-  },
-  'historia-movimentos': {
-    slug: 'historia-movimentos',
-    number: '04',
-    title: 'História & Movimentos',
-    shortTitle: 'História',
-    token: 'historia',
-    description: 'Comuna, Internacionais, revoluções e experiências do movimento operário.',
-  },
-  'teoria-critica': {
-    slug: 'teoria-critica',
-    number: '05',
-    title: 'Teoria Crítica',
-    shortTitle: 'Crítica',
-    token: 'teoria',
-    description: 'Ideologia, cultura, hegemonia e as releituras do marxismo no século XX.',
-  },
-  'questao-nacional-colonial': {
-    slug: 'questao-nacional-colonial',
-    number: '06',
-    title: 'Questão Nacional & Colonial',
-    shortTitle: 'Colonial',
-    token: 'nacional',
-    description:
-      'Imperialismo, colonialismo, dependência e o marxismo no Brasil e no Sul Global.',
-  },
-};
+/**
+ * Mapa de metadados das categorias indexado pelo slug canônico.
+ *
+ * Derivado de `CATEGORY_META_DATA` (arquivo gerado pelo CMS — issue #14). O
+ * registro é reconstruído a partir do array para preservar a ordem de exibição
+ * e o contrato `Record<CategoriaPrincipal, CategoryMeta>` consumido pelo site;
+ * a cobertura exata de `CATEGORIAS_PRINCIPAIS` é travada por
+ * `tests/unit/category-meta-data.test.ts` e `tests/unit/catalog-parity.test.ts`.
+ */
+export const CATEGORY_META: Record<CategoriaPrincipal, CategoryMeta> = Object.fromEntries(
+  CATEGORY_META_DATA.map((meta) => [meta.slug, meta]),
+) as Record<CategoriaPrincipal, CategoryMeta>;
 
 export interface HistoricalPeriod {
   id: string;
