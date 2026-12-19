@@ -261,6 +261,8 @@ Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à m
 > **Endereço do painel:** `https://central.estudemarxismo.com.br`
 > *(O host `admin.estudemarxismo.com.br` **não resolve** — use sempre `central.`.)*
 
+> **Não mexa no campo `status` do site.** O painel **força** `status: "publicado"` no *frontmatter* do site no momento de publicar — quem publica é o painel, não você. O que você vê no painel (**Rascunho**, **Em revisão**, **Em PR**, **Publicado**) é o **status editorial** do CMS, um controle diferente; não confunda os dois nem tente editar `status` à mão.
+
 ### 5.1. Entrar no painel
 1. Acesse `https://central.estudemarxismo.com.br`. A primeira tela é o **login do Cloudflare Access (Zero Trust)**.
 2. Informe seu **e-mail autorizado** e receba/solicite um **código de uso único (OTP)** por e-mail — digite-o para entrar.
@@ -284,11 +286,28 @@ Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à m
    - roda o **gate de integridade do grafo** (referências, slugs e pré-requisitos) e o **`astro check`** — se algo falhar, **nada é enviado** e o erro aparece na tela;
    - cria a branch `editorial/<tipo>-<slug>`, gera os arquivos `.mdx`/`.json` e abre (ou atualiza) um **Pull Request** no repositório `estudemarxismo/site`.
    O status vira **Em PR** e o painel mostra o **link do PR**.
-4. Acompanhe o PR: a **CI** valida lint, tipos, testes e build. Se o CI falhar, o PR fica vermelho — ajuste o rascunho e use **Atualizar PR** para republicar a mesma branch.
-5. Feito o **merge** do PR, o webhook `pull_request.closed` avisa o painel e o status muda automaticamente para **Published**. Em seguida roda o deploy do site (Cloudflare Workers) e o artigo fica no ar em `https://estudemarxismo.com.br`.
-6. Conteúdo **Published** é **somente leitura** no painel. Para alterar, use **Criar nova revisão** (isso gera um novo PR).
+4. Acompanhe o PR. Um PR **só de conteúdo** roda o **gate rápido** (validação do schema + build, **~4 min**); um PR que mexe em código roda a suíte completa (lint, tipos, testes, E2E/Lighthouse). Se o CI falhar, o PR fica vermelho — ajuste o rascunho e use **Atualizar PR** para republicar a mesma branch.
+5. **O merge é sempre manual** — o painel **não** faz auto-merge de conteúdo; quem publica mescla o PR no GitHub. Assim que o PR é **mesclado**, o **webhook** do GitHub avisa o painel e o status **"Em PR — aguardando merge"** vira **"Publicado" sozinho** — você não precisa fazer mais nada. (Se o PR for fechado **sem** merge, o rascunho volta para ajustes.) Em seguida roda o deploy do site (Cloudflare Workers) e o artigo fica no ar em `https://estudemarxismo.com.br`.
+6. Conteúdo **Publicado** é **somente leitura** no painel. Para alterar, use **Criar nova revisão** (isso gera um novo PR).
 
 > **Prazos:** o deploy do site só ocorre **após a CI verde** do PR. Se o artigo não aparecer logo após o merge, aguarde a CI/deploy concluírem e recarregue.
+
+### 5.4. Banners de conflito (409) na publicação
+
+Se, ao clicar em publicar, aparecer um **banner de conflito**, **nada foi enviado ao repositório** — clique na ação indicada e publique de novo. Há três casos:
+
+- **"Rascunho desatualizado" → botão _Recarregar rascunho_** (`STALE_DRAFT`): outra aba ou outra pessoa salvou este rascunho depois de você abri-lo. O botão recarrega a **versão atual** do servidor para você conferir e publicar novamente.
+- **"Publicação em andamento" → botão _Atualizar status_** (`PUBLISH_IN_PROGRESS`): já existe uma publicação em voo para esta revisão (você clicou duas vezes, ou outra aba está publicando). Aguarde concluir e clique em **Atualizar status**.
+- **"Conflito no branch de publicação"** (`PUBLISH_BRANCH_CONFLICT`): o branch de publicação no GitHub divergiu — outra publicação alterou ou removeu o mesmo branch. **Nada foi sobrescrito.** Basta **publicar novamente** para refazer o push do zero.
+
+### 5.5. Cache e velocidade de publicação
+
+- Conteúdo **novo** (com URL nova) aparece **imediatamente** após o deploy.
+- Uma página **já existente** que você **editou** pode aparecer **uma navegação atrás**: o *service worker* (PWA) pode ter servido a versão anterior do cache. Dê um **F5** (recarregar) e a versão nova aparece.
+
+### 5.6. Modo manutenção do site
+
+Se o portal estiver **em manutenção** (o webmaster liga o modo manutenção pelo painel), o site mostra uma tela de aviso e **nada novo aparece** para os visitantes — mesmo conteúdo já publicado — até o webmaster **desligar**. Não é erro seu: é temporário.
 
 ---
 

@@ -28,6 +28,10 @@ Este manual técnico-operacional documenta **onde está cada peça estrutural do
 | **Headers HTTP de segurança (CSP, HSTS, cache)** | `public/_headers` |
 | **Deploy do site (Cloudflare Workers) & CI** | `wrangler.jsonc`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml` |
 | **Deploy do CMS (Coolify na VPS)** | repositório `estudemarxismo/cms` — `Dockerfile`, `docker-compose.yml`, `.github/workflows/deploy-cms.yml` |
+| **Modo manutenção do site (ligar/desligar)** | Painel (Área do Webmaster) — ver §2.5 · runbook `docs/runbooks/manutencao-site.md` (repo `estudemarxismo/cms`) |
+| **Estado do modo manutenção (API pública)** | `GET https://central.estudemarxismo.com.br/api/maintenance/state` |
+| **Backups do banco do CMS** | Scheduled Task no Coolify (diária 03:00) → Cloudflare R2 — ver §2.6 · runbook `docs/runbooks/backup-restore.md` (repo `estudemarxismo/cms`) |
+| **Versão/SHA no ar (prova do que está publicado)** | Rodapé do portal (`data-testid="footer-version"`) · `src/lib/app-version.ts` |
 
 ---
 
@@ -66,8 +70,8 @@ O painel **nunca** faz `push` direto na `main` do site: ele sempre abre um **Pul
 3. **Em PR (`pr_open`)** — o revisor/webmaster clica em **"Publicar via PR"** (`POST /api/drafts/:id/publish`). O backend:
    - roda o **gate de integridade do grafo** (referências/slugs/pré-requisitos — falha → `409 GRAPH_INTEGRITY`, nada vai ao Git) e o **`astro check`** (falha → `422`, nada vai ao Git);
    - cria a branch `editorial/<tipo>-<slug>`, gera os `.mdx`/`.json` no worktree e abre (ou atualiza) o **Pull Request** em `estudemarxismo/site`. A UI mostra o **link do PR** e o botão vira **"Atualizar PR"**.
-4. **CI do PR** — a **CI** do repositório `site` (lint, tipos, testes, build, E2E/Lighthouse) valida o PR. Enquanto o status for `pr_open` ou `published`, o painel **bloqueia a edição** para não divergir do arquivo já enviado ao Git.
-5. **Merge → `published`** — no merge do PR, o **webhook** GitHub (`pull_request.closed`, via `POST /api/webhooks/github`) transita `pr_open → published` e o conteúdo passa a **somente leitura** no painel ("Publicado — crie nova revisão"). O merge dispara o **deploy do site** (§7.2).
+4. **CI do PR** — a **CI** do repositório `site` valida o PR. Um PR **só de conteúdo** (`src/content/**`, `public/media/**`) roda o **gate rápido**: validação do schema de conteúdo (`astro check`) + build, **~4 min**, sem lint/E2E/Lighthouse — conteúdo inválido continua **reprovando** o PR. Um PR que toca **código** roda a suíte completa (lint, tipos, testes, build, E2E/Lighthouse). Enquanto o status for `pr_open` ou `published`, o painel **bloqueia a edição** para não divergir do arquivo já enviado ao Git.
+5. **Merge → `published`** — o **merge do PR é SEMPRE manual**: o painel **não** faz auto-merge de conteúdo; quem publica mescla o PR no GitHub. No merge, o **webhook** GitHub (`pull_request.closed` com `merged: true`, via `POST /api/webhooks/github`) transita `pr_open → published` **sem nenhuma ação no painel** — o cartão "Em PR — aguardando merge" **flipa sozinho** para "Publicado" e o conteúdo passa a **somente leitura**. Um PR fechado **sem** merge devolve o rascunho para ajustes. O merge dispara o **deploy do site** (§7.2).
 6. **Publicar de novo** — para alterar conteúdo já publicado, use **Criar nova revisão** (gera novo PR). O CMS força `status: "publicado"` no frontmatter ao publicar.
 
 > **P0 conhecido (resolvido) — webhook preso em `pr_open`.** Se o PR for mesclado mas o painel continuar "Em PR — aguardando merge" (entrega do webhook aparece `200`/verde), o host pode estar atrás do **Cloudflare Access** **sem** a política de *Bypass* para `/api/webhooks/github`: o Access responde `302` para o login, o handler **não roda** e a entrega é registrada como `200` (a página de login). **Solução:** criar uma política de **Bypass** para `/api/webhooks/github` no Access app de `central.estudemarxismo.com.br` (mesmo tratamento de `/api/health`) e **reenviar a entrega** (Recent Deliveries → Redeliver). Confirma-se com `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://central.estudemarxismo.com.br/api/webhooks/github -d '{}'` → a app responde `401` quando alcançada (`302` = Access interceptando).
@@ -75,6 +79,27 @@ O painel **nunca** faz `push` direto na `main` do site: ele sempre abre um **Pul
 ### 2.4. Área do Webmaster (estrutura e usuários)
 
 Além do fluxo editorial, o webmaster usa o painel para editar a **estrutura do site** (cabeçalho, rodapé, menus, categorias/seções, FAQ e páginas institucionais) e **gerenciar usuários/papéis**. As mesmas regras de qualidade valem: nada é publicável sem passar pelo **gate de CI verde** (§7), e as referências ao grafo de conhecimento são validadas antes do PR.
+
+### 2.5. Modo manutenção do site (Área do Webmaster)
+
+O **Modo manutenção** tira o portal público do ar **sem rebuild**: liga/desliga, pelo painel (Área do Webmaster), uma regra *Single Redirect* da Cloudflare que responde **`302`** em `estudemarxismo.com.br` (e `www.`), enviando os visitantes para [`/manutencao`](https://estudemarxismo.com.br/manutencao/). Os subdomínios administrativos (`central.`), `/fonts/`, `/_astro/` e `/brand/` **não** são redirecionados — o painel segue acessível durante a manutenção.
+
+- **Ativar/desativar:** Área do Webmaster → controle **Modo Manutenção** → **confirme no diálogo** (o toggle exige confirmação explícita; só o papel `webmaster` aciona — outros papéis recebem `403 FORBIDDEN_ROLE`). O efeito na borda é imediato (~1 s), **sem deploy**.
+- **Estado real:** o painel **relê** o estado da **Cloudflare** a cada leitura (não confia em espelho local) — o que você vê é o que está na borda. Quem alternou e quando fica em `audit_logs` (ação `maintenance.toggled`, com `from`/`to`).
+- **Fim da manutenção:** ao desligar, quem tinha a URL `/manutencao` salva é devolvido para `/` automaticamente — a própria página consulta `GET https://central.estudemarxismo.com.br/api/maintenance/state` e, se o site já voltou (`enabled === false`), faz `location.replace('/')`. É um **gate no cliente com *fail-open***: se a API estiver fora/timeout, ele **não** redireciona (o visitante fica na tela; nunca há laço).
+- **Regra e token (sem segredos):** a regra vive no *entrypoint* da fase `http_request_dynamic_redirect` da zona `estudemarxismo.com.br`; o CMS a lê e reenvia pela **Cloudflare Rulesets API** com um token de escopo **Zone → Dynamic URL Redirects → Edit** (runtime-only no Coolify). O **valor** do token nunca entra em log, resposta ou documento.
+- **Lição operacional (evita quebrar o site):** a Cloudflare **não faz patch parcial**. Um `PATCH …/rulesets/{ruleset_id}/rules/{rule_id}` **substitui a definição inteira**; enviar só `{"enabled": …}` é **recusado** (o CMS devolve `502 CLOUDFLARE_API_ERROR`) e a regra na borda **não muda**. O corpo tem de ser a regra **completa** (`expression`/`action`/`action_parameters` intactos) com **apenas** `enabled` trocado. **Nunca** use `PUT` no ruleset inteiro (reescreve todas as regras da fase).
+- **Runbook completo:** [`estudemarxismo/cms` → `docs/runbooks/manutencao-site.md`](https://github.com/estudemarxismo/cms/blob/main/docs/runbooks/manutencao-site.md).
+
+### 2.6. Backups do CMS
+
+O banco **SQLite** do CMS é copiado automaticamente **todo dia às 03:00** (Scheduled Task no Coolify, cron `0 3 * * *`).
+
+- **Como:** o script `scripts/backup-sqlite.mjs` faz um *snapshot* consistente (online backup API do SQLite — **nunca** um `cp` simples), verifica a integridade, **cifra em AES-256-GCM** e envia para o **Cloudflare R2** (offsite).
+- **Retenção:** **14 diários + 4 semanais** (*grandfather-father-son*).
+- **Monitoramento (dead-man's switch):** ao fim de cada ciclo o script "pinga" o **Healthchecks.io**; o check alerta se um dia passar em branco (ex.: app em redeploy no minuto agendado).
+- **Pedir um restore:** o restore **sobrescreve o banco atual** (operação destrutiva e técnica) — **acione o `@be`** (dono do back-end); suporte de VPS/volume, `@infra`; chave de cifra/R2/Healthchecks, **dono (Pedro)**.
+- **Runbook completo:** [`estudemarxismo/cms` → `docs/runbooks/backup-restore.md`](https://github.com/estudemarxismo/cms/blob/main/docs/runbooks/backup-restore.md).
 
 ---
 
@@ -104,6 +129,7 @@ Além do fluxo editorial, o webmaster usa o painel para editar a **estrutura do 
 
 ### 4.2. Alterar cores ou contraste das categorias
 - Os tokens de cor por categoria (`--cat-materialismo-*`, `--cat-economia-*`, etc.) para os 3 temas (`papel`, `dark`, `sepia`) ficam em `src/styles/global.css` (e documentados em `docs/design-tokens.json`).
+- **Identidade atual (`docs/design-tokens.json`, v2.3.0):** o tema claro **Papel** usa o **Cinza-Papel `#f2f2f0`**; títulos em **Archivo 900** (`font-display`), corpo de leitura em **Source Serif 4**, interface em **IBM Plex Sans** (monoespaçada: IBM Plex Mono). A antiga identidade *creme + Fraunces* foi **removida** em 17/12/2026.
 - **Importante:** qualquer ajuste de cor precisa manter contraste mínimo **WCAG 2.2 AA (`4.5:1`)** — sempre rode `npm run test:e2e` após alterar cores.
 
 ---
@@ -161,6 +187,8 @@ Além do fluxo editorial, o webmaster usa o painel para editar a **estrutura do 
    - `npm run build` (Astro + Pagefind) → Playwright (`tests/e2e/` + `axe-core` WCAG 2.2 AA + auditoria LGPD/GDPR) → Lighthouse CI (`lighthouserc.json`, Performance >= 95, Accessibility >= 98).
 2. **Deploy (`.github/workflows/deploy.yml`):** roda automaticamente na `main` **somente após o CI concluir com `success`** (`workflow_run`), ou manualmente via `workflow_dispatch`:
    - Publica `dist/` via `npx --yes wrangler@4 deploy` usando `wrangler.jsonc` e os Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` (além da Variable `ENABLE_CLOUDFLARE_DEPLOY = true`).
+
+> **Versionamento (semver a cada commit).** Todo commit de mudança bumpa a versão **no mesmo commit** (feat→minor, fix/perf/refactor→patch, breaking→major; docs/chore/ci/test/style **sem** bump). O **rodapé** do portal mostra a versão no ar no formato **`v<semver> · <sha> · <data>`** (ex.: `v0.2.2 · 4a68eb7 · 18/12/2026 19:11`), com link para o commit — é assim que você confere **o que está publicado** em produção. Os valores são injetados no build por `PUBLIC_APP_VERSION`/`PUBLIC_COMMIT_SHA`/`PUBLIC_BUILT_AT` (`src/lib/app-version.ts`).
 
 ### 7.3. Deploy do CMS (`central.estudemarxismo.com.br`)
 
