@@ -31,6 +31,7 @@ plataforma estiver em beta — ver
 ### Added
 
 <!-- Novas funcionalidades. -->
+- **Cabeçalho — submenus + registro canônico de rotas internas (`#12`, Fase 3.1, `v0.3.0`):** o `NavItem` de `src/data/navigation.ts` ganha `children` opcional (submenus) e o `SiteHeader` renderiza o submenu em **dropdown** acessível no desktop (`<details>`/`<summary>` com `aria-current` nos filhos) e **lista aninhada** no menu mobile — itens sem submenu seguem **idênticos** (sem regressão visual). Novo `src/lib/site-routes.ts` centraliza o **registro de rotas internas** (estáticas + prefixos dinâmicos `/estudo/`, `/analises/`, `/trilhas/`) com `isInternalRoute`/`isValidInternalRoute`; o CMS (#12) mantém um **espelho** deste registro para validar no editor e o PR do site trava a integridade em `tests/unit/navigation-links.test.ts` (todo `href` do cabeçalho e o CTA apontam para rotas reais).
 
 ### Changed
 

@@ -29,17 +29,55 @@ const pathname = Astro.url.pathname;
     <nav aria-label="Principal" class="hidden lg:block">
       <ul class="flex items-center lg:gap-4 xl:gap-6">
         {
-          NAV_ITEMS.map((item) => (
-            <li class="shrink-0">
-              <a
-                href={item.href}
-                aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
-                class="whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          NAV_ITEMS.map((item) =>
+            item.children && item.children.length > 0 ? (
+              <li class="relative shrink-0">
+                <details class="group" data-menu-popover>
+                  <summary
+                    class="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] [&::-webkit-details-marker]:hidden"
+                    aria-label={`Abrir submenu de ${item.label}`}
+                  >
+                    {item.label}
+                    <span aria-hidden="true" class="text-[0.65em] transition-transform group-open:rotate-180">
+                      ▼
+                    </span>
+                  </summary>
+                  <ul class="absolute top-full left-0 z-50 mt-2 w-60 border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-1 shadow-[var(--shadow-popover)]">
+                    <li>
+                      <a
+                        href={item.href}
+                        aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
+                        class="flex min-h-9 items-center px-3 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-accent)] aria-[current=page]:text-[var(--color-accent)]"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          aria-current={isCurrent(child.href, pathname) ? 'page' : undefined}
+                          class="flex min-h-9 items-center px-3 text-sm text-[var(--color-ink-secondary)] hover:text-[var(--color-accent)] aria-[current=page]:text-[var(--color-accent)]"
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ) : (
+              <li class="shrink-0">
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
+                  class="whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
@@ -55,7 +93,7 @@ const pathname = Astro.url.pathname;
       >
         {START_CTA.label}
       </a>
-      <details class="relative lg:hidden" data-mobile-menu>
+      <details class="relative lg:hidden" data-menu-popover data-mobile-menu>
         <summary
           class="flex h-9 cursor-pointer list-none items-center rounded-md border border-[var(--color-border-strong)] px-3 text-sm font-medium"
           aria-label="Abrir menu de navegação"
@@ -87,6 +125,21 @@ const pathname = Astro.url.pathname;
                   >
                     {item.label}
                   </a>
+                  {item.children && item.children.length > 0 && (
+                    <ul class="ml-3 border-l border-[var(--color-border-strong)] pl-2">
+                      {item.children.map((child) => (
+                        <li>
+                          <a
+                            href={child.href}
+                            aria-current={isCurrent(child.href, pathname) ? 'page' : undefined}
+                            class="flex min-h-11 items-center px-3 text-sm aria-[current=page]:text-[var(--color-accent)]"
+                          >
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))
             }
@@ -103,14 +156,16 @@ const pathname = Astro.url.pathname;
     window.__estudeMobileMenuBound = true;
 
     const closeOpenMenus = () => {
-      document.querySelectorAll('details[data-mobile-menu][open]').forEach((el) => {
-        el.removeAttribute('open');
-      });
+      document
+        .querySelectorAll('details[data-menu-popover][open]')
+        .forEach((el) => {
+          el.removeAttribute('open');
+        });
     };
 
     document.addEventListener('click', (event) => {
       const target = event.target;
-      document.querySelectorAll('details[data-mobile-menu][open]').forEach((menu) => {
+      document.querySelectorAll('details[data-menu-popover][open]').forEach((menu) => {
         if (target instanceof Node && menu.contains(target)) {
           if (
             target instanceof Element &&

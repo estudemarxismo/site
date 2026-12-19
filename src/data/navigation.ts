@@ -1,6 +1,17 @@
+/**
+ * Estrutura do cabeçalho do portal (`SiteHeader`).
+ *
+ * Consumido por `src/components/SiteHeader.astro`. O arquivo é gerado/atualizado
+ * pelo CMS (issue #12 — editor de Cabeçalho/Menus) a partir dos itens do menu
+ * `header`; editar à mão é possível, mas o CMS é a fonte da verdade quando o
+ * webmaster publica uma alteração estrutural via Pull Request.
+ */
+
 export interface NavItem {
   label: string;
   href: string;
+  /** Submenu (opcional): itens exibidos ao abrir o item pai. */
+  children?: readonly NavItem[];
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
