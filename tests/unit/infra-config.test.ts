@@ -77,8 +77,15 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(scriptSrc).not.toContain("'unsafe-eval'");
     // Fontes legítimas preservadas.
     expect(scriptSrc).toContain("'self'");
-    expect(scriptSrc).toContain("'unsafe-inline'");
-    expect(scriptSrc).toContain('https://static.cloudflareinsights.com');
+    // Endurecimento do achado S3 (`t_e557fb7e`): inline só por hash (sem keyword frouxo)
+    // e sem allowlist morta do Cloudflare Insights (o beacon não existe no build atual).
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(scriptSrc).toMatch(/'sha256-[A-Za-z0-9+/]{43}='/);
+    expect(scriptSrc).not.toContain('cloudflareinsights.com');
+    expect(headers).not.toContain('cloudflareinsights.com');
+    // COOP/CORP coerentes com `frame-ancestors 'none'` / `X-Frame-Options: DENY`.
+    expect(headers).toContain('Cross-Origin-Opener-Policy: same-origin');
+    expect(headers).toContain('Cross-Origin-Resource-Policy: same-origin');
 
     // Demais diretivas de endurecimento intactas.
     expect(csp).toContain("default-src 'self'");

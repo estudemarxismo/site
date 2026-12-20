@@ -40,6 +40,7 @@ O projeto já possui [`wrangler.jsonc`](../wrangler.jsonc), [`public/_headers`](
 1. No painel da Cloudflare, acesse **Analytics & Logs → Web Analytics → Add a site** e cadastre `estudemarxismo.com.br`.
 2. Copie o **Beacon Token** gerado e salve na variável de repositório do GitHub `CF_WEB_ANALYTICS_TOKEN` (ou habilite a injeção automática via proxy Cloudflare).
 3. Quando `CF_WEB_ANALYTICS_TOKEN` estiver definida no build, [`BaseLayout.astro`](../src/layouts/BaseLayout.astro) injeta automaticamente o script leve `beacon.min.js` **sem cookies nem fingerprinting**.
+4. **No mesmo PR:** (a) libere `https://static.cloudflareinsights.com` em `script-src` e `https://cloudflareinsights.com` em `connect-src` de `public/_headers` (sem isso o gate `npm run build` falha — o beacon seria bloqueado pela CSP) e (b) declare o Cloudflare Web Analytics em `/privacidade/`. Ver [`SEGURANCA-CONTEUDO.md`](../docs/SEGURANCA-CONTEUDO.md).
 
 ---
 

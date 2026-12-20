@@ -176,8 +176,9 @@ O banco **SQLite** do CMS é copiado automaticamente **todo dia às 03:00** (Sch
 ## 7. Infraestrutura, Segurança, Analytics & Deploy
 
 ### 7.1. Headers HTTP e CSP (`public/_headers`)
-- Define `X-Frame-Options: DENY`, `Strict-Transport-Security` (HSTS), `Referrer-Policy`, `Permissions-Policy`, `Cache-Control` (`immutable` para `/_astro/*`, `/fonts/*`, `/icons/*`) e `Content-Security-Policy` (CSP).
-- A CSP atual libera `https://static.cloudflareinsights.com` (`script-src`) e `https://cloudflareinsights.com` (`connect-src`) para o Cloudflare Web Analytics sem cookies, além de `https://www.youtube-nocookie.com` apenas em `frame-src` (carregado somente após clique do leitor).
+- Define `X-Frame-Options: DENY`, `Strict-Transport-Security` (HSTS), `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control` (`immutable` para `/_astro/*`, `/fonts/*`, `/icons/*`) e `Content-Security-Policy` (CSP).
+- O `script-src` **não usa `'unsafe-inline'`**: os scripts inline que o Astro emite (anti-FOUC de tema/leitura, registro do Service Worker, loaders de hidratação) são liberados por **hash sha256**, gerados a partir do `dist` — `node scripts/check-published-html.mjs --update` regrava `scripts/allowed-inline-scripts.json` **e** a CSP, e o `npm run build` falha se a CSP e o build divergirem (script novo sem hash seria bloqueado; hash morto é allowlist sem uso). Script inline desconhecido (payload de XSS) é bloqueado pelo navegador. Detalhes em [`SEGURANCA-CONTEUDO.md`](./SEGURANCA-CONTEUDO.md).
+- A CSP libera `https://www.youtube-nocookie.com` apenas em `frame-src` (carregado somente após clique do leitor). Os hosts do Cloudflare Web Analytics **não** estão liberados: o beacon só existe quando `CF_WEB_ANALYTICS_TOKEN` está setado no build (hoje vazio) e ativar exige CSP + declaração em `/privacidade/`.
 - O `script-src` também inclui **`'wasm-unsafe-eval'`** — necessário para a **busca Pagefind 1.6**, que compila o índice como **WebAssembly**. É a exceção mínima (só WASM); **não** usar `'unsafe-eval'` (libera `eval()`/`new Function()` e é vetor de XSS). Detalhes e teste de regressão em [`DEPLOY.md` §8.1](./DEPLOY.md#81-csp-e-o-wasm-do-pagefind--por-que-wasm-unsafe-eval-e-não-unsafe-eval).
 
 ### 7.2. Pipelines no GitHub Actions (site)

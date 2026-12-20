@@ -4,11 +4,20 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  # script-src mantém 'unsafe-inline' de propósito: o Astro emite scripts inline próprios
-  # (anti-FOUC de tema/leitura, registro do SW e loaders de hidratação) e asset estático na
-  # Cloudflare não aceita nonce. Os sinks de XSS do conteúdo editorial estão fechados no
-  # build (docs/SEGURANCA-CONTEUDO.md); hashes de CSP + COOP/CORP seguem no card t_e557fb7e.
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com https://central.estudemarxismo.com.br; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  # script-src SEM 'unsafe-inline': os scripts inline que o Astro emite (anti-FOUC de
+  # tema/leitura, registro do Service Worker e loaders de hidratação) são liberados por
+  # hash sha256, derivado do dist (`scripts/allowed-inline-scripts.json`). Script inline
+  # desconhecido — o payload de um XSS armazenado — passa a ser BLOQUEADO pelo navegador.
+  # `wasm-unsafe-eval` é o WASM do Pagefind (busca). Regenerar os hashes:
+  # `node scripts/check-published-html.mjs --update`; o `npm run build` falha se a CSP e o
+  # dist divergirem. JSON-LD não entra na lista: `<script type="application/ld+json">` é
+  # data block (não executável) e não é avaliado pelo script-src.
+  # O Cloudflare Insights NÃO está liberado: o beacon só existe quando
+  # PUBLIC_CF_WEB_ANALYTICS_TOKEN está setado no build (hoje vazio). Ativar exige CSP +
+  # declaração em /privacidade/ (ver docs/SEGURANCA-CONTEUDO.md § Analytics).
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jOi1lAUGvHcAqBM/IfGWQfOj/RWlJwVjlQlv/E4+yO8=' 'sha256-uoxPoUDmFK3MoS15MDcR6XSA6tyZQzYDzzjz6a2QUcA=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=' 'sha256-xRXh7aDEP0FjelEZDeQwAjp36MQa24KpOjHeb0pd238=' 'sha256-ysizw8mdj9eZwAWOBO6sG9h7mJ95kyc4aJT+x3Od9bE=' 'sha256-0O7iB6zr9x0r6X6eWYITC9V5q+yWCGAoFvcysBGbY9Q=' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-4o87s4rJKJLRFSz1+cr68uojaFGdsHKiweh1FGH8DY8=' 'sha256-7zaEoXwDbkhc2tNdfiV5QGebDV3c1l0dW4nAkzHD/EA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://central.estudemarxismo.com.br; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

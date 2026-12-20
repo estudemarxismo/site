@@ -139,10 +139,11 @@ describe('maintenance-gate / contratos de repositório', () => {
     const sources = (connectSrc as string).replace('connect-src ', '').split(/\s+/).filter(Boolean);
     // Host do CMS presente (o gate precisa dele)…
     expect(sources).toContain('https://central.estudemarxismo.com.br');
-    // …e nada além do já autorizado (não ampliamos a superfície da CSP).
-    expect(new Set(sources)).toEqual(
-      new Set(["'self'", 'https://cloudflareinsights.com', 'https://central.estudemarxismo.com.br']),
-    );
+    // …e nada além do já autorizado (não ampliamos a superfície da CSP). O host de
+    // coleta do Cloudflare Insights saiu no achado S3 (`t_e557fb7e`): o beacon só
+    // existe com `PUBLIC_CF_WEB_ANALYTICS_TOKEN` no build e hoje não é emitido.
+    expect(new Set(sources)).toEqual(new Set(["'self'", 'https://central.estudemarxismo.com.br']));
+    expect(sources.some((source) => source.includes('cloudflareinsights.com'))).toBe(false);
   });
 
   it('a página /manutencao executa o gate e usa location.replace (sem poluir histórico)', () => {

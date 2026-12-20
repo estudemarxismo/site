@@ -79,7 +79,7 @@ Configurar em **GitHub → Settings → Secrets and variables → Actions**.
 | **Secret** | `CLOUDFLARE_API_TOKEN` | Token da API Cloudflare usado pelo Wrangler. Permissões mínimas: `Account: Workers Scripts: Edit` e `Zone: Workers Routes: Edit`. |
 | **Secret** | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare que hospeda o Worker `estudemarxismo`. |
 | **Variable** | `ENABLE_CLOUDFLARE_DEPLOY` | Kill-switch: `true` habilita o deploy. |
-| **Variable** | `CF_WEB_ANALYTICS_TOKEN` | Beacon Token do Cloudflare Web Analytics. Injetado no build como `PUBLIC_CF_WEB_ANALYTICS_TOKEN` ([`BaseLayout.astro`](../src/layouts/BaseLayout.astro)). Sem cookies / LGPD. |
+| **Variable** | `CF_WEB_ANALYTICS_TOKEN` | Beacon Token do Cloudflare Web Analytics. Injetado no build como `PUBLIC_CF_WEB_ANALYTICS_TOKEN` ([`BaseLayout.astro`](../src/layouts/BaseLayout.astro)). Sem cookies / LGPD. **Ativar exige o mesmo PR:** liberar `https://static.cloudflareinsights.com` em `script-src` e `https://cloudflareinsights.com` em `connect-src` (`public/_headers`) e declarar o analytics em `/privacidade/` — o gate de build falha enquanto a CSP não cobrir o beacon ([`SEGURANCA-CONTEUDO.md`](./SEGURANCA-CONTEUDO.md)). |
 
 > Secrets nunca são impressos em log; o Wrangler os lê das variáveis de ambiente do step
 > (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
