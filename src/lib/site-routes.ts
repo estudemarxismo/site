@@ -12,6 +12,14 @@
  * - Todo caminho interno começa com `/` e termina com `/` (exceto a raiz `/`).
  * - Sem domínio, protocolo, query (`?`) ou âncora (`#`) — o validador remove os
  *   sufixos antes de comparar.
+ *
+ * O arquivo também carrega a **allowlist de esquema** dos hrefs da estrutura
+ * (`classifyHref`/`isAllowedHref`, espelho do CMS). São duas camadas distintas:
+ * a allowlist diz **que forma** um destino pode ter (`https://`, `http://`,
+ * `mailto:`, `tel:`, `/…`, `#…`); o registro de rotas diz **para onde** um
+ * caminho interno pode apontar. Os módulos `src/data/{navigation,footer,faq}.ts`
+ * são renderizados crus em `<a href={…}>` — `tests/unit/href-allowlist.test.ts`
+ * trava a allowlist no `npm test`, então um href perigoso não chega ao deploy.
  */
 
 /** Rotas **estáticas** (uma página → um caminho público). */
@@ -48,6 +56,128 @@ export const STATIC_ROUTES: readonly string[] = [
  */
 export const DYNAMIC_ROUTE_PREFIXES: readonly string[] = ['/analises/', '/estudo/', '/trilhas/'];
 
+/**
+ * Classe de destino de um href aceito pela allowlist do portal.
+ *
+ * - `internal`: caminho do portal (`/…`) — ainda precisa resolver para uma rota
+ *   conhecida ({@link isInternalRoute});
+ * - `anchor`: âncora na própria página (`#…`);
+ * - `external`: absoluta com esquema permitido (`https:`, `http:`, `mailto:`, `tel:`).
+ */
+export type HrefTarget = 'internal' | 'anchor' | 'external';
+
+/**
+ * Instrução única (PT-BR) da allowlist de hrefs — a mesma mensagem usada pelo
+ * CMS na borda (`VALIDATION_ERROR`) e nos serializadores, para não divergirem.
+ */
+export const HREF_POLICY_MESSAGE =
+  'Use https://, http://, mailto:, tel:, um caminho interno iniciado por / ou uma âncora iniciada por #.';
+
+/**
+ * Esquemas absolutos aceitos: `http(s)://<host>` (host obrigatório), `mailto:` e
+ * `tel:` com destino não vazio. Qualquer outro esquema (`javascript:`, `data:`,
+ * `vbscript:`, `file:`, `blob:`…) é recusado.
+ */
+const ALLOWED_ABSOLUTE_HREF = /^(?:https?:\/\/[^/?#]+|(?:mailto|tel):[^?]+)/i;
+
+/**
+ * `true` quando a string tem caractere de controle C0/DEL — o parser de URL do
+ * browser descarta TAB/CR/LF, então `java\tscript:` chegaria ao atributo como
+ * `javascript:` (bypass clássico de allowlist por regex).
+ *
+ * @param value Valor cru a inspecionar.
+ * @returns `true` se houver caractere de controle (código abaixo de 0x20) ou DEL (0x7f).
+ * @example
+ * ```ts
+ * hasControlChar('java\tscript:alert(1)'); // true
+ * hasControlChar('/sobre/');               // false
+ * ```
+ */
+function hasControlChar(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
+ * Classifica um href contra a **allowlist de esquema** do portal.
+ *
+ * Espelho exato de `classifyHref` do CMS (`apps/api/src/services/site-routes.ts`):
+ * é a segunda camada de defesa dos destinos de `src/data/{navigation,footer,faq}.ts`,
+ * que o `SiteHeader`/`SiteFooter`/FAQ renderizam crus em `<a href={…}>`.
+ *
+ * O parser de URL do browser descarta TAB/CR/LF dentro do atributo e
+ * percent-encoda espaço — `java\tscript:` viraria `javascript:` —, então
+ * qualquer espaço ou caractere de controle já é motivo de recusa. URL
+ * protocol-relative (`//host`) também é recusada: é host externo disfarçado de
+ * caminho interno.
+ *
+ * @param href Valor cru do href.
+ * @returns A classe do destino, ou `null` quando o href está fora da allowlist
+ * (inclusive vazio, `#` sozinho e absoluta sem destino).
+ * @example
+ * ```ts
+ * classifyHref('https://www.marxists.org/'); // 'external'
+ * classifyHref('/sobre/');                  // 'internal'
+ * classifyHref('javascript:alert(1)');      // null
+ * ```
+ */
+export function classifyHref(href: string): HrefTarget | null {
+  const trimmed = href.trim();
+  if (trimmed === '') return null;
+  // Espaço cru (deve vir %20) ou controle (descartado pelo parser de URL): recusa.
+  if (/\s/.test(trimmed) || hasControlChar(trimmed)) return null;
+  if (trimmed.startsWith('#')) return trimmed.length > 1 ? 'anchor' : null;
+  if (trimmed.startsWith('//')) return null;
+  if (trimmed.startsWith('/')) return 'internal';
+  if (ALLOWED_ABSOLUTE_HREF.test(trimmed)) return 'external';
+  return null;
+}
+
+/**
+ * `true` quando o href está **dentro** da allowlist de esquema do portal.
+ *
+ * Caminho interno ainda precisa passar por {@link isInternalRoute} para resolver
+ * a uma rota; href vazio conta como "sem destino" (fora da allowlist) — quem
+ * trata campo opcional deve checar o vazio antes.
+ *
+ * @param href Valor cru do href.
+ * @returns `true` para `https://`, `http://`, `mailto:`, `tel:`, `/…` e `#…`.
+ * @example
+ * ```ts
+ * isAllowedHref('mailto:contato@estudemarxismo.com.br'); // true
+ * isAllowedHref('data:text/html,<script>alert(1)</script>'); // false
+ * ```
+ */
+export function isAllowedHref(href: string): boolean {
+  return classifyHref(href) !== null;
+}
+
+/**
+ * Valor de `rel` para um link cujo destino é **externo** (`https://`, `http://`,
+ * `mailto:`, `tel:`): `'noopener noreferrer'`.
+ *
+ * Helper de apresentação (site-only — o CMS não renderiza HTML): mantém a
+ * política de hrefs num único lugar, em vez de espalhar `classifyHref(…) ===
+ * 'external'` por cada componente que renderiza dados do CMS. `noreferrer`
+ * também omite o cabeçalho `Referer` na navegação, coerente com o aviso de
+ * privacidade do rodapé. Destinos internos, âncoras e hrefs fora da allowlist
+ * devolvem `undefined` (o Astro omite o atributo).
+ *
+ * @param href Valor cru do href.
+ * @returns `'noopener noreferrer'` para links externos; `undefined` nos demais.
+ * @example
+ * ```ts
+ * externalLinkRel('https://www.marxists.org/'); // 'noopener noreferrer'
+ * externalLinkRel('/sobre/');                   // undefined
+ * ```
+ */
+export function externalLinkRel(href: string): 'noopener noreferrer' | undefined {
+  return classifyHref(href) === 'external' ? 'noopener noreferrer' : undefined;
+}
+
 /** Resultado detalhado da validação de um href interno. */
 export interface InternalRouteCheck {
   /** `true` quando o caminho aponta para uma rota conhecida do site. */
@@ -60,7 +190,12 @@ export interface InternalRouteCheck {
 
 /**
  * `true` quando o href é um **link externo** (absoluto ou não-interno), que não
- * precisa resolver para uma rota do portal. Espelha o helper homônimo do CMS.
+ * precisa resolver para uma rota do portal.
+ *
+ * **Permissivo de propósito:** qualquer `esquema:` ou caminho sem `/` inicial
+ * conta como externo (por isso `javascript:` também "passa"). É usado apenas
+ * pelos testes de dados para pular a validação de rota — para decidir se um
+ * destino é seguro use {@link isAllowedHref}/{@link classifyHref}.
  *
  * @param href Valor cru do href.
  * @returns `true` para `http(s)://`, `mailto:`, `tel:` ou caminhos sem `/` inicial.

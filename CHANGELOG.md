@@ -49,6 +49,7 @@ plataforma estiver em beta — ver
 ### Security
 
 <!-- Correções de vulnerabilidade / endurecimento. -->
+- **Allowlist de esquema nos links da estrutura (`t_7ff1b86c`, `v0.5.1`, 20/12/2026):** `SiteHeader`, `SiteFooter` e o FAQ renderizam os destinos de `src/data/{navigation,footer,faq}.ts` **crus** em `<a href={…}>`, então uma edição manual do módulo (ou uma regressão no serializador do CMS) voltava a publicar `javascript:`/`data:` no portal — o CMS já recusa esses valores na borda e no publish (`estudemarxismo/cms` PR #103), mas o módulo é arquivo versionado. O portal passa a espelhar a política em `src/lib/site-routes.ts` (`classifyHref`/`isAllowedHref`/`HREF_POLICY_MESSAGE`: `https://`, `http://`, `mailto:`, `tel:`, `/…`, `#…`; recusa `//host` protocol-relative e o bypass por TAB/CR/LF, que o parser de URL do browser descarta) e o novo gate `tests/unit/href-allowlist.test.ts` varre `NAV_ITEMS`, `START_CTA`, `FOOTER_GROUPS` e `FAQ_GROUPS` no `npm test` — a falha nomeia o item e o destino, então um dado ruim não chega ao deploy. Links externos da estrutura recebem `rel="noopener noreferrer"` automaticamente (`externalLinkRel`, travado por `tests/unit/structure-link-rel.test.ts`, que mocka os dados porque hoje todos os destinos são internos).
 
 ---
 
