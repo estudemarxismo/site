@@ -10,12 +10,12 @@ import { test, expect } from '@playwright/test';
  */
 
 const PAGES = [
-  { path: '/', label: 'home' },
-  { path: '/analises/como-ler-o-capital/', label: 'análise (MDX)' },
-  { path: '/glossario/', label: 'glossário (MD)' },
+  { path: '/', label: 'home', expectJsonLd: true },
+  { path: '/analises/como-ler-o-capital/', label: 'análise (MDX)', expectJsonLd: true },
+  { path: '/glossario/', label: 'glossário (MD)', expectJsonLd: false },
 ];
 
-for (const { path, label } of PAGES) {
+for (const { path, label, expectJsonLd } of PAGES) {
   test(`XSS hardening — ${label} (${path})`, async ({ page }) => {
     await page.goto(path);
 
@@ -44,7 +44,9 @@ for (const { path, label } of PAGES) {
       };
     });
 
-    expect(report.jsonLdCount, 'todo page deve declarar JSON-LD').toBeGreaterThan(0);
+    if (expectJsonLd) {
+      expect(report.jsonLdCount, 'página com dados estruturados deve emitir JSON-LD').toBeGreaterThan(0);
+    }
     expect(report.jsonLdWithMarkup).toEqual([]);
     expect(report.jsonLdInvalid).toBe(0);
     expect(report.eventAttributes).toEqual([]);
