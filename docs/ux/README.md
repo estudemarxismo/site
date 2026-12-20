@@ -47,6 +47,6 @@
 
 | Feature | Issue | Status | Spec | Telas |
 | :--- | :--- | :--- | :--- | :--- |
-| — *(nenhum documento ainda)* | | | | |
+| [`site-publico.md`](./site-publico.md) | `N/A` — retro-UX do portal | `draft` | `N/A` — retro-UX | 9 (leitura · sumário · busca · glossário · termo · linha do tempo · listagens · áudio · serviço) |
 
 Ao criar um documento, adicione a linha acima e mantenha `Status` igual ao frontmatter.
