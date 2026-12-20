@@ -68,7 +68,7 @@ O CMS publica rascunhos aprovados serializando `src/content/` e abrindo um Pull 
 | **Conta Cloudflare** | apenas para **deploy** (não para rodar local) | Cloudflare → API Token + Account ID (ver [`DEPLOY.md`](./DEPLOY.md) §3) |
 | **Token de registry** | `NODE_AUTH_TOKEN` com permissão `packages:read` | necessário porque o site consome `@estudemarxismo/shared` (registry privado) |
 
-> **Por que o token é necessário?** O site depende de `@estudemarxismo/shared` (pin `1.0.1`, `package.json:26`), publicado no **GitHub Packages** privado. Sem autenticação, o `npm ci`/`npm install` falha com `401`/`403`. Ver [§3.2](#32-token-do-registry-npm).
+> **Por que o token é necessário?** O site depende de `@estudemarxismo/shared` (pin `1.3.0`, `package.json:26`), publicado no **GitHub Packages** privado. Sem autenticação, o `npm ci`/`npm install` falha com `401`/`403`. Ver [§3.2](#32-token-do-registry-npm).
 
 **Comandos de verificação rápida:**
 
@@ -345,7 +345,7 @@ npx --yes wrangler@4.174.0 deploy → produção
 | Sintoma | Causa provável | Ação |
 | :--- | :--- | :--- |
 | `npm install`/`npm ci` falha com **401/403** em `@estudemarxismo/...` | `NODE_AUTH_TOKEN` ausente, expirado ou sem escopo `read:packages` | Recrie o PAT com `read:packages` e reexporte a variável ([§3.2](#32-token-do-registry-npm)). |
-| `E404 Not Found - GET …@estudemarxismo%2fshared` | Token sem acesso ao pacote ou pacote não publicado | Confirme que o pacote `@estudemarxismo/shared@1.0.1` existe no GitHub Packages e que o token pertence à org. |
+| `E404 Not Found - GET …@estudemarxismo%2fshared` | Token sem acesso ao pacote ou pacote não publicado | Confirme que o pacote `@estudemarxismo/shared@1.3.0` existe no GitHub Packages e que o token pertence à org. |
 | `astro check` reclama de uma **coleção/entrada** (ex.: "did not match the schema") | Frontmatter fora do contrato Zod | Corrija os campos conforme [§5.3](#53-campos-por-coleção-além-do-bloco-comum); rode `npx astro check` de novo. |
 | Teste de integridade falha por **slug inexistente / ciclo em `pre_requisitos`** | Referência a conteúdo não existente ou ciclo | Alinhe `pre_requisitos`/`conteúdos_chave`/`relacionados`/`etapas` com os slugs reais; quebre o ciclo. |
 | **Guard POLITICA §4** falha ("mais de uma versão de zod") | Duplicidade de `zod` na árvore | Garanta `"zod": "4.6.7"` + `"overrides": { "zod": "4.6.7" }`; rode `npm ls zod`. |

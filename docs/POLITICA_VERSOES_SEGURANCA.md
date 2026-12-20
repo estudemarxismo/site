@@ -224,7 +224,7 @@ A importação em bloco/cega é **proibida**. Todo documento precisa passar por 
 > *(Substitui o critério anterior de "bump manual por marco": a partir de 18/12/2026 todo commit de
 > mudança bumpa a versão — a mecânica está na §11.2.)*
 
-- **Fonte única da verdade:** o campo `version` do `package.json` (hoje **`0.2.0`**), mantido em
+- **Fonte única da verdade:** o campo `version` do `package.json` (hoje **`0.5.0`**), mantido em
   sincronia com o `package-lock.json`. O `version` do lock acompanha o do `package.json`
   (`npm version <tipo> --no-git-tag-version` atualiza os dois; se o npm reescrever flags `peer`/`dev`
   alheias ao nosso diff, edite só as duas linhas de `version` à mão para manter o lock limpo).
