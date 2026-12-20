@@ -3,8 +3,13 @@ import BrandLogo from './BrandLogo.astro';
 import { ThemeToggle } from './islands/ThemeToggle';
 import { SearchTrigger } from './islands/SearchTrigger';
 import { NAV_ITEMS, START_CTA, isCurrent } from '../data/navigation';
+import { externalLinkRel } from '../lib/site-routes';
 
 const pathname = Astro.url.pathname;
+
+// Links externos da estrutura (publicados pelo CMS) recebem `rel` de segurança;
+// internos/âncoras não (o atributo é omitido).
+const rel = (href: string) => externalLinkRel(href);
 ---
 
 <header
@@ -46,6 +51,7 @@ const pathname = Astro.url.pathname;
                     <li>
                       <a
                         href={item.href}
+                        rel={rel(item.href)}
                         aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
                         class="flex min-h-9 items-center px-3 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-accent)] aria-[current=page]:text-[var(--color-accent)]"
                       >
@@ -56,6 +62,7 @@ const pathname = Astro.url.pathname;
                       <li>
                         <a
                           href={child.href}
+                          rel={rel(child.href)}
                           aria-current={isCurrent(child.href, pathname) ? 'page' : undefined}
                           class="flex min-h-9 items-center px-3 text-sm text-[var(--color-ink-secondary)] hover:text-[var(--color-accent)] aria-[current=page]:text-[var(--color-accent)]"
                         >
@@ -70,6 +77,7 @@ const pathname = Astro.url.pathname;
               <li class="shrink-0">
                 <a
                   href={item.href}
+                  rel={rel(item.href)}
                   aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
                   class="whitespace-nowrap border-b-2 border-transparent py-1 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-accent)] aria-[current=page]:text-[var(--color-ink)]"
                 >
@@ -89,6 +97,7 @@ const pathname = Astro.url.pathname;
       <ThemeToggle client:load transition:persist="theme-toggle" transition:animate="none" />
       <a
         href={START_CTA.href}
+        rel={rel(START_CTA.href)}
         class="hidden h-9 shrink-0 whitespace-nowrap items-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-ink)] transition-colors duration-[var(--duration-micro)] hover:bg-[var(--color-accent-hover)] xl:inline-flex"
       >
         {START_CTA.label}
@@ -120,6 +129,7 @@ const pathname = Astro.url.pathname;
                 <li>
                   <a
                     href={item.href}
+                    rel={rel(item.href)}
                     aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
                     class="flex min-h-11 items-center px-3 text-sm font-medium aria-[current=page]:text-[var(--color-accent)]"
                   >
@@ -131,6 +141,7 @@ const pathname = Astro.url.pathname;
                         <li>
                           <a
                             href={child.href}
+                            rel={rel(child.href)}
                             aria-current={isCurrent(child.href, pathname) ? 'page' : undefined}
                             class="flex min-h-11 items-center px-3 text-sm aria-[current=page]:text-[var(--color-accent)]"
                           >

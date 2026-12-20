@@ -3,6 +3,7 @@ import BrandLogo from './BrandLogo.astro';
 import { InstallPwaButton } from './islands/InstallPwaButton';
 import { getAppVersion } from '../lib/app-version';
 import { FOOTER_GROUPS, FOOTER_LICENSE_LINKS, FOOTER_TEXTS } from '../data/footer';
+import { externalLinkRel } from '../lib/site-routes';
 
 const year = new Date().getFullYear();
 const appVersion = getAppVersion(import.meta.env);
@@ -37,6 +38,7 @@ const lastGroupIndex = groups.length - 1;
               <li>
                 <a
                   href={link.href}
+                  rel={externalLinkRel(link.href)}
                   data-testid={link.href === '/rss.xml' ? 'footer-rss-link' : undefined}
                   class="inline-flex min-h-9 items-center text-sm text-[var(--color-ink-secondary)] underline-offset-4 transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-accent)] hover:underline"
                 >

@@ -116,8 +116,24 @@ O banco **SQLite** do CMS é copiado automaticamente **todo dia às 03:00** (Sch
 > **Pelo painel:** a mesma navegação pode ser editada na Área do Webmaster (§2.4); a alteração vira um PR e segue o gate de CI.
 
 ### 3.2. Rodapé (`SiteFooter`)
-1. Abra `src/components/SiteFooter.astro`.
-2. Edite o array `groups` (`Estudar` e `Projeto`) para incluir, renomear ou remover links do rodapé.
+1. Abra `src/data/footer.ts` (módulo gerado pelo editor de Rodapé do CMS na publicação estrutural).
+2. Edite `FOOTER_GROUPS` (colunas `Estudar` e `Projeto`) para incluir, renomear ou remover links; `FOOTER_TEXTS` guarda os textos institucional/licença/aviso e `FOOTER_LICENSE_LINKS`, os destinos fixos da licença.
+3. `src/components/SiteFooter.astro` apenas renderiza esses dados — inclusive o botão de instalação do PWA, que acompanha o **último** grupo.
+
+### 3.3. Destinos aceitos nos links da estrutura (allowlist)
+
+Os `href` de `NAV_ITEMS`, `START_CTA`, `FOOTER_GROUPS` e `FAQ_GROUPS` são renderizados **crus** no atributo `href`, então só entram destinos da allowlist:
+
+| Aceito | Exemplo |
+| :--- | :--- |
+| `https://` ou `http://` (com host) | `https://www.marxists.org/` |
+| `mailto:` ou `tel:` (com destino) | `mailto:contato@estudemarxismo.com.br` |
+| Caminho interno iniciado por `/` | `/textos/` |
+| Âncora iniciada por `#` | `#conteudo` |
+
+Ficam **de fora**: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:` e qualquer outro esquema; URL protocol-relative (`//host`); caminho relativo sem `/` inicial; e href com espaço ou caractere de controle (o parser de URL do browser descarta TAB/CR/LF, então `java\tscript:` chegaria ao atributo como `javascript:`).
+
+**Onde é aplicado:** no CMS (borda com `400 VALIDATION_ERROR` + serializadores do publish) e no portal — `classifyHref`/`isAllowedHref` em `src/lib/site-routes.ts` e o gate `tests/unit/href-allowlist.test.ts`, que roda no `npm test` e reprova citando o item e o destino. Link externo da estrutura sai automaticamente com `rel="noopener noreferrer"`.
 
 ---
 

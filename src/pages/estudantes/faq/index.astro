@@ -5,6 +5,7 @@ import SiteFooter from '../../../components/SiteFooter.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from '../../../lib/seo';
 import { FAQ_GROUPS } from '../../../data/faq';
+import { externalLinkRel } from '../../../lib/site-routes';
 
 const faqJsonLd = [
   buildFaqPageJsonLd(
@@ -93,6 +94,7 @@ const faqJsonLd = [
                         <p class="mt-2.5 font-sans text-sm">
                           <a
                             href={item.linkHref}
+                            rel={externalLinkRel(item.linkHref)}
                             class="font-medium text-[var(--color-accent)] underline underline-offset-4 hover:text-[var(--color-accent-hover)]"
                           >
                             {item.linkLabel} →
