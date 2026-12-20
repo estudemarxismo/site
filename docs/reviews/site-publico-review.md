@@ -90,13 +90,14 @@ permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 
 ## Fechados
 
-Correções entregues pelo card `t_8dbea73b` (@dev, 20/12/2026). **O veredito não muda aqui**: a rodada de re-review do `@sec` é que reabre o gate (S3/documentação da CSP não conta como fechamento de S1/S2).
+Correções entregues pelos cards `t_8dbea73b` (S1/S2) e `t_e557fb7e` (S3) — @dev, 20/12/2026. **O
+veredito não muda aqui**: a rodada de re-review do `@sec` é que reabre o gate.
 
 | Achado | Commit | Teste |
 | :--- | :--- | :--- |
 | S1 — XSS no JSON-LD (`set:html`/`JSON.stringify` sem escape) | `6e04b90` | `tests/unit/json-ld-serialization.test.ts` (payload `</script><script>…</script>` no título: escape `\u003c`, `JSON.parse` íntegro e render do `JsonLd.astro`) + gate `scripts/check-published-html.mjs` (JSON-LD com `<` derruba o build) |
 | S2 — XSS no corpo MDX (`<Content />` sem sanitização) | `6e04b90` | `tests/unit/content-sanitize.test.ts` (pipeline real do `satteri`: `<script>`, `on*`, `javascript:`, allowlist de componentes e os 54 arquivos do acervo) + `tests/e2e/xss-hardening.spec.ts` (documento vivo) |
-| (parte do S3) CSP `'unsafe-inline'` | `6e04b90` (documentação) | `public/_headers` (comentário) + `docs/SEGURANCA-CONTEUDO.md`; hashes de CSP, COOP/CORP e allowlist do Insights seguem no card `t_e557fb7e` |
+| S3 — CSP `'unsafe-inline'`, allowlist morta do Insights, COOP/CORP | `a80302d` | `script-src` sem `'unsafe-inline'` e com 10 hashes sha256 derivados do `dist` (`tests/unit/csp-headers.test.ts`: conjunto CSP = `scripts/allowed-inline-scripts.json`, COOP/CORP `same-origin`, helpers de regeneração e `cspCoverageProblems`); gate de build compara CSP ↔ `dist` (inline novo sem hash, hash órfão e `'unsafe-inline'` derrubam `npm run build`); `tests/e2e/csp-inline-hashes.spec.ts` roda o `dist` sob o `_headers` real: 5 páginas sem violação de CSP com tema/SW/ilhas vivos, busca Pagefind/WASM funcionando e `<script>` inline injetado **bloqueado** |
 
 **Evidência de fechamento (probe com build real, Chromium via Playwright).** Artigo temporário com `titulo: 'Probe </script><script>document.documentElement.dataset.xss=1</script>'` e `<script>document.documentElement.dataset.bodyxss=1</script>` + `<img onerror>` no corpo:
 
@@ -107,12 +108,24 @@ Correções entregues pelo card `t_8dbea73b` (@dev, 20/12/2026). **O veredito n�
 
 No build corrigido, o JSON-LD sai como `"headline":"Probe \u003c/script\u003e\u003cscript\u003e…"` (JSON válido, sem `<`) e o `<script>`/`<img onerror>` do corpo não chegam ao HTML. O arquivo de probe foi removido antes do commit (`git status` limpo) e o gate de build passou nas 51 páginas.
 
+**Evidência do S3 (CSP por hash — build real em Chromium, commit `a80302d`).** 51 páginas, 10 scripts inline (anti-FOUC, registro do SW e loaders do Astro) → 10 tokens `'sha256-…'` em `script-src`, **zero** `'unsafe-inline'`. O harness `scripts/serve-dist.mjs` serve o `dist` com o `_headers` real (o mesmo da edge):
+
+| Prova (Playwright) | Resultado medido |
+| :--- | :--- |
+| Inline desconhecido bloqueado | `page.addScriptTag('…dataset.injected="1"')` → violação `script-src-elem` (`blockedURI: inline`), `dataset.injected` **ausente** |
+| JSON-LD intacto sem hash | 1–2 blocos `application/ld+json` por página, texto íntegro, **nenhuma** violação (data block não é avaliado pelo `script-src`) |
+| Tema / Service Worker / hidratação | `documentElement.dataset.theme = "papel"`, SW registrado com scope `/`, 4–16 ilhas hidratadas |
+| Busca Pagefind (WASM) | `data-search-engine="pagefind"`, 15 resultados para `capital`, sem violação |
+| Páginas exercitadas | `/`, `/analises/como-ler-o-capital/`, `/glossario/`, `/estudo/`, `/manutencao/` |
+
+Prova de não-vacuidade (mutação reversa, mesmo build): (1) hash do script de tema removido → gate **vermelho** (`script inline do dist sem hash na CSP`) e E2E falha com `dataset.theme = null` (script realmente bloqueado); (2) CSP frouxa (sem hashes, com `'unsafe-inline'`) → `addScriptTag` **executa** e o E2E de injeção falha; (3) `'unsafe-inline'` reintroduzido junto dos hashes → gate vermelho (o navegador ignora o keyword quando há hash — CSP3 —, então o gate guarda a clareza da diretiva).
+
 ## Pendências
 
 | # | Severidade | Descrição | Card | Dono |
 | :--- | :--- | :--- | :--- | :--- |
 | P1 | `[ALTO]` | XSS armazenado via JSON-LD (`set:html` sem escape) e corpo MDX sem sanitização, com CSP `unsafe-inline` — **corrigido em `6e04b90`**, aguardando re-review | `t_8dbea73b` | @dev |
-| P2 | `[SUGESTÃO]` | CSP: hashes em vez de `unsafe-inline`; allowlist do CF Insights sem uso; COOP/CORP | `t_e557fb7e` | @dev |
+| P2 | `[SUGESTÃO]` | CSP: hashes em vez de `unsafe-inline`; allowlist do CF Insights sem uso; COOP/CORP — **resolvido em `a80302d`**, aguardando re-review | `t_e557fb7e` | @dev |
 
 ## LGPD
 
@@ -145,9 +158,9 @@ No build corrigido, o JSON-LD sai como `"headline":"Probe \u003c/script\u003e\u0
 
 - **Modelo:** `wrangler.jsonc` declara **apenas** `assets.directory: ./dist` (`not_found_handling: 404-page`, `html_handling: auto-trailing-slash`); **não há `main`/Worker script**, SSR, Durable Objects, KV, R2 ou binding. A superfície de execução no edge é a de assets estáticos da Cloudflare.
 - **Rotas dinâmicas:** só `src/pages/api/search-fallback.json.ts`, que é **gerado no build** (JSON estático) e `robots.txt.ts`/`rss.xml.ts` (build-time). Não há endpoint que leia query/body em runtime.
-- **Headers:** `public/_headers` cobre `/*` com CSP, HSTS (1 ano, subdomínios, preload), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` e `frame-ancestors 'none'`. Rotas de estado (`/manutencao`, `/sw.js`) têm cache explícito. A verificação ao vivo confirma os headers iguais aos do repositório.
+- **Headers:** `public/_headers` cobre `/*` com CSP (script por hash, sem `'unsafe-inline'`), HSTS (1 ano, subdomínios, preload), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` e `frame-ancestors 'none'`. Rotas de estado (`/manutencao`, `/sw.js`) têm cache explícito. A verificação ao vivo confirma os headers iguais aos do repositório (S3 entregue em `a80302d`; a rodada de re-review confirma na edge).
 - **Previews:** workflow só para PR do próprio repo (`preview.yml:22`) e a version URL responde `302` para o login do Access (verificado anonimamente).
-- **Terceiros:** YouTube só em `iframe` `youtube-nocookie.com` **após clique** (`MediaLightbox.tsx:28,67`); fontes self-hosted; nenhum analytics no HTML ao vivo. A allowlist do CF Insights na CSP é condicional e hoje não é usada (S3).
+- **Terceiros:** YouTube só em `iframe` `youtube-nocookie.com` **após clique** (`MediaLightbox.tsx:28,67`); fontes self-hosted; nenhum analytics no HTML ao vivo. Os hosts do Cloudflare Insights **saíram** da CSP (`script-src`/`connect-src`, commit `a80302d`): o beacon só existe com `CF_WEB_ANALYTICS_TOKEN` e o gate de build exige token + hosts + declaração em `/privacidade/` juntos.
 - **Persistência local:** `localStorage`/`sessionStorage`/IndexedDB para tema, preferências e progresso; nenhum `document.cookie`. O Service Worker cacheia apenas assets próprios e nunca rotas de estado.
 
 ## Conteúdo público e licença (CC BY-SA 4.0)
