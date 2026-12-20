@@ -1,0 +1,23 @@
+---
+import { serializeJsonLd } from '../lib/json-ld';
+
+/**
+ * Emite blocos `application/ld+json` com o conteúdo escapado.
+ *
+ * Componente único de emissão de dados estruturados: centralizar aqui impede
+ * que páginas voltem a usar `set:html={JSON.stringify(schema)}` (achado S1 do
+ * review `site-publico` — ver `src/lib/json-ld.ts`).
+ */
+interface Props {
+  /** Schemas JSON-LD a emitir, na ordem recebida. */
+  schemas: ReadonlyArray<Record<string, unknown>>;
+}
+
+const { schemas } = Astro.props;
+---
+
+{
+  schemas.map((schema) => (
+    <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
+  ))
+}

@@ -1,0 +1,15 @@
+{
+  "$comment": "Allowlist de scripts inline do dist (sha256 do conteúdo). Revise o diff antes de regenerar: um script novo aqui é código executando em todas as páginas.",
+  "hashes": [
+    "8ce8b5940506bc7700a8133f21f19641f3a3fd15a527056395096ffc4e3ec8ef",
+    "ba8c4fa140e614adcca12d79303711e97480eadc99433603cf38f3e9ad9051c0",
+    "c486ff3daec552c840bb88a1c2372161c429c8223c792f24b78d06a4e0180b3f",
+    "c4a060819d9cb03e4ba78b50afd8b338b51309973535fe2081e77fad41d0dbe6",
+    "c515e1eda0c43f41637a51190de430023a77e8c41adb82a93a31de6f4a5ddb7f",
+    "cac8b3c3c99d8fd799c0058e04eeac1bd87b989f799327386894fec7739df5b1",
+    "d0eee207acebf71d2be97e9e5982130bd579abec9608602816f732b0119b63d4",
+    "d41bc35562ebdd0082db4b878540e2dbb783155269935b8c40918858a524b362",
+    "e28f3bb38ac92892d1152cf5f9cafaf2ea2368519db072a2c1e8751461fc0d8f",
+    "ef3684a17c036e485cdad35d7e257940679b0d5ddcd65d1d5b89c09331c3fc40"
+  ]
+}

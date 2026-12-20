@@ -11,6 +11,7 @@ Este diretório reúne a documentação viva do portal público `estudemarxismo.
 | [`UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Pesquisa de UX de leitura longa (referência pré-código). |
 | [`ARQUITETURA_IMAGENS.md`](./ARQUITETURA_IMAGENS.md) | Consumo de imagens: variantes `avif`/`webp` geradas pelo CMS, `<picture>`, dimensões anti-CLS. |
 | [`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Versões estáveis/LTS, testes pré-commit, privacidade LGPD/GDPR e curadoria de fontes (Seção 9: direitos autorais/MIA). |
+| [`SEGURANCA-CONTEUDO.md`](./SEGURANCA-CONTEUDO.md) | XSS no conteúdo editorial: escape do JSON-LD, sanitização no build (allowlist de componentes/tags) e gate de publicação do `dist`. |
 | [`GUIA_ESCRITORES_E_EDITORES.md`](./GUIA_ESCRITORES_E_EDITORES.md) ([PDF](./GUIA_ESCRITORES_E_EDITORES.pdf)) | Passo a passo para escrever e revisar os tipos de conteúdo. |
 | [`GUIA_WEBMASTER.md`](./GUIA_WEBMASTER.md) ([PDF](./GUIA_WEBMASTER.pdf)) | Administração de menus, seções, categorias, SEO e deploy. |
 | [`DEPLOY.md`](./DEPLOY.md) | Deploy em Cloudflare Workers via GitHub Actions, operação, kill-switch e rollback (§4). |

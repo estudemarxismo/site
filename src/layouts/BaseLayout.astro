@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import BackToTop from '../components/BackToTop.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { SearchModal } from '../components/islands/SearchModal';
 import {
   DEFAULT_LOCALE,
@@ -65,9 +66,7 @@ const cfWebAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim(
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteOgImage} />
-    {jsonLdList.map((schema) => (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
-    ))}
+    <JsonLd schemas={jsonLdList} />
     {cfWebAnalyticsToken && (
       <script
         is:inline

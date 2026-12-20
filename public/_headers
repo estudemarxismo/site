@@ -4,6 +4,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  # script-src mantém 'unsafe-inline' de propósito: o Astro emite scripts inline próprios
+  # (anti-FOUC de tema/leitura, registro do SW e loaders de hidratação) e asset estático na
+  # Cloudflare não aceita nonce. Os sinks de XSS do conteúdo editorial estão fechados no
+  # build (docs/SEGURANCA-CONTEUDO.md); hashes de CSP + COOP/CORP seguem no card t_e557fb7e.
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com https://central.estudemarxismo.com.br; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /_astro/*
