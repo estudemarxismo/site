@@ -39,7 +39,7 @@ Executados no worktree `t_eec2c625`, branch `docs/reviews-retro3-t_eec2c625`, cu
 | Lint | `npm run lint` · eslint `10.16.0` | `exit 0 · 0 erros` | `43f844c` |
 | Check | `npm run check` · astro `7.4.14` | `exit 0 · 176 arquivos · 0 errors / 0 warnings / 0 hints` | `43f844c` |
 | Build | `npm run build` · astro + pagefind | `exit 0 · 33 páginas indexadas` | `43f844c` |
-| Markdown | `npx -y markdownlint-cli2@0.24.2 --no-globs --config ../../cms/.markdownlint-cli2.jsonc` | `exit 0 · 1 arquivo · 0 issues` (site não tem config própria — caveat v2) | `43f844c` |
+| Markdown | `npx -y markdownlint-cli2@0.24.2 --no-globs --config ../cms/.markdownlint-cli2.jsonc` | `exit 0 · 2 arquivos · 0 issues` (review + índice; site não tem config própria — caveat v2) | `43f844c` |
 | Semgrep | — | `N/A — não instrumentado no repo (card t_f0e171f1)` | `43f844c` |
 | Trivy | — | `N/A — não instrumentado no repo (card t_f0e171f1)` | `43f844c` |
 | Gitleaks | `gitleaks git --redact --exit-code 1` · `v8.30.1` | `exit 0 · 139 commits · no leaks found` | `43f844c` |
