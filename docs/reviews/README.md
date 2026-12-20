@@ -66,7 +66,7 @@
 
 | Feature | Veredito | Rodadas | Range | Data |
 | :--- | :--- | :--- | :--- | :--- |
-| — *(nenhum review ainda)* | | | | |
+| [`site-publico`](./site-publico-review.md) | `REPROVADO` (2 altos) | 1 | `43f844c..43f844c` | 20/12/2026 |
 
 ## Referências
 
