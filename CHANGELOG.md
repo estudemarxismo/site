@@ -24,31 +24,78 @@ plataforma estiver em beta — ver
 
 ## [Unreleased]
 
-> Preparado para receber as mudanças ainda não versionadas. Ao cortar a próxima
-> release (`v0.y.z`), este bloco é consolidado e a Release é criada pelo workflow
-> `cut-release.yml` (notas automáticas a partir dos commits).
+> Vazio por construção: as versões **0.2.1 → 0.5.0** abaixo foram promovidas a
+> partir do histórico real (`git log`) e cada entrada cita o commit de origem.
+> Todo PR de `feat`/`fix` volta a adicionar a sua linha aqui.
 
 ### Added
 
 <!-- Novas funcionalidades. -->
-- **FAQ e metadados de categoria estruturados (`#14`, Fase 3.3, `v0.5.0`):** o FAQ (`/estudantes/faq/`) e os metadados das categorias do Atlas deixam de ficar hard-coded e passam a consumir módulos de dados **tipados e determinísticos** — `src/data/faq.ts` (`FAQ_GROUPS`) e `src/data/category-meta.ts` (`CATEGORY_META_DATA`) — o mesmo formato que os editores de FAQ e Categorias do CMS geram na publicação via PR. `src/lib/catalog.ts` passa a derivar `CATEGORY_META` (mapa por slug) de `CATEGORY_META_DATA`, preservando o contrato consumido por páginas e ilhas. Testes: `tests/unit/faq-data.test.ts` (integridade dos grupos/perguntas e validação dos links contra o registro de rotas) e `tests/unit/category-meta-data.test.ts` (cobertura exata de `CATEGORIAS_PRINCIPAIS`, unicidade de slug/número e domínio dos tokens).
-- **Rodapé estruturado em `src/data/footer.ts` (`#13`, Fase 3.2, `v0.4.0`):** o `SiteFooter` deixa de ter as colunas de links e os textos hard-coded e passa a consumir um módulo de dados **tipado e determinístico** (`FOOTER_GROUPS`, `FOOTER_TEXTS`, `FOOTER_LICENSE_LINKS`) — o mesmo formato que o editor de Rodapé do CMS gera na publicação via PR. Layout e links ficam **idênticos** (mesmo HTML, incluindo os **espaços explícitos** `{' '}` entre texto e links e o `whitespace-nowrap` da versão, correções da v0.2.1), e o botão de instalação do PWA passa a acompanhar o **último** grupo (antes dependia do título "Projeto"). O registro de rotas ganha `/rss.xml` (feed público, sem barra final) e o helper `isExternalHref`. Testes: `tests/unit/footer-data.test.ts` (integridade dos links + paridade do HTML) somado ao gate existente `tests/unit/footer-spacing.test.ts`.
-- **Cabeçalho — submenus + registro canônico de rotas internas (`#12`, Fase 3.1, `v0.3.0`):** o `NavItem` de `src/data/navigation.ts` ganha `children` opcional (submenus) e o `SiteHeader` renderiza o submenu em **dropdown** acessível no desktop (`<details>`/`<summary>` com `aria-current` nos filhos) e **lista aninhada** no menu mobile — itens sem submenu seguem **idênticos** (sem regressão visual). Novo `src/lib/site-routes.ts` centraliza o **registro de rotas internas** (estáticas + prefixos dinâmicos `/estudo/`, `/analises/`, `/trilhas/`) com `isInternalRoute`/`isValidInternalRoute`; o CMS (#12) mantém um **espelho** deste registro para validar no editor e o PR do site trava a integridade em `tests/unit/navigation-links.test.ts` (todo `href` do cabeçalho e o CTA apontam para rotas reais).
 
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
-- **Política de versionamento a cada commit (Semver):** todo commit de mudança passa a bumpar a versão no **mesmo commit** da alteração — `feat`→**minor**, `fix`/`perf`/`refactor`→**patch**, breaking→**major** (em `0.x`, **minor**), `docs`/`chore`/`ci`/`test`/`style` **sem bump**. Mecânica: `npm version <tipo> --no-git-tag-version` + lockfile, no commit da mudança (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11).
 
 ### Fixed
 
 <!-- Correções de bugs. -->
-- **Rodapé — barra inferior em 3 colunas de largura igual (`v0.2.2`, 18/12/2026):** no breakpoint `lg` a barra inferior deixa de usar `flex`/`justify-between` (que deixava os dois primeiros blocos “colados”, sem gutter uniforme) e passa a `grid` de **3 colunas de largura igual** com `gap-8` uniforme; o bloco da versão (`v<semver> · <sha> · <data>`) alinha-se à direita da própria coluna (`justify-self-end` + `text-right`). No mobile mantém-se o empilhamento (`flex-col` + `gap-2`). Regressão travada por `tests/unit/footer-spacing.test.ts`.
-- **Rodapé — espaços comidos pelo `compressHTML` + versão quebrando linha (`v0.2.1`, 18/12/2026):** o `compressHTML` do build colapsava a quebra de linha do template e **sumia** com os espaços entre o texto e os `<a>` inline, produzindo `do<a…>Marxists Internet Archive</a>` e `licença<a…>CC BY-SA 4.0</a>` (grudados). Os espaços passam a ser **explícitos** no template (`{' '}` em `src/components/SiteFooter.astro`), independentes do whitespace de quebra de linha. A versão do rodapé (`v<semver> · <sha> · <data>`) não quebra mais linha (`whitespace-nowrap`). Regressão travada por `tests/unit/footer-spacing.test.ts` (Container API com `compressHTML: true`) e pelas asserções de texto em `tests/e2e/home.spec.ts`.
 
 ### Security
 
 <!-- Correções de vulnerabilidade / endurecimento. -->
+
+---
+
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- **FAQ e metadados de categoria estruturados (`#14`, Fase 3.3):** o FAQ (`/estudantes/faq/`) e os metadados das categorias do Atlas deixam de ficar hard-coded e passam a consumir módulos de dados **tipados e determinísticos** — `src/data/faq.ts` (`FAQ_GROUPS`) e `src/data/category-meta.ts` (`CATEGORY_META_DATA`) — o mesmo formato que os editores de FAQ e Categorias do CMS geram na publicação via PR. `src/lib/catalog.ts` passa a derivar `CATEGORY_META` (mapa por slug) de `CATEGORY_META_DATA`, preservando o contrato consumido por páginas e ilhas. Testes: `tests/unit/faq-data.test.ts` (integridade dos grupos/perguntas e validação dos links contra o registro de rotas) e `tests/unit/category-meta-data.test.ts` (cobertura exata de `CATEGORIAS_PRINCIPAIS`, unicidade de slug/número e domínio dos tokens). (`4364aee`)
+
+### Changed
+
+- **Proveniência declarada no acervo (`estudemarxismo/cms#52`):** `fonte_origem` passa a ser explícito em 70 arquivos do acervo — 10 `mia`, 59 `autoral`, 1 `outro` — em vez de inferido por heurística, acompanhado do script de backfill idempotente que gera a marcação. (`6aeda57`, `9b06dd5`)
+- chore(deps): `@estudemarxismo/shared` 1.1.0 → 1.2.0 (`0b14b8c`) e 1.2.0 → 1.3.0 (`43f844c`).
+
+---
+
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- **Rodapé estruturado em `src/data/footer.ts` (`#13`, Fase 3.2):** o `SiteFooter` deixa de ter as colunas de links e os textos hard-coded e passa a consumir um módulo de dados **tipado e determinístico** (`FOOTER_GROUPS`, `FOOTER_TEXTS`, `FOOTER_LICENSE_LINKS`) — o mesmo formato que o editor de Rodapé do CMS gera na publicação via PR. Layout e links ficam **idênticos** (mesmo HTML, incluindo os **espaços explícitos** `{' '}` entre texto e links e o `whitespace-nowrap` da versão, correções da v0.2.1), e o botão de instalação do PWA passa a acompanhar o **último** grupo (antes dependia do título "Projeto"). O registro de rotas ganha `/rss.xml` (feed público, sem barra final) e o helper `isExternalHref`. Testes: `tests/unit/footer-data.test.ts` (integridade dos links + paridade do HTML) somado ao gate existente `tests/unit/footer-spacing.test.ts`. (`d90acba`)
+
+---
+
+## [0.3.0] - 2026-12-19
+
+### Added
+
+- **Cabeçalho — submenus + registro canônico de rotas internas (`#12`, Fase 3.1):** o `NavItem` de `src/data/navigation.ts` ganha `children` opcional (submenus) e o `SiteHeader` renderiza o submenu em **dropdown** acessível no desktop (`<details>`/`<summary>` com `aria-current` nos filhos) e **lista aninhada** no menu mobile — itens sem submenu seguem **idênticos** (sem regressão visual). Novo `src/lib/site-routes.ts` centraliza o **registro de rotas internas** (estáticas + prefixos dinâmicos `/estudo/`, `/analises/`, `/trilhas/`) com `isInternalRoute`/`isValidInternalRoute`; o CMS (#12) mantém um **espelho** deste registro para validar no editor e o PR do site trava a integridade em `tests/unit/navigation-links.test.ts` (todo `href` do cabeçalho e o CTA apontam para rotas reais). (`d04109c`)
+
+### Changed
+
+- **Política de versionamento a cada commit (Semver):** todo commit de mudança passa a bumpar a versão no **mesmo commit** da alteração — `feat`→**minor**, `fix`/`perf`/`refactor`→**patch**, breaking→**major** (em `0.x`, **minor**), `docs`/`chore`/`ci`/`test`/`style` **sem bump**. Mecânica: `npm version <tipo> --no-git-tag-version` + lockfile, no commit da mudança (ver [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) §11). (`4154433`, `90e2ac7`)
+
+### Docs
+
+- **Guias operacionais atualizados:** webhook pós-merge, modo manutenção, backups, conflitos `409` do publish, identidade Cinza-Papel e versionamento semver, no mesmo lote. (`eefb2d8`)
+
+---
+
+## [0.2.2] - 2026-12-18
+
+### Fixed
+
+- **Rodapé — barra inferior em 3 colunas de largura igual (18/12/2026):** no breakpoint `lg` a barra inferior deixa de usar `flex`/`justify-between` (que deixava os dois primeiros blocos "colados", sem gutter uniforme) e passa a `grid` de **3 colunas de largura igual** com `gap-8` uniforme; o bloco da versão (`v<semver> · <sha> · <data>`) alinha-se à direita da própria coluna (`justify-self-end` + `text-right`). No mobile mantém-se o empilhamento (`flex-col` + `gap-2`). Regressão travada por `tests/unit/footer-spacing.test.ts`. (`4a68eb7`)
+
+---
+
+## [0.2.1] - 2026-12-18
+
+### Fixed
+
+- **Rodapé — espaços comidos pelo `compressHTML` + versão quebrando linha (18/12/2026):** o `compressHTML` do build colapsava a quebra de linha do template e **sumia** com os espaços entre o texto e os `<a>` inline, produzindo `do<a…>Marxists Internet Archive</a>` e `licença<a…>CC BY-SA 4.0</a>` (grudados). Os espaços passam a ser **explícitos** no template (`{' '}` em `src/components/SiteFooter.astro`), independentes do whitespace de quebra de linha. A versão do rodapé (`v<semver> · <sha> · <data>`) não quebra mais linha (`whitespace-nowrap`). Regressão travada por `tests/unit/footer-spacing.test.ts` (Container API com `compressHTML: true`) e pelas asserções de texto em `tests/e2e/home.spec.ts`. (`1ddf866`)
 
 ---
 
