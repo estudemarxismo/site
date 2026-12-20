@@ -16,7 +16,13 @@ checks:
   semgrep: N/A
   trivy: N/A
   gitleaks: N/A
-fechados: []
+fechados:
+  - achado: S1
+    commit: 6e04b90
+    teste: tests/unit/json-ld-serialization.test.ts + gate scripts/check-published-html.mjs
+  - achado: S2
+    commit: 6e04b90
+    teste: tests/unit/content-sanitize.test.ts + tests/e2e/xss-hardening.spec.ts
 ---
 
 # Review — site-publico (headers, zero cookies/externos, CC BY-SA e superfície do Worker)
@@ -84,17 +90,28 @@ permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 
 ## Fechados
 
-**Vazio por construção.** Retro-review: nenhum achado desta rodada foi corrigido ainda. O mapa passa a ser preenchido quando o card `t_8dbea73b` fechar (commit + teste que prova).
+Correções entregues pelo card `t_8dbea73b` (@dev, 20/12/2026). **O veredito não muda aqui**: a rodada de re-review do `@sec` é que reabre o gate (S3/documentação da CSP não conta como fechamento de S1/S2).
 
 | Achado | Commit | Teste |
 | :--- | :--- | :--- |
-| — *(nenhum ainda; retro-review sem fix)* | | |
+| S1 — XSS no JSON-LD (`set:html`/`JSON.stringify` sem escape) | `6e04b90` | `tests/unit/json-ld-serialization.test.ts` (payload `</script><script>…</script>` no título: escape `\u003c`, `JSON.parse` íntegro e render do `JsonLd.astro`) + gate `scripts/check-published-html.mjs` (JSON-LD com `<` derruba o build) |
+| S2 — XSS no corpo MDX (`<Content />` sem sanitização) | `6e04b90` | `tests/unit/content-sanitize.test.ts` (pipeline real do `satteri`: `<script>`, `on*`, `javascript:`, allowlist de componentes e os 54 arquivos do acervo) + `tests/e2e/xss-hardening.spec.ts` (documento vivo) |
+| (parte do S3) CSP `'unsafe-inline'` | `6e04b90` (documentação) | `public/_headers` (comentário) + `docs/SEGURANCA-CONTEUDO.md`; hashes de CSP, COOP/CORP e allowlist do Insights seguem no card `t_e557fb7e` |
+
+**Evidência de fechamento (probe com build real, Chromium via Playwright).** Artigo temporário com `titulo: 'Probe </script><script>document.documentElement.dataset.xss=1</script>'` e `<script>document.documentElement.dataset.bodyxss=1</script>` + `<img onerror>` no corpo:
+
+| Estado | `dataset.xss` | `dataset.bodyxss` | `<script>` em `.reading-prose` | atributos `on*` |
+| :--- | :--- | :--- | :--- | :--- |
+| Antes (`43f844c`) | `"1"` (executou) | `"1"` (executou) | 1 | 1 |
+| Depois (`6e04b90`) | ausente | ausente | 0 | 0 |
+
+No build corrigido, o JSON-LD sai como `"headline":"Probe \u003c/script\u003e\u003cscript\u003e…"` (JSON válido, sem `<`) e o `<script>`/`<img onerror>` do corpo não chegam ao HTML. O arquivo de probe foi removido antes do commit (`git status` limpo) e o gate de build passou nas 51 páginas.
 
 ## Pendências
 
 | # | Severidade | Descrição | Card | Dono |
 | :--- | :--- | :--- | :--- | :--- |
-| P1 | `[ALTO]` | XSS armazenado via JSON-LD (`set:html` sem escape) e corpo MDX sem sanitização, com CSP `unsafe-inline` | `t_8dbea73b` | @dev |
+| P1 | `[ALTO]` | XSS armazenado via JSON-LD (`set:html` sem escape) e corpo MDX sem sanitização, com CSP `unsafe-inline` — **corrigido em `6e04b90`**, aguardando re-review | `t_8dbea73b` | @dev |
 | P2 | `[SUGESTÃO]` | CSP: hashes em vez de `unsafe-inline`; allowlist do CF Insights sem uso; COOP/CORP | `t_e557fb7e` | @dev |
 
 ## LGPD
