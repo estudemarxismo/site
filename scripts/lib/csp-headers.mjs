@@ -16,8 +16,6 @@
  * @module scripts/lib/csp-headers
  */
 
-import { createHash } from 'node:crypto';
-
 /** URL do beacon do Cloudflare Web Analytics — único script externo previsto. */
 export const CF_INSIGHTS_BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
 
@@ -251,16 +249,3 @@ export function cspCoverageProblems({ csp, inlineHashes, beaconPresent }) {
   return problems;
 }
 
-/**
- * Calcula o sha256 hexadecimal de um trecho (atalho usado nos testes/gate).
- *
- * @param {string} content Texto cujo digest se quer.
- * @returns {string} sha256 hexadecimal.
- * @example
- * ```js
- * inlineSha256('abc'); // 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
- * ```
- */
-export function inlineSha256(content) {
-  return createHash('sha256').update(content, 'utf8').digest('hex');
-}
