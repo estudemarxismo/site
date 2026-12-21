@@ -66,7 +66,7 @@
 
 | Feature | Veredito | Rodadas | Range | Data |
 | :--- | :--- | :--- | :--- | :--- |
-| — *(nenhum review ainda)* | | | | |
+| [`destacar-na-timeline`](./destacar-na-timeline-review.md) (produtor `schemas`, PR #10) | `APROVADO` | 1 | `3c477c6..e80cc13` | 21/12/2026 |
 
 ## Referências
 
