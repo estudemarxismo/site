@@ -298,7 +298,7 @@ medido** com margem de ~10–20% — **não afrouxar sem novo baseline documenta
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | `/` (home) | 0,75 | 0,98 | 5 500 | 0,20 | 200 |
 | `/estudo/o-capital-a-mercadoria/` | 0,65 | 0,98 | 7 000 | 0,20 | 200 |
-| `/analises/` | 0,75 | 0,98 | 4 500 | 0,20 | 200 |
+| `/analises/` | 0,75 | 0,98 | 5 000 | 0,20 | 200 |
 | `/glossario/` | 0,75 | 0,98 | 5 500 | 0,20 | 200 |
 
 > **Ratificação do PO (16/12/2026, Opção C).** O **alvo** de produto é `LCP ≤ 4 500 ms`,
@@ -319,6 +319,32 @@ medido** com margem de ~10–20% — **não afrouxar sem novo baseline documenta
 > A **mediana** de 3 runs é estável; a **1ª run de uma sessão** costuma sair pior (cold start da
 > máquina — já observado LCP de ~7,2 s na home e ~7,5 s no artigo). Como o LHCI asserta a mediana,
 > um outlier em 1 de 3 runs não derruba o gate.
+
+**Re-baseline do LCP de `/analises/` nos runners do GitHub (21/12/2026 — card `t_cbc0162c`).** O
+baseline acima foi medido **localmente** (16/12/2026). Nos runners do GitHub o piso de `/analises/`
+subiu para **~4 505 ms** — acima do limite de `4 500 ms` que valia desde a `#40` — e o check
+obrigatório `Lighthouse CI (mobile)` passou a reprovar **qualquer** PR de código, inclusive PRs que
+não tocam a página (ex.: `site#87`, run `50738997712`, attempts 1 e 2, jobs `156569690402` e
+`156571375045`). A página e os assets são **idênticos** à `main` (o review `@sec` comparou os
+`dist/` de base e head: `_astro/*` 63/63 com `sha256` igual; só `linha-do-tempo/index.html` difere),
+ou seja, **não é regressão de PR** — é o baseline real do runner.
+
+Medições do runner (mediana de 3 runs por attempt, `maxNumericValue` assertado):
+
+| Attempt | Amostras de LCP de `/analises/` (ms) | Mediana (ms) |
+| :-- | :-- | :-- |
+| 1 (job `156569690402`) | 4508,3813 · 4505,5029 · 4506,0416 | **4 505,5029** |
+| 2 (job `156571375045`) | 4505,3875 · 4505,3030 · 4506,5651 | **4 505,3030** |
+
+Decisão: **limite de `/analises/` de `4 500` → `5 000 ms`** (baseline do runner + ~11 %, dentro da
+regra de calibração “baseline medido + margem ≈ 10–20 %” e alinhado à margem da home, ~4 975 →
+5 500). A página é uma listagem análoga a `/glossario/` (mesmos thresholds de Performance/A11y); o
+`4 500 ms` era o **alvo de produto** mantido só porque o baseline local (~3 910 ms) era **melhor**
+que o alvo — com o baseline do runner acima do alvo, a linha passa a valer o **piso de regressão**,
+como as demais. O `numberOfRuns` (3) e o `throttling` (`simulate`) **não** foram alterados: a
+variância entre amostras é de ~±3 ms (o problema é *bias* do ambiente, não ruído), então mexer na
+medição não resolveria o falso-vermelho. Apertar `/analises/` de volta até o alvo do PRD segue como
+escopo da `#47` (Fase 6).
 
 - **TBT ≤ 200 ms** é o limite "bom" do Core Web Vitals (baseline medido ≈ 0–16 ms).
 - **INP:** o Lighthouse 12.6.1 (via `@lhci/cli@0.15.x`) **ainda não expõe o INP como métrica

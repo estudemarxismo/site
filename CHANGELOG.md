@@ -36,6 +36,7 @@ plataforma estiver em beta — ver
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **CI: re-baseline do LCP de `/analises/` no Lighthouse (`t_cbc0162c`).** O limite de `largest-contentful-paint` de `/analises/` sobe de `4 500` para `5 000 ms` em [`lighthouserc.json`](lighthouserc.json). O baseline local de 16/12/2026 (~3 910 ms) subiu para **~4 505 ms** nos runners do GitHub, deixando o check obrigatório `Lighthouse CI (mobile)` vermelho em qualquer PR de código — inclusive PRs que não tocam a página (ex.: `site#87`, run `50738997712`) — sem regressão real (`_astro/*` 63/63 com `sha256` idêntico entre base e head). Novo limite = baseline do runner + ~11 %, dentro da regra de calibração “baseline + 10–20 %”. Detalhes e medições em [`docs/DEPLOY.md`](docs/DEPLOY.md) §6.
 
 ### Fixed
 
