@@ -3,7 +3,7 @@ feature: destacar-na-timeline
 status: aprovado
 area: frontend
 risco_provisorio: alto
-risco_efetivo: null
+risco_efetivo: alto
 triagem:
   auth: false
   pii_menor: false
