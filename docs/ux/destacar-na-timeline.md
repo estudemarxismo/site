@@ -1,6 +1,6 @@
 ---
 feature: destacar-na-timeline
-status: draft
+status: aprovado
 issue: "#28"
 spec: docs/specs/destacar-na-timeline.md
 telas:
@@ -11,10 +11,10 @@ data: 20/12/2026
 
 # UX — destacar-na-timeline (marco automático na Linha do Tempo)
 
-> **Status do documento:** `draft` — escrito sobre a spec `docs/specs/destacar-na-timeline.md` (PR #82,
-> branch `docs/spec-issue-28-destacar-na-timeline`, head `f60a562`). Passa a `aprovado` no **GATE 1**
-> junto com a spec. Onde a spec delega decisão ao `@ui-ux` (**spec §9 D2**), este documento **decide** e o
-> PO ratifica no GATE 1.
+> **Status do documento:** `aprovado` — aprovado no **GATE 1** (PO, 20/12/2026) junto com a spec
+> `docs/specs/destacar-na-timeline.md` (PR #82, branch `docs/spec-issue-28-destacar-na-timeline`, head
+> `f60a562`). Onde a spec delega decisão ao `@ui-ux` (**spec §9 D2**), este documento **decide** e o PO
+> ratificou no GATE 1.
 
 > **Resumo para o GATE 1 (4 linhas):**
 > 1. **Zero string nova para o leitor** — o marco derivado reusa o card, a lista mobile, o painel "Síntese
@@ -31,7 +31,7 @@ data: 20/12/2026
 
 - **Issue:** [`#28`](https://github.com/estudemarxismo/site/issues/28)
 - **Spec:** `docs/specs/destacar-na-timeline.md` (PR #82; head `f60a562`) — `risco_provisorio: alto` ·
-  `risco_efetivo: null` (aguarda GATE 1) · `contrato_cross_repo: true`
+  `risco_efetivo: null` (GATE 1 aprovado em 20/12/2026) · `contrato_cross_repo: true`
 - **Telas / componentes afetados:**
   - `/linha-do-tempo/` — `src/pages/linha-do-tempo/index.astro:20-98` (montagem dos `milestones`), `:149`
     (ilha `DialecticalTimeline` com `client:load`), `:151-172` (índice `<noscript>`)
@@ -49,11 +49,10 @@ data: 20/12/2026
 - **Fora do escopo deste doc:** formulário no CMS (spec D3), `analises`/`trilhas` como fonte (D4), grafo
   (spec R8), ordenação/filtros/dedupe (spec R3/R10), estado vazio global da página (pendência U4 do
   [`site-publico.md`](./site-publico.md)).
-- **Premissa de piloto (spec D1, aberta no GATE 1):** este documento usa a recomendação da spec —
+- **Piloto aprovado no GATE 1 (spec D1, decidida pelo PO em 20/12/2026):**
   `a-guerra-civil-na-franca` (`src/content/textos/pt-br/a-guerra-civil-na-franca.mdx:7-9` — `ano: 1871`,
   `categoria_principal: historia-movimentos` —, flag + `timeline_meta`) e `manifesto-do-partido-comunista`
-  (flag, mas já citado em `1848-manifesto-comunista.json:14` ⇒ deduplicado). Outros textos escolhidos pelo
-  PO não mudam nada aqui.
+  (flag, mas já citado em `1848-manifesto-comunista.json:14` ⇒ deduplicado).
 
 ### O que muda para o leitor — e o que não muda
 
@@ -342,15 +341,15 @@ síntese) são conteúdo do frontmatter — o `@dev` não os reescreve.
 
 | # | Risco / decisão | Impacto | Proposta / dono |
 | :-: | :--- | :--- | :--- |
-| D2 | **Decidida por `@ui-ux`:** sem selo visual (`Obra`/`Automático`); CTA `Ler obra completa` + `ArrowRight` decorativo (§2) | baixo | **PO ratifica no GATE 1**; se quiser proveniência visível, exige um campo novo em `TimelineMilestoneItem` (fora da spec) ⇒ nova rodada |
-| U1 | `#manifesto-do-partido-comunista` (id de texto deduplicado) não casa com nenhum `milestones[].slug` ⇒ cai no padrão `1867-o-capital-livro-1` sem aviso (`timeline.ts:113-130`) | baixo | aceitar (é o comportamento atual de hash desconhecido) **ou** mapa de alias texto→marco explícito — fora da spec; `PO decide no GATE 1` |
+| D2 | **Decidida por `@ui-ux`:** sem selo visual (`Obra`/`Automático`); CTA `Ler obra completa` + `ArrowRight` decorativo (§2) | baixo | **Ratificada pelo PO no GATE 1** (20/12/2026); se quiser proveniência visível, exige um campo novo em `TimelineMilestoneItem` (fora da spec) ⇒ nova rodada |
+| U1 | `#manifesto-do-partido-comunista` (id de texto deduplicado) não casa com nenhum `milestones[].slug` ⇒ cai no padrão `1867-o-capital-livro-1` sem aviso (`timeline.ts:113-130`) | baixo | **Aceita pelo PO no GATE 1** (20/12/2026): cai no padrão de hash desconhecido; mapa de alias texto→marco explícito segue fora da spec |
 | U2 | Sem `timeline_meta.conceito_destaque`, o slot `Conceito:` concatena **todos** os `conceitos_chave` (o piloto tem 4 ⇒ `Comuna de Paris · Estado Operário · Luta de Classes · Revolução`) | baixo | editorial: preencher `conceito_destaque` quando houver > 2 conceitos (§4.5); sem mudança de código — `@ui-ux` + quem edita |
-| U3 | Sem `timeline_meta.local_publicacao`, `Publicação:` mostra `String(ano)` ⇒ `1871` redundante com o ano (spec R5) | baixo | editorial: preencher `local_publicacao`; esconder a linha exigiria mudar o mapeamento da spec — `PO decide se vale` |
-| U4 | `titulo_curto`/`conceito_destaque`/`impacto` só têm `min(2)`; valor longo cresce o card (`items-stretch`, coluna inteira) e o `dd` do painel | médio | guia editorial de tamanho (§4.5) + revisão de conteúdo; **não** criar `max()` novo no schema nesta feature — `PO/editorial` |
+| U3 | Sem `timeline_meta.local_publicacao`, `Publicação:` mostra `String(ano)` ⇒ `1871` redundante com o ano (spec R5) | baixo | **Aceita pelo PO no GATE 1** (20/12/2026): editorial preenche `local_publicacao`; esconder a linha exigiria mudar o mapeamento da spec |
+| U4 | `titulo_curto`/`conceito_destaque`/`impacto` só têm `min(2)`; valor longo cresce o card (`items-stretch`, coluna inteira) e o `dd` do painel | médio | **Aceita pelo PO no GATE 1** (20/12/2026): guia editorial de tamanho (§4.5) + revisão de conteúdo; **não** criar `max()` novo no schema nesta feature |
 | U5 | A cor do derivado segue `categoria_principal`, não a trilha: `1871 · A Guerra Civil na França` é `historia-movimentos` (verde) na fileira **Marcos Teóricos** | baixo | esperado pela spec R5 e coerente com o filtro de categoria; a trilha é sempre textual (`Marco Teórico`) + posição acima do eixo — `PO ciência` |
-| U6 | Piloto **D1** ainda aberto (quais 2 MDX levam a flag); o doc e o E2E assumem a recomendação da spec | médio (afeta os dados do E2E) | `PO decide D1 no GATE 1`; o desenho não muda com outros textos — só os slugs dos cenários |
+| U6 | Piloto **D1** decidido pelo PO no GATE 1: `a-guerra-civil-na-franca` (com `timeline_meta`) + `manifesto-do-partido-comunista` (dedupe); o doc e o E2E usam esses dois textos | médio (afeta os dados do E2E) | **Decidido pelo PO (D1) no GATE 1** (20/12/2026); o desenho não muda com outros textos — só os slugs dos cenários |
 | U7 | Estado vazio do filtro (`Nenhum marco nesta categoria.` + `Limpar filtros`) e vazio global (U4) do `site-publico.md` continuam pendentes | baixo | herdado do retro-UX; a feature não cria nem agrava (só soma marcos) — `@dev` quando pegar o pacote do retro-UX |
 | U8 | Sem selo, o leitor não distingue curadoria (explícito) de projeção (derivado) | baixo | **deliberado** (D2): a auditoria fica no histórico git do `.mdx` (spec §5 R); o leitor não precisa dessa informação para agir |
 
-> **Próximo passo:** GATE 1 — PO aprova a spec **e** este documento (`status: draft → aprovado`, D1/D2/U1
-> fechadas) antes de o `@dev` codificar a UI (regra v2, `docs/ux/README.md`).
+> **GATE 1 aprovado (PO, 20/12/2026):** este documento e a spec passam a `aprovado`; D1/D2/U1/U3/U4
+> fechadas. Próximo passo: `@dev` codifica a UI (regra v2, `docs/ux/README.md`).

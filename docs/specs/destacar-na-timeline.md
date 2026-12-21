@@ -1,6 +1,6 @@
 ---
 feature: destacar-na-timeline
-status: draft
+status: aprovado
 area: frontend
 risco_provisorio: alto
 risco_efetivo: null
@@ -270,13 +270,16 @@ sequenceDiagram
 | P4 | Premissa | `timeline_meta.titulo_curto` sobrescreve `texto.titulo_curto` (que já existe em `textoSchema` — `estudemarxismo/schemas: src/content-schemas.ts:251`); o título completo permanece `texto.titulo` | `@arq` |
 | P5 | Premissa | O caminho explícito hoje tem `??` sobre `.join(' · ')` (`src/pages/linha-do-tempo/index.astro:82-83`), tornando o fallback `cat.title` inalcançável com `conceitos_chave: []`; como todos os 12 JSON têm `conceitos_chave` não vazio, ninguém é afetado e a feature **não** altera o explícito. O derivado usa o fallback correto (R5) | `@arq` |
 | P6 | Premissa | **Nenhum ADR novo**: evolução de contrato coberta por `adr-0001` (shared fonte única) e `adr-0018` (release por tag no SHA aprovado); `adr: []` | `@arq` |
-| D1 | Aberta | Quais textos-MDX de piloto levam a flag no PR (dados do E2E). **Recomendação:** `a-guerra-civil-na-franca` (1871, não citado por nenhum marco explícito; com `timeline_meta`: `titulo_curto`, `local_publicacao`, `conceito_destaque` para exercitar overrides e a sincronia com `1871-comuna-de-paris`) **e** `manifesto-do-partido-comunista` (já citado em `1848-manifesto-comunista.json:14` — prova o dedupe) | PO — GATE 1 |
-| D2 | Aberta | Selo/tratamento visual do marco derivado (ex.: rótulo "Obra" ou nenhum) e confirmação do label do CTA reusado ("Ler obra completa"); a Issue cita "Ler obra completa →" mas o componente atual renderiza "Ler obra completa" (`src/pages/linha-do-tempo/index.astro:57`) | `@ui-ux` — `docs/ux/destacar-na-timeline.md` no GATE 1 |
-| D3 | Aberta | Formulário no CMS para editar `destacar_na_timeline`/`timeline_meta` (autoria via painel) — fora deste escopo; abrir card no `cms` após o `shared 1.5.0` | PO / `@maestro` |
-| D4 | Aberta | Estender o atalho a `analises`/guias (`analiseSchema`) no futuro | PO — follow-up |
+| D1 | Decidida (GATE 1) | Quais textos-MDX de piloto levam a flag no PR (dados do E2E). **Recomendação:** `a-guerra-civil-na-franca` (1871, não citado por nenhum marco explícito; com `timeline_meta`: `titulo_curto`, `local_publicacao`, `conceito_destaque` para exercitar overrides e a sincronia com `1871-comuna-de-paris`) **e** `manifesto-do-partido-comunista` (já citado em `1848-manifesto-comunista.json:14` — prova o dedupe) | **PO no GATE 1 (20/12/2026):** piloto = `a-guerra-civil-na-franca` (com `timeline_meta`) + `manifesto-do-partido-comunista` (dedupe) |
+| D2 | Decidida (GATE 1) | Selo/tratamento visual do marco derivado (ex.: rótulo "Obra" ou nenhum) e confirmação do label do CTA reusado ("Ler obra completa"); a Issue cita "Ler obra completa →" mas o componente atual renderiza "Ler obra completa" (`src/pages/linha-do-tempo/index.astro:57`) | **PO no GATE 1 (20/12/2026): ratificada a decisão do `@ui-ux`** — sem selo visual; CTA `Ler obra completa` + `ArrowRight` decorativa (`docs/ux/destacar-na-timeline.md` §2) |
+| D3 | Follow-up | Formulário no CMS para editar `destacar_na_timeline`/`timeline_meta` (autoria via painel) — fora deste escopo; abrir card no `cms` após o `shared 1.5.0` | PO / `@maestro` — follow-up (fora desta entrega) |
+| D4 | Follow-up | Estender o atalho a `analises`/guias (`analiseSchema`) no futuro | PO — follow-up (fora desta entrega) |
+
+**Decisões do PO no GATE 1 (20/12/2026) sobre os pontos abertos do `@ui-ux` (`docs/ux/destacar-na-timeline.md` §7):** **U1** = aceitar (hash de texto deduplicado cai no padrão `1867-o-capital-livro-1`); **U3** = aceitar (fallback `String(ano)` em `Publicação:`); **U4** = aceitar (guia editorial de tamanho, sem `max()` novo no schema).
 
 ## 10. Histórico
 
 | Data | Status | Evento | Ref |
 | :--- | :--- | :--- | :--- |
 | 20/12/2026 | draft | Spec criada pelo `@arq` | `t_81c60f3c` |
+| 20/12/2026 | aprovado | GATE 1 — PO aprovou spec + UX (D1/D2/U1/U3/U4); triagem risco_provisorio alto (contrato cross-repo) | — |
