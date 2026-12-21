@@ -49,6 +49,26 @@ export const PROFILE_LABELS: Record<PerfilTrilha, string> = {
 };
 
 /**
+ * Espelho local (client-safe) de `formatAuthorsList` de `@estudemarxismo/shared/content`.
+ *
+ * Duplicado para manter este módulo livre de zod (o pacote compartilhado reexporta os
+ * schemas); a paridade é travada por `tests/unit/catalog-parity.test.ts`.
+ *
+ * @param authors Lista de autores com `nome`.
+ * @returns Nomes unidos por ` e ` no padrão pt-BR (`Ana e Bruno` · `Ana, Bruno e Carla`).
+ * @example
+ * formatAuthorsList([{ nome: 'Karl Marx' }, { nome: 'Friedrich Engels' }]);
+ * // 'Karl Marx e Friedrich Engels'
+ */
+export function formatAuthorsList(authors: readonly { nome: string }[]): string {
+  const names = authors.map((author) => author.nome.trim()).filter(Boolean);
+  if (names.length === 0) return '';
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} e ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+}
+
+/**
  * Mapa de metadados das categorias indexado pelo slug canônico.
  *
  * Derivado de `CATEGORY_META_DATA` (arquivo gerado pelo CMS — issue #14). O
