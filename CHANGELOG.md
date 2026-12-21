@@ -24,14 +24,17 @@ plataforma estiver em beta — ver
 
 ## [Unreleased]
 
-> Vazio por construção: as versões **0.2.1 → 0.5.0** abaixo foram promovidas a
+> Vazio por construção: as versões **0.2.1 → 0.6.0** abaixo foram promovidas a
 > partir do histórico real (`git log`) e cada entrada cita o commit de origem.
 > Todo PR de `feat`/`fix` volta a adicionar a sua linha aqui.
+>
+> **Gap de versão:** a `0.5.1` existiu no `package.json` (bump de patch do #74,
+> commit `123ce48`, 20/12/2026), mas nunca teve seção, tag nem release — o que
+> estava sob ela foi consolidado em `[0.6.0]`.
 
 ### Added
 
 <!-- Novas funcionalidades. -->
-- **Marcos automáticos na Linha do Tempo via frontmatter (`#28`, `v0.6.0`):** texto publicado (`status: publicado`, `idioma: pt-br`) com `destacar_na_timeline: true` passa a gerar um marco derivado na trilha **Marcos Teóricos** da Linha do Tempo — `slug` = `id` do texto, ano do texto, `track: 'teorico'`, CTA fixo `Ler obra completa` → `/estudo/<slug>/` e curadoria opcional em `timeline_meta` (`titulo_curto`, `local_publicacao`, `conceito_destaque`, `impacto`, `explorador_isotype`; allowlist estrita de 5 campos), sobre o contrato `@estudemarxismo/shared` **1.5.0** (pin exato). O agregador puro `src/lib/timeline-milestones.ts` absorve o mapeamento que vivia inline em `src/pages/linha-do-tempo/index.astro` (extração sem mudança de saída) e aplica **dedupe: o marco explícito vence** quando o texto já é citado em `relacionados` (ex.: `manifesto-do-partido-comunista` ∈ `1848-manifesto-comunista.json` não gera card novo). O derivado é projeção de build: não vira nó nem aresta do Grafo de Conhecimento, e `textoSchema` raiz segue *strip* (o publish do CMS continua descartando `copyrightReviewed*`). Piloto (D1): `a-guerra-civil-na-franca` (1871, com `timeline_meta`) e `manifesto-do-partido-comunista` (dedupe) ⇒ contador `13 marcos · 8 teóricos · 5 históricos`. Testes: `tests/unit/timeline-milestones.test.ts` (novo: mapeamento R5, filtros R2, dedupe B3/B4, CTA R6, isotype R7, sort R10), `tests/unit/content-schemas.test.ts` (schema 1.5.0, B1/B5–B7, strip de `copyrightReviewed*`), `tests/unit/content-repository-integrity.test.ts` (R8 com o piloto) e `tests/e2e/timeline.spec.ts` (derivado selecionável com hash/CTA/`timeline_meta`, dedupe, par dialético 1871, axe nos 3 temas, mobile 375 sem overflow).
 
 ### Changed
 
@@ -44,7 +47,18 @@ plataforma estiver em beta — ver
 ### Security
 
 <!-- Correções de vulnerabilidade / endurecimento. -->
-- **Allowlist de esquema nos links da estrutura (`t_7ff1b86c`, `v0.5.1`, 20/12/2026):** `SiteHeader`, `SiteFooter` e o FAQ renderizam os destinos de `src/data/{navigation,footer,faq}.ts` **crus** em `<a href={…}>`, então uma edição manual do módulo (ou uma regressão no serializador do CMS) voltava a publicar `javascript:`/`data:` no portal — o CMS já recusa esses valores na borda e no publish (`estudemarxismo/cms` PR #103), mas o módulo é arquivo versionado. O portal passa a espelhar a política em `src/lib/site-routes.ts` (`classifyHref`/`isAllowedHref`/`HREF_POLICY_MESSAGE`: `https://`, `http://`, `mailto:`, `tel:`, `/…`, `#…`; recusa `//host` protocol-relative e o bypass por TAB/CR/LF, que o parser de URL do browser descarta) e o novo gate `tests/unit/href-allowlist.test.ts` varre `NAV_ITEMS`, `START_CTA`, `FOOTER_GROUPS` e `FAQ_GROUPS` no `npm test` — a falha nomeia o item e o destino, então um dado ruim não chega ao deploy. Links externos da estrutura recebem `rel="noopener noreferrer"` automaticamente (`externalLinkRel`, travado por `tests/unit/structure-link-rel.test.ts`, que mocka os dados porque hoje todos os destinos são internos).
+
+---
+
+## [0.6.0] - 2026-12-21
+
+### Added
+
+- **Marcos automáticos na Linha do Tempo via frontmatter (`#28`, `v0.6.0`):** texto publicado (`status: publicado`, `idioma: pt-br`) com `destacar_na_timeline: true` passa a gerar um marco derivado na trilha **Marcos Teóricos** da Linha do Tempo — `slug` = `id` do texto, ano do texto, `track: 'teorico'`, CTA fixo `Ler obra completa` → `/estudo/<slug>/` e curadoria opcional em `timeline_meta` (`titulo_curto`, `local_publicacao`, `conceito_destaque`, `impacto`, `explorador_isotype`; allowlist estrita de 5 campos), sobre o contrato `@estudemarxismo/shared` **1.5.0** (pin exato). O agregador puro `src/lib/timeline-milestones.ts` absorve o mapeamento que vivia inline em `src/pages/linha-do-tempo/index.astro` (extração sem mudança de saída) e aplica **dedupe: o marco explícito vence** quando o texto já é citado em `relacionados` (ex.: `manifesto-do-partido-comunista` ∈ `1848-manifesto-comunista.json` não gera card novo). O derivado é projeção de build: não vira nó nem aresta do Grafo de Conhecimento, e `textoSchema` raiz segue *strip* (o publish do CMS continua descartando `copyrightReviewed*`). Piloto (D1): `a-guerra-civil-na-franca` (1871, com `timeline_meta`) e `manifesto-do-partido-comunista` (dedupe) ⇒ contador `13 marcos · 8 teóricos · 5 históricos`. Testes: `tests/unit/timeline-milestones.test.ts` (novo: mapeamento R5, filtros R2, dedupe B3/B4, CTA R6, isotype R7, sort R10), `tests/unit/content-schemas.test.ts` (schema 1.5.0, B1/B5–B7, strip de `copyrightReviewed*`), `tests/unit/content-repository-integrity.test.ts` (R8 com o piloto) e `tests/e2e/timeline.spec.ts` (derivado selecionável com hash/CTA/`timeline_meta`, dedupe, par dialético 1871, axe nos 3 temas, mobile 375 sem overflow). (`1a0e692`)
+
+### Security
+
+- **Allowlist de esquema nos links da estrutura (`t_7ff1b86c`, `v0.5.1` consolidado na `0.6.0`, 20/12/2026):** `SiteHeader`, `SiteFooter` e o FAQ renderizam os destinos de `src/data/{navigation,footer,faq}.ts` **crus** em `<a href={…}>`, então uma edição manual do módulo (ou uma regressão no serializador do CMS) voltava a publicar `javascript:`/`data:` no portal — o CMS já recusa esses valores na borda e no publish (`estudemarxismo/cms` PR #103), mas o módulo é arquivo versionado. O portal passa a espelhar a política em `src/lib/site-routes.ts` (`classifyHref`/`isAllowedHref`/`HREF_POLICY_MESSAGE`: `https://`, `http://`, `mailto:`, `tel:`, `/…`, `#…`; recusa `//host` protocol-relative e o bypass por TAB/CR/LF, que o parser de URL do browser descarta) e o novo gate `tests/unit/href-allowlist.test.ts` varre `NAV_ITEMS`, `START_CTA`, `FOOTER_GROUPS` e `FAQ_GROUPS` no `npm test` — a falha nomeia o item e o destino, então um dado ruim não chega ao deploy. Links externos da estrutura recebem `rel="noopener noreferrer"` automaticamente (`externalLinkRel`, travado por `tests/unit/structure-link-rel.test.ts`, que mocka os dados porque hoje todos os destinos são internos). (`123ce48`)
 
 ---
 
