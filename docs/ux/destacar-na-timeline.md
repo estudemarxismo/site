@@ -1,6 +1,6 @@
 ---
 feature: destacar-na-timeline
-status: aprovado
+status: implementado
 issue: "#28"
 spec: docs/specs/destacar-na-timeline.md
 telas:
@@ -11,10 +11,10 @@ data: 20/12/2026
 
 # UX — destacar-na-timeline (marco automático na Linha do Tempo)
 
-> **Status do documento:** `aprovado` — aprovado no **GATE 1** (PO, 20/12/2026) junto com a spec
+> **Status do documento:** `implementado` — aprovado no **GATE 1** (PO, 20/12/2026) junto com a spec
 > `docs/specs/destacar-na-timeline.md` (PR #82, branch `docs/spec-issue-28-destacar-na-timeline`, head
-> `f60a562`). Onde a spec delega decisão ao `@ui-ux` (**spec §9 D2**), este documento **decide** e o PO
-> ratificou no GATE 1.
+> `f60a562`) e implementado no PR #87 (merge squash `1a0e692`, 21/12/2026). Onde a spec delega decisão
+> ao `@ui-ux` (**spec §9 D2**), este documento **decide** e o PO ratificou no GATE 1.
 
 > **Resumo para o GATE 1 (4 linhas):**
 > 1. **Zero string nova para o leitor** — o marco derivado reusa o card, a lista mobile, o painel "Síntese
@@ -31,7 +31,7 @@ data: 20/12/2026
 
 - **Issue:** [`#28`](https://github.com/estudemarxismo/site/issues/28)
 - **Spec:** `docs/specs/destacar-na-timeline.md` (PR #82; head `f60a562`) — `risco_provisorio: alto` ·
-  `risco_efetivo: null` (GATE 1 aprovado em 20/12/2026) · `contrato_cross_repo: true`
+  `risco_efetivo: alto` (fixado pelo `@sec`, rodada 2 — 21/12/2026) · `contrato_cross_repo: true`
 - **Telas / componentes afetados:**
   - `/linha-do-tempo/` — `src/pages/linha-do-tempo/index.astro:20-98` (montagem dos `milestones`), `:149`
     (ilha `DialecticalTimeline` com `client:load`), `:151-172` (índice `<noscript>`)

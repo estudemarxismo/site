@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/estudemarxismo/site/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="CI — GitHub Actions"></a>
   <a href="https://github.com/estudemarxismo/site/actions/workflows/deploy.yml"><img src="https://img.shields.io/badge/Deploy-Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Deploy — Cloudflare Workers"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-0.5.0-6E6E6E?style=flat-square" alt="Versão"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-0.6.0-6E6E6E?style=flat-square" alt="Versão"></a>
   <a href="https://estudemarxismo.com.br"><img src="https://img.shields.io/badge/site-no%20ar-2E7D32?style=flat-square&logo=cloudflare&logoColor=white" alt="Site no ar"></a>
   <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR"><img src="https://img.shields.io/badge/licen%C3%A7a-CC%20BY--SA%204.0-EF9421?style=flat-square&logo=creativecommons&logoColor=white" alt="Licença"></a>
   <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-7.4-FF5D01?style=flat-square&logo=astro&logoColor=white" alt="Astro"></a>

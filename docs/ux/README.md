@@ -47,7 +47,7 @@
 
 | Feature | Issue | Status | Spec | Telas |
 | :--- | :--- | :--- | :--- | :--- |
-| [`destacar-na-timeline.md`](./destacar-na-timeline.md) | `#28` | `draft` | `docs/specs/destacar-na-timeline.md` (PR #82, head `f60a562`) | 2 (linha do tempo · explorador ISOTYPE) |
+| [`destacar-na-timeline.md`](./destacar-na-timeline.md) | `#28` | `implementado` | `docs/specs/destacar-na-timeline.md` (PR #82, head `f60a562`) | 2 (linha do tempo · explorador ISOTYPE) |
 | [`site-publico.md`](./site-publico.md) | `N/A` — retro-UX do portal | `draft` | `N/A` — retro-UX | 6 (leitura · busca · glossário · linha do tempo · listagens SSG · estados de serviço) |
 
 Ao criar um documento, adicione a linha acima e mantenha `Status` igual ao frontmatter.
