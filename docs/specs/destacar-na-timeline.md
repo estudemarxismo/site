@@ -1,6 +1,6 @@
 ---
 feature: destacar-na-timeline
-status: aprovado
+status: implementado
 area: frontend
 risco_provisorio: alto
 risco_efetivo: alto
@@ -10,7 +10,7 @@ triagem:
   contrato_cross_repo: true
   dinheiro: false
   migracao_destrutiva: false
-contrato: 1.4.0
+contrato: 1.5.0
 adr: []
 issue: "#28"
 branch: feat/issue-28-destacar-na-timeline
@@ -239,14 +239,14 @@ sequenceDiagram
 
 | Integração | Direção | Contrato / protocolo | Versão / pin | Permissões / segredo | Tratamento de falha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `@estudemarxismo/shared` (`./content`) | consumidor (`site`) | `textoSchema` (+ `destacar_na_timeline`, `timeline_meta`), `timelineMetaSchema`, `TimelineMeta`, `timelineIsotypeSchema`, `TimelineData` | `package.json:26` hoje **`1.4.0`** exato → **exige `1.5.0`** (minor aditivo; publicar no `schemas`) | nenhum | guard `scripts/check-shared-pin.mjs:1-25` + `npm ci` exato; Zod derruba build se o contrato divergir |
-| `estudemarxismo/cms` (consumidor indireto via `SITE_CONTENT_SCHEMAS` / `validateSiteContentPayload`) | consumidor | `apps/api`: `git/serializer.ts:84-88, 129-135`, `routes/site-content.ts:68`, `routes/publish.ts:970`; `apps/web`: `src/App.tsx:593`, `components/review/ReviewWorkspace.tsx:3` | pin `1.4.0` em `apps/api/package.json:12` e `apps/web/package.json:12` → **1.5.0** (somente bump, sem código) | nenhum | mesma guarda de pin; campos novos são opcionais ⇒ nenhum payload atual quebra |
+| `@estudemarxismo/shared` (`./content`) | consumidor (`site`) | `textoSchema` (+ `destacar_na_timeline`, `timeline_meta`), `timelineMetaSchema`, `TimelineMeta`, `timelineIsotypeSchema`, `TimelineData` | `package.json:26` **`1.5.0`** exato (pin vigente desde o #87; o draft partia de `1.4.0` e exigia o `1.5.0`, minor aditivo publicado no `schemas`) | nenhum | guard `scripts/check-shared-pin.mjs:1-25` + `npm ci` exato; Zod derruba build se o contrato divergir |
+| `estudemarxismo/cms` (consumidor indireto via `SITE_CONTENT_SCHEMAS` / `validateSiteContentPayload`) | consumidor | `apps/api`: `git/serializer.ts:84-88, 129-135`, `routes/site-content.ts:68`, `routes/publish.ts:970`; `apps/web`: `src/App.tsx:593`, `components/review/ReviewWorkspace.tsx:3` | pin **`1.5.0`** em `apps/api/package.json:12` e `apps/web/package.json:12` (o draft partia de `1.4.0`; só bump, sem código) | nenhum | mesma guarda de pin; campos novos são opcionais ⇒ nenhum payload atual quebra |
 | Conteúdo MDX publicado (`src/content/textos/**/*.mdx`) | consumidor | `textoSchema` na collection `textos` (`src/content.config.ts:13-20`) | `—` | `—` | `astro check`/`build`/`npm test` vermelhos em Zod inválido |
 | Cloudflare Workers (Static Assets) | deploy | inalterado (build estático) | `—` | `CLOUDFLARE_API_TOKEN` no CI (existente) | rollback de versão / revert (existente) |
 
 - **Envs novas:** `nenhuma`.
 - **Migrações:** aditiva e reversível, sem backfill em massa — **2 arquivos** MDX de piloto (§9 D1) recebem `destacar_na_timeline: true` (um deles com `timeline_meta`); remover a linha volta ao estado anterior. Nenhum `.json` novo em `src/content/timeline/`; nenhum arquivo removido. `publish` do CMS passa a emitir `destacar_na_timeline: false` nos textos publicados após o bump (default do schema, igual ao padrão de `obra_terceiros`/`pre_requisitos` — `estudemarxismo/schemas: src/content-schemas.ts:161, 264, 268`).
-- **Contrato cross-repo:** `site` consome hoje `1.4.0` (valor do campo `contrato` deste frontmatter); a feature exige `@estudemarxismo/shared` **`1.5.0`** — bump **minor** pela regra D5 (`feat` → minor, `AGENTS.md` §5.3), publicação pelo `schemas` em tag anotada `v1.5.0` no SHA aprovado da `main` (ADR-0018), com **2 reviews** (produtor `schemas` + consumidor `site`) e o pin `1.5.0` nos **3** consumidores (`site/package.json`, `cms/apps/api/package.json`, `cms/apps/web/package.json`) dentro do range revisado. **Ordem obrigatória:** (1) merge do contrato no `schemas` → (2) tag `v1.5.0` + `release.yml` (aprovação própria do PO) → (3) PR de bump no `cms` mergeado → (4) PR `feat/issue-28` no `site` (que inclui o bump de pin e a feature). O `check-shared-pin` compara os pins das duas `main`: site antes de cms = CI vermelho.
+- **Contrato cross-repo:** o `site` consome **`1.5.0`** exato desde o #87 (o draft partia de `1.4.0`; este frontmatter registra `contrato: 1.5.0`) — bump **minor** pela regra D5 (`feat` → minor, `AGENTS.md` §5.3), publicação pelo `schemas` em tag anotada `v1.5.0` no SHA aprovado da `main` (ADR-0018), com **2 reviews** (produtor `schemas` + consumidor `site`) e o pin `1.5.0` nos **3** consumidores (`site/package.json`, `cms/apps/api/package.json`, `cms/apps/web/package.json`) dentro do range revisado. **Ordem obrigatória (cumprida na entrega):** (1) merge do contrato no `schemas` → (2) tag `v1.5.0` + `release.yml` (aprovação própria do PO) → (3) PR de bump no `cms` mergeado → (4) PR `feat/issue-28` no `site` (que inclui o bump de pin e a feature). O `check-shared-pin` compara os pins das duas `main`: site antes de cms = CI vermelho.
 - **Sem ADR novo (§9 P6):** a evolução do contrato segue `adr-0001` (shared como fonte única) e `adr-0018` (release por tag anotada no SHA aprovado); a decisão "derivado é projeção, não nó do grafo" é local do `site` e fica congelada aqui.
 
 ## 8. Critérios de aceite (testes obrigatórios)
@@ -264,7 +264,7 @@ sequenceDiagram
 
 | # | Tipo | Descrição | Decisão adotada / quem decide |
 | :--- | :--- | :--- | :--- |
-| P1 | Premissa | `contrato: 1.4.0` é o pin **vigente** no `site` (`package.json:26`); a feature exige `1.5.0` (minor aditivo), que ainda será publicado no `schemas`. A spec descreve o contrato que está pinado e o delta necessário | `@arq` (fato do repo) |
+| P1 | Premissa | `contrato: 1.4.0` era o pin **vigente** no `site` (`package.json:26`) no draft; a feature exigia `1.5.0` (minor aditivo), então ainda a publicar no `schemas`. A spec descreve o contrato que estava pinado e o delta necessário — **o pin vigente desde o #87 é `1.5.0`** (§7, `contrato` deste frontmatter) | `@arq` (fato do repo) |
 | P2 | Premissa | O marco derivado é **projeção de build** e não vira nó/aresta do Grafo — o texto já é nó (`src/lib/content-graph.ts:143-161`); isso dispensa prefixo de slug e elimina colisão/duplicação por construção | `@arq` |
 | P3 | Premissa | Só a collection `textos` alimenta marcos automáticos nesta feature; "analises/guias" fica fora de escopo | `@arq` — ver D4 |
 | P4 | Premissa | `timeline_meta.titulo_curto` sobrescreve `texto.titulo_curto` (que já existe em `textoSchema` — `estudemarxismo/schemas: src/content-schemas.ts:251`); o título completo permanece `texto.titulo` | `@arq` |
@@ -283,3 +283,4 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | 20/12/2026 | draft | Spec criada pelo `@arq` | `t_81c60f3c` |
 | 20/12/2026 | aprovado | GATE 1 — PO aprovou spec + UX (D1/D2/U1/U3/U4); triagem risco_provisorio alto (contrato cross-repo) | — |
+| 21/12/2026 | implementado | GATE 2 — merge squash do PR #87 (`1a0e692`, `Closes #28`); review `@sec` rodada 2 `APROVADO` (`risco_efetivo: alto`); `contrato` do frontmatter → `1.5.0` (pin consumido) | `t_6d938e06` |
