@@ -255,6 +255,42 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
     await expect(explorer).toHaveAttribute('data-active-milestone', '1867-o-capital-livro-1');
   });
 
+  test('índice <noscript> (B13): sem JS lista os 13 marcos com o derivado e sem o texto deduplicado (#28)', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      javaScriptEnabled: false,
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto('/linha-do-tempo/');
+
+      const noscript = page.locator('noscript');
+      await expect(noscript).toHaveCount(1);
+      await expect(
+        noscript.getByRole('heading', {
+          level: 2,
+          name: 'Índice completo de marcos (13)',
+          exact: true,
+        }),
+      ).toBeVisible();
+
+      const entries = noscript.locator('li');
+      await expect(entries).toHaveCount(13);
+      // O matcher de texto do Playwright ignora <noscript> por padrão (como <script>/<style>);
+      // com o JS desligado o índice é renderizado de verdade, então useInnerText lê o texto visível.
+      await expect(noscript).toContainText('A Guerra Civil na França', { useInnerText: true });
+      // Dedupe (B3) também no índice sem JS: o texto já citado em 1848-manifesto-comunista não vira entrada própria
+      await expect(noscript).not.toContainText(
+        'Manifesto do Partido Comunista — Estudo Introdutório',
+        { useInnerText: true },
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
   for (const theme of ['papel', 'dark', 'sepia'] as const) {
     test(`tema ${theme}: /linha-do-tempo/ possui 0 violações axe críticas/sérias`, async ({
       page,
