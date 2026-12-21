@@ -118,9 +118,18 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
       await expect(explorer).toContainText(filter.expectedText);
     }
 
-    // Voltar para Todos restaura todos os 12 marcos
+    // Com o piloto, História & Movimentos também lista o derivado de 1871 (#28)
+    await page.locator('[data-filter-category="historia-movimentos"]').click();
+    const rail = page.getByTestId('timeline-desktop-rail');
+    await expect(rail.locator('[data-milestone-slug="a-guerra-civil-na-franca"]')).toHaveCount(1);
+    await expect(rail.locator('[data-milestone-slug="1871-comuna-de-paris"]')).toHaveCount(1);
+    await expect(rail.locator('[data-milestone-slug="manifesto-do-partido-comunista"]')).toHaveCount(0);
+
+    // Voltar para Todos restaura todos os 13 marcos (12 explícitos + 1 derivado do piloto)
     await page.locator('[data-filter-category="todos"]').click();
-    await expect(page.getByTestId('timeline-count')).toContainText('12 marcos');
+    await expect(page.getByTestId('timeline-count')).toContainText(
+      '13 marcos · 8 teóricos · 5 históricos',
+    );
   });
 
   test('mobile 375px: renderiza layout vertical limpo sem overflow horizontal e expande Explorador ISOTYPE inline', async ({
@@ -133,6 +142,10 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
     await expect(mobileList).toBeVisible();
     await expect(page.getByTestId('timeline-desktop-rail')).not.toBeVisible();
     await expect(mobileList.getByTestId('mobile-isotype-explorer')).toBeVisible();
+
+    // Derivado do piloto existe 1x no acordeão; o texto deduplicado não vira card (#28)
+    await expect(mobileList.locator('[data-mobile-milestone="a-guerra-civil-na-franca"]')).toHaveCount(1);
+    await expect(mobileList.locator('[data-mobile-milestone="manifesto-do-partido-comunista"]')).toHaveCount(0);
 
     // Tocar em 1871 · Comuna de Paris expande o Explorador inline nesse marco
     const comunaBtn = mobileList.locator('[data-mobile-milestone="1871-comuna-de-paris"]');
@@ -148,11 +161,98 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
     await expect(mobileList.getByTestId('mobile-isotype-explorer')).toHaveCount(0);
     await expect(mobileList.locator('[aria-expanded="true"]')).toHaveCount(0);
 
+    // O derivado expande o Explorador inline com os overrides de timeline_meta e o CTA da obra
+    const guerraBtn = mobileList.locator('[data-mobile-milestone="a-guerra-civil-na-franca"]');
+    await guerraBtn.click();
+    await expect(guerraBtn).toHaveAttribute('aria-expanded', 'true');
+    const guerraExplorer = mobileList.getByTestId('mobile-isotype-explorer');
+    await expect(guerraExplorer).toContainText('1871 · A Guerra Civil na França');
+    await expect(guerraExplorer).toContainText('Londres, jun. 1871');
+    await expect(guerraExplorer).toContainText('Estado Operário & Democracia Direta');
+    await expect(guerraExplorer.getByTestId('explorer-primary-cta')).toHaveAttribute(
+      'href',
+      '/estudo/a-guerra-civil-na-franca/',
+    );
+    await guerraBtn.click();
+    await expect(guerraBtn).toHaveAttribute('aria-expanded', 'false');
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow).toBe(false);
     expect(await blockingViolations(page)).toEqual([]);
+  });
+
+  test('derivado a-guerra-civil-na-franca (1871, Marcos Teóricos): seleção por clique, hash, CTA, timeline_meta e par dialético (#28)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/linha-do-tempo/', { waitUntil: 'networkidle' });
+
+    await expect(page.getByTestId('timeline-count')).toContainText('13 marcos');
+    const rail = page.getByTestId('timeline-desktop-rail');
+    const derivedCard = rail.locator('[data-milestone-slug="a-guerra-civil-na-franca"]');
+    await expect(derivedCard).toHaveCount(1);
+    await expect(derivedCard).toHaveAttribute('data-track', 'teorico');
+    await expect(derivedCard).toContainText('1871');
+    await expect(derivedCard).toContainText('A Guerra Civil na França');
+    await expect(derivedCard).toContainText('Karl Marx');
+
+    // Dedupe (B3): o texto citado em 1848-manifesto-comunista.json não gera card próprio
+    await expect(rail.locator('[data-milestone-slug="manifesto-do-partido-comunista"]')).toHaveCount(0);
+    await expect(
+      page.locator('[data-mobile-milestone="manifesto-do-partido-comunista"]'),
+    ).toHaveCount(0);
+
+    // Clique seleciona o derivado, atualiza o hash e abre o painel com timeline_meta
+    await derivedCard.click();
+    const explorer = page.getByTestId('isotype-explorer-panel');
+    await expect(explorer).toHaveAttribute('data-active-milestone', 'a-guerra-civil-na-franca');
+    await expect(page).toHaveURL(/#a-guerra-civil-na-franca$/);
+    await expect(explorer).toContainText('1871 · A Guerra Civil na França');
+    await expect(explorer).toContainText('Estado Operário & Democracia Direta');
+    await expect(explorer).toContainText('Londres, jun. 1871');
+    await expect(explorer.getByTestId('isotype-explorer-sequence')).toBeVisible();
+    const cta = explorer.getByTestId('explorer-primary-cta');
+    await expect(cta).toContainText('Ler obra completa');
+    await expect(cta).toHaveAttribute('href', '/estudo/a-guerra-civil-na-franca/');
+
+    // Par dialético 1871: derivado (teorico) × 1871-comuna-de-paris (historico)
+    const comunaCard = rail.locator('[data-milestone-slug="1871-comuna-de-paris"]');
+    await expect(comunaCard).toHaveAttribute('data-synced', 'true');
+    await expect(comunaCard).toContainText('Par dialético');
+    await expect(explorer).toContainText('Sincronia dialética');
+    await expect(explorer).toContainText('1871 · Comuna de Paris');
+
+    // A sincronia é recíproca: selecionar a Comuna marca o derivado como par dialético
+    await comunaCard.click();
+    await expect(explorer).toHaveAttribute('data-active-milestone', '1871-comuna-de-paris');
+    await expect(derivedCard).toHaveAttribute('data-synced', 'true');
+    await expect(derivedCard).toContainText('Par dialético');
+  });
+
+  test('deep-link: #a-guerra-civil-na-franca abre o marco derivado com o CTA da obra completa (#28)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/linha-do-tempo/#a-guerra-civil-na-franca', { waitUntil: 'networkidle' });
+
+    const explorer = page.getByTestId('isotype-explorer-panel');
+    await expect(explorer).toHaveAttribute('data-active-milestone', 'a-guerra-civil-na-franca');
+    await expect(explorer.getByTestId('explorer-primary-cta')).toHaveAttribute(
+      'href',
+      '/estudo/a-guerra-civil-na-franca/',
+    );
+  });
+
+  test('deep-link: #manifesto-do-partido-comunista (texto deduplicado) cai no marco padrão 1867-o-capital-livro-1 (#28, U1)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/linha-do-tempo/#manifesto-do-partido-comunista', { waitUntil: 'networkidle' });
+
+    const explorer = page.getByTestId('isotype-explorer-panel');
+    await expect(explorer).toHaveAttribute('data-active-milestone', '1867-o-capital-livro-1');
   });
 
   for (const theme of ['papel', 'dark', 'sepia'] as const) {
@@ -165,6 +265,7 @@ test.describe('Linha do Tempo Dialética & Explorador ISOTYPE (#12)', () => {
       await page.reload({ waitUntil: 'networkidle' });
 
       await expect(page.getByTestId('isotype-explorer-panel')).toBeVisible();
+      await expect(page.locator('[data-milestone-slug="a-guerra-civil-na-franca"]')).toHaveCount(1);
       expect(await blockingViolations(page)).toEqual([]);
     });
   }

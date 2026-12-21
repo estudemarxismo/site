@@ -3,6 +3,7 @@ import {
   CATEGORIAS_PRINCIPAIS as SHARED_CATEGORIAS_PRINCIPAIS,
   LEVEL_LABELS as SHARED_LEVEL_LABELS,
   PROFILE_LABELS as SHARED_PROFILE_LABELS,
+  formatAuthorsList as sharedFormatAuthorsList,
 } from '@estudemarxismo/shared/content';
 import {
   CATEGORIAS_PRINCIPAIS,
@@ -10,6 +11,7 @@ import {
   LEVEL_LABELS,
   PROFILE_LABELS,
   classifyHistoricalPeriod,
+  formatAuthorsList,
 } from '../../src/lib/catalog';
 
 /**
@@ -36,6 +38,25 @@ describe('catalog (client-safe) — paridade com @estudemarxismo/shared/content'
       expect(CATEGORY_META[slug].slug).toBe(slug);
       expect(CATEGORY_META[slug].title.length).toBeGreaterThan(0);
     }
+  });
+
+  it('formatAuthorsList espelha o pacote compartilhado (0 a 4 autores)', () => {
+    const cases: { nome: string }[][] = [
+      [],
+      [{ nome: 'Karl Marx' }],
+      [{ nome: 'Karl Marx' }, { nome: 'Friedrich Engels' }],
+      [{ nome: 'Ana' }, { nome: 'Bruno' }, { nome: 'Carla' }],
+      [{ nome: ' Ana ' }, { nome: 'Bruno' }, { nome: 'Carla' }, { nome: 'Davi' }],
+    ];
+    for (const authors of cases) {
+      expect(formatAuthorsList(authors)).toBe(sharedFormatAuthorsList(authors));
+    }
+    expect(formatAuthorsList([{ nome: 'Karl Marx' }, { nome: 'Friedrich Engels' }])).toBe(
+      'Karl Marx e Friedrich Engels',
+    );
+    expect(formatAuthorsList([{ nome: 'Ana' }, { nome: 'Bruno' }, { nome: 'Carla' }])).toBe(
+      'Ana, Bruno e Carla',
+    );
   });
 
   it('classifyHistoricalPeriod mantém os limites de período', () => {
