@@ -108,6 +108,7 @@ tests/            # Testes (Vitest)
 | [`CHANGELOG.md`](CHANGELOG.md) | Histórico de versões (Keep a Changelog + SemVer `v0.y.z`) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guia de contribuição editorial e técnica |
 | [`docs/RECONSTRUCAO.md`](docs/RECONSTRUCAO.md) | Guia de reconstrução do site (zero → deploy) |
+| [`docs/ARQUITETURA_CODIGO.md`](docs/ARQUITETURA_CODIGO.md) | Mapa arquitetural do código: pastas, fluxo de dados (Collections → grafo → rotas → ilhas → armazenamento local → busca), módulos de `src/lib/`, ilhas React, estilos, fluxo editorial, testes/CI e deploy |
 | [`docs/PRD_PRODUTO.md`](docs/PRD_PRODUTO.md) | PRD oficial: personas, matriz MVP (v1) vs. v2 |
 | [`docs/POLITICA_VERSOES_SEGURANCA.md`](docs/POLITICA_VERSOES_SEGURANCA.md) | Versões estáveis/LTS, testes pré-commit, LGPD/GDPR e curadoria de fontes |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploy em Cloudflare Workers, SSL, Analytics e Search Console |
