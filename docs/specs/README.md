@@ -75,7 +75,7 @@ Regras:
 
 | Spec | Status | Risco efetivo | Contrato | Issue | ADRs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| — *(nenhuma spec ainda)* | | | | | |
+| [`destacar-na-timeline`](./destacar-na-timeline.md) | draft | null | 1.4.0 | #28 | — |
 
 Ao criar uma spec, adicione a linha acima em ordem de criação e mantenha `Status` igual ao frontmatter.
 
