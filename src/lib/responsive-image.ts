@@ -13,16 +13,29 @@
  *   `/media/foo.jpg` → variantes `/media/foo.avif` e `/media/foo.webp`
  *
  * @see docs/ARQUITETURA_IMAGENS.md
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 
 /** Extensões raster que ganham variantes `avif`/`webp` (não SVG/GIF animado). */
 const RASTER_EXTENSIONS = new Set(['jpg', 'jpeg', 'png']);
 
+/**
+ * Formatos de variante gerados no publish do CMS ao lado da imagem original.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export type RasterVariantFormat = 'avif' | 'webp';
 
 /**
  * `true` para URLs absolutas (`http(s)://`), protocol-relative (`//`) ou inline
  * (`data:`/`blob:`) — casos em que **não** há variantes locais a resolver.
+ *
+ * @param src caminho ou URL da imagem (espaços nas bordas são ignorados).
+ * @returns `true` quando a fonte não tem variantes locais.
+ * @example
+ * isRemoteOrInlineUrl('https://x.com/a.png'); // true
+ * isRemoteOrInlineUrl('/media/a.png');         // false
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function isRemoteOrInlineUrl(src: string): boolean {
   const trimmed = src.trim();
@@ -45,6 +58,14 @@ function splitExtension(src: string): { base: string; ext: string } | null {
  * Troca a extensão raster (`jpg`/`jpeg`/`png`) por `.avif`/`.webp` mantendo o
  * basename e o diretório. Retorna `null` quando a fonte é remota/inline ou não é
  * um raster elegível (ex.: `.svg`, `.gif`, sem extensão).
+ *
+ * @param src caminho ou URL da imagem original.
+ * @param format formato de destino (`'avif'` ou `'webp'`).
+ * @returns o caminho da variante, ou `null` quando não há variante possível.
+ * @example
+ * variantSrc('/media/foo.jpg', 'avif');  // '/media/foo.avif'
+ * variantSrc('/brand/logo.svg', 'avif'); // null
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function variantSrc(src: string, format: RasterVariantFormat): string | null {
   if (isRemoteOrInlineUrl(src)) return null;
@@ -53,6 +74,12 @@ export function variantSrc(src: string, format: RasterVariantFormat): string | n
   return `${parts.base}.${format}`;
 }
 
+/**
+ * Fontes resolvidas de uma imagem para montar o `<picture>`: o original como
+ * fallback obrigatório e as variantes que existem em disco.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface ResponsiveImageSources {
   /** Fonte original (fallback obrigatório). */
   fallback: string;
@@ -69,6 +96,10 @@ export interface ResponsiveImageSources {
  * @param exists predicado de existência (build-time = `fs` em `public/`;
  *               testes = predicado determinístico). Recebe a URL-candidata da
  *               variante (ex.: `/media/foo.avif`).
+ * @returns o fallback e as variantes cujo arquivo existe; imagem remota/inline nunca consulta o predicado.
+ * @example
+ * resolveResponsiveSources('/media/foo.jpg', (p) => p === '/media/foo.webp'); // { fallback: '/media/foo.jpg', webp: '/media/foo.webp' }
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function resolveResponsiveSources(
   src: string,
@@ -82,7 +113,16 @@ export function resolveResponsiveSources(
   return sources;
 }
 
-/** `true` quando há ao menos uma variante a emitir dentro de um `<picture>`. */
+/**
+ * `true` quando há ao menos uma variante a emitir dentro de um `<picture>`.
+ *
+ * @param sources saída de `resolveResponsiveSources`.
+ * @returns `true` se houver `avif` ou `webp`; `false` quando só há o fallback.
+ * @example
+ * hasResponsiveVariants({ fallback: '/media/foo.jpg', webp: '/media/foo.webp' }); // true
+ * hasResponsiveVariants({ fallback: '/media/foo.jpg' });                          // false
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function hasResponsiveVariants(sources: ResponsiveImageSources): boolean {
   return Boolean(sources.avif || sources.webp);
 }

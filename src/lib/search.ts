@@ -1,9 +1,33 @@
+/**
+ * Contrato de busca do portal: filtros, adaptador Pagefind, índice de fallback
+ * em JSON e normalização de texto em português.
+ *
+ * O `SearchModal` carrega este módulo sob demanda (`loadSearchEngine`): no build
+ * fala com o Pagefind gerado por `pagefind --site dist`; em `astro dev`, quando
+ * `/pagefind/pagefind.js` não existe, cai no JSON leve de
+ * `/api/search-fallback.json`. A normalização remove acentos e pontuação para
+ * que "salario" encontre "salário".
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
+
 import { READING_TIME_BUCKETS, readingTimeBucket } from './reading';
 
+/**
+ * Estado dos filtros do `SearchModal` — uma string por faceta, vazia quando o
+ * filtro não está ativo. `readingTime` usa os rótulos de `READING_TIME_BUCKETS`
+ * (`≤5` / `5-10` / `>10`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface SearchFilters {
+  /** Tipo de conteúdo (`Texto`, `Análise`, `Glossário`…). */
   tipo: string;
+  /** Categoria principal exibida (ex.: `Economia Política`). */
   categoria: string;
+  /** Nível de leitura (`Iniciante`, `Intermediário`, `Avançado`). */
   nivel: string;
+  /** Autor principal. */
   autor: string;
   /** Ano de publicação (`pubDate`/`ano`) — filtro Pagefind `year`. */
   year: string;
@@ -11,6 +35,12 @@ export interface SearchFilters {
   readingTime: string;
 }
 
+/**
+ * Filtros neutros (todas as facetas vazias): estado inicial do `SearchModal` e
+ * base para limpar os filtros.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   tipo: '',
   categoria: '',
@@ -20,62 +50,149 @@ export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   readingTime: '',
 };
 
+/**
+ * Valores disponíveis em cada faceta, já na ordem de exibição dos selects:
+ * texto em ordem pt-BR, anos do mais recente ao mais antigo e faixas de tempo
+ * de leitura na ordem canônica dos buckets.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface SearchFilterOptions {
+  /** Valores de `tipo` em ordem pt-BR. */
   tipo: string[];
+  /** Valores de `categoria` em ordem pt-BR. */
   categoria: string[];
+  /** Valores de `nivel` em ordem pt-BR. */
   nivel: string[];
+  /** Valores de `autor` em ordem pt-BR. */
   autor: string[];
+  /** Anos em ordem decrescente. */
   year: string[];
+  /** Faixas de tempo de leitura na ordem de `READING_TIME_BUCKETS`. */
   readingTime: string[];
 }
 
+/**
+ * Sub-resultado de uma página (âncora `#…` dentro do documento indexado), até 3
+ * por resultado, vindos de `sub_results` do Pagefind.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface SearchSubResult {
+  /** Título da seção/âncora. */
   title: string;
+  /** URL do documento com a âncora. */
   url: string;
+  /** Trecho com `<mark>…</mark>` (parsear com `parseHighlightedExcerpt`). */
   excerpt: string;
 }
 
+/**
+ * Resultado exibido no `SearchModal`. `excerpt` e `subResults[].excerpt` vêm
+ * com `<mark>…</mark>` do Pagefind/fallback e são convertidos em segmentos por
+ * `parseHighlightedExcerpt` — nada de `dangerouslySetInnerHTML`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface SearchResultItem {
+  /** Identificador único do resultado na resposta. */
   id: string;
+  /** Rota interna do conteúdo. */
   url: string;
+  /** Título; cai na própria URL quando o índice não traz título. */
   title: string;
+  /** Trecho com `<mark>…</mark>` (parsear com `parseHighlightedExcerpt`). */
   excerpt: string;
+  /** Tipo de conteúdo (metadado Pagefind). */
   tipo?: string;
+  /** Categoria principal (metadado Pagefind). */
   categoria?: string;
+  /** Nível de leitura (metadado Pagefind). */
   nivel?: string;
+  /** Autor (metadado Pagefind). */
   autor?: string;
+  /** Ano (metadado Pagefind). */
   ano?: string;
+  /** Tempo de leitura formatado (metadado Pagefind). */
   tempo?: string;
+  /** Sub-resultados (âncoras internas do documento). */
   subResults: SearchSubResult[];
 }
 
+/**
+ * Registro do índice JSON de fallback (`/api/search-fallback.json`), gerado no
+ * build a partir das Content Collections para `astro dev` e ambientes sem
+ * Pagefind.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface FallbackSearchRecord {
+  /** Identificador no formato `<tipo>:<slug>`. */
   id: string;
+  /** Rota interna do conteúdo. */
   url: string;
+  /** Título. */
   title: string;
+  /** Resumo; vira o trecho quando o termo buscado não aparece no corpo. */
   summary: string;
+  /** Texto integral do conteúdo, base da busca textual. */
   body: string;
+  /** Tipo de conteúdo. */
   tipo: string;
+  /** Categoria principal. */
   categoria: string;
+  /** Nível de leitura. */
   nivel: string;
+  /** Autor. */
   autor: string;
+  /** Ano de publicação, como string (alimenta o filtro `year`). */
   ano?: string;
+  /** Tempo de leitura formatado (ex.: `12 min`). */
   tempo?: string;
   /** Minutos de leitura (base do filtro `reading-time` do fallback). */
   tempoMin?: number;
 }
 
+/**
+ * Interface comum aos dois backends de busca — Pagefind (`createPagefindAdapter`)
+ * e fallback JSON (`loadSearchEngine`); o `kind` informa à UI qual deles está ativo.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface SearchEngine {
+  /** Origem da busca: `pagefind` (índice do build) ou `fallback` (JSON). */
   kind: 'pagefind' | 'fallback';
+  /** Facetas disponíveis, com os valores já ordenados para os selects. */
   getFilterOptions(): Promise<SearchFilterOptions>;
+  /** Executa a busca com os filtros ativos; consulta vazia sem filtros devolve `[]`. */
   search(query: string, filters: SearchFilters): Promise<SearchResultItem[]>;
 }
 
+/**
+ * Pedaço de trecho já decodificado: texto puro e se estava entre `<mark>`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export interface ExcerptSegment {
+  /** Texto do segmento, sem HTML e com entidades decodificadas. */
   text: string;
+  /** `true` quando o segmento veio de `<mark>…</mark>`. */
   highlighted: boolean;
 }
 
+/**
+ * Normaliza texto para comparação de busca: decompõe acentos (NFD), remove
+ * diacríticos, passa a minúsculas e troca pontuação por espaço. "Salário" e
+ * "salario" viram o mesmo termo — a mesma regra vale para a consulta e para o
+ * índice.
+ *
+ * @param text texto cru.
+ * @returns texto normalizado (espaços colapsados, aparado).
+ * @example
+ * normalizePortugueseText('Salário, Preço & História!'); // 'salario preco historia'
+ * normalizePortugueseText('Mais-valia');                // 'mais valia'
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function normalizePortugueseText(text: string): string {
   return text
     .normalize('NFD')
@@ -100,6 +217,15 @@ function decodeHtmlEntities(input: string): string {
 /**
  * Converte com segurança o excerpt com `<mark>...</mark>` emitido pelo Pagefind
  * (ou pelo fallback) em segmentos de texto puros, sem usar `dangerouslySetInnerHTML`.
+ *
+ * Qualquer outra tag é removida, entidades HTML são decodificadas e segmentos
+ * vazios são descartados.
+ *
+ * @param rawExcerpt trecho com marcação `<mark>` (pode estar vazio).
+ * @returns segmentos na ordem do texto; `[]` para entrada vazia.
+ * @example
+ * parseHighlightedExcerpt('Análise do <mark>fetichismo</mark>.'); // [{ text: 'Análise do ', highlighted: false }, { text: 'fetichismo', highlighted: true }, { text: '.', highlighted: false }]
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
  */
 export function parseHighlightedExcerpt(rawExcerpt: string): ExcerptSegment[] {
   if (!rawExcerpt) return [];
@@ -127,6 +253,16 @@ export function parseHighlightedExcerpt(rawExcerpt: string): ExcerptSegment[] {
   return segments;
 }
 
+/**
+ * Conta quantas facetas estão preenchidas; é o número exibido no selo de
+ * filtros ativos do `SearchModal`.
+ *
+ * @param filters estado atual dos filtros.
+ * @returns quantidade de campos não vazios (0–6).
+ * @example
+ * countActiveFilters({ ...EMPTY_SEARCH_FILTERS, year: '1867', readingTime: '≤5' }); // 2
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function countActiveFilters(filters: SearchFilters): number {
   let count = 0;
   if (filters.tipo) count += 1;
@@ -138,10 +274,32 @@ export function countActiveFilters(filters: SearchFilters): number {
   return count;
 }
 
+/**
+ * `true` quando há ao menos uma faceta preenchida — evita disparar busca vazia
+ * e controla a visibilidade do botão "Limpar".
+ *
+ * @param filters estado atual dos filtros.
+ * @returns `true` se `countActiveFilters(filters) > 0`.
+ * @example
+ * hasActiveFilters(EMPTY_SEARCH_FILTERS); // false
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function hasActiveFilters(filters: SearchFilters): boolean {
   return countActiveFilters(filters) > 0;
 }
 
+/**
+ * Traduz os filtros da UI para o formato do Pagefind (`{ chave: [valor] }`),
+ * descartando facetas vazias. A única renomeação é `readingTime` →
+ * `reading-time`, o nome do filtro emitido no markup das páginas.
+ *
+ * @param filters estado atual dos filtros.
+ * @returns objeto pronto para `search(query, { filters })`; `{}` sem filtros ativos.
+ * @example
+ * buildPagefindFilters({ ...EMPTY_SEARCH_FILTERS, year: '1867', readingTime: '≤5' });
+ * // { year: ['1867'], 'reading-time': ['≤5'] }
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function buildPagefindFilters(filters: SearchFilters): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (filters.tipo) out.tipo = [filters.tipo];
@@ -195,6 +353,17 @@ function buildFallbackHighlightedExcerpt(sourceText: string, queryTerms: string[
   return highlighted.join('');
 }
 
+/**
+ * Deriva as facetas disponíveis a partir dos registros do índice de fallback —
+ * valores de texto em ordem pt-BR, anos em ordem decrescente e faixas de leitura
+ * na ordem de `READING_TIME_BUCKETS`.
+ *
+ * @param records registros do índice JSON de fallback.
+ * @returns as opções de filtro no mesmo formato do adaptador Pagefind.
+ * @example
+ * extractFilterOptionsFromRecords(records).year; // ['2026', '1867', '1865']
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function extractFilterOptionsFromRecords(
   records: readonly FallbackSearchRecord[],
 ): SearchFilterOptions {
@@ -222,6 +391,21 @@ export function extractFilterOptionsFromRecords(
   };
 }
 
+/**
+ * Busca em memória sobre o índice de fallback: casa **todos** os termos da
+ * consulta (em título, resumo, corpo ou autor) após normalização, exige que
+ * todos os filtros ativos batam exatamente e pontua os acertos (título 6,
+ * resumo 3, autor 2, corpo 1). Devolve no máximo 20 resultados, por score ↓ e
+ * título pt-BR ↑.
+ *
+ * @param records registros do índice de fallback.
+ * @param query texto digitado (vazio com filtros ativos é válido).
+ * @param filters filtros ativos (`EMPTY_SEARCH_FILTERS` para busca textual pura).
+ * @returns resultados ordenados, com `excerpt` contendo `<mark>…</mark>`.
+ * @example
+ * searchFallbackRecords(records, 'salario', EMPTY_SEARCH_FILTERS)[0].url; // '/estudo/o-capital-a-mercadoria/'
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function searchFallbackRecords(
   records: readonly FallbackSearchRecord[],
   query: string,
@@ -322,6 +506,19 @@ function normalizePagefindUrl(rawUrl: string): string {
   return withoutIndex.startsWith('/') ? withoutIndex : `/${withoutIndex}`;
 }
 
+/**
+ * Adaptador do módulo Pagefind (`/pagefind/pagefind.js`) para o contrato
+ * `SearchEngine`: consulta `pf.search`/`pf.filters`, hidrata os `data()` dos
+ * resultados, normaliza URLs (`index.html` removido, barra inicial garantida),
+ * limita a 15 resultados e coleta até 3 sub-resultados por página.
+ *
+ * @param pf módulo Pagefind já inicializado (`pf.init()` é chamado por `loadSearchEngine`).
+ * @returns motor de busca com `kind: 'pagefind'`.
+ * @example
+ * const engine = createPagefindAdapter(pf);
+ * (await engine.search('salario', EMPTY_SEARCH_FILTERS))[0]?.url; // '/estudo/salario-preco-e-lucro/'
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function createPagefindAdapter(pf: PagefindModule): SearchEngine {
   return {
     kind: 'pagefind',
@@ -388,6 +585,17 @@ let cachedEnginePromise: Promise<SearchEngine> | undefined;
  * Carrega o índice Pagefind estritamente sob demanda (zero custo no carregamento inicial).
  * Em `astro dev`, quando `/pagefind/pagefind.js` ainda não existe, recorre automaticamente
  * ao índice JSON leve gerado pelas Content Collections (`/api/search-fallback.json`).
+ *
+ * O módulo Pagefind é importado dinamicamente e inicializado com `pf.init()`; a
+ * promise do motor fica em cache neste módulo — chamadas seguintes reutilizam o
+ * mesmo motor.
+ *
+ * @returns motor `pagefind` ou `fallback`, em cache.
+ * @throws `Error('Índice de busca indisponível.')` quando o Pagefind falha e o JSON de fallback responde não-ok.
+ * @example
+ * const engine = await loadSearchEngine();
+ * engine.kind; // 'pagefind' no build; 'fallback' em astro dev
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
  */
 export async function loadSearchEngine(): Promise<SearchEngine> {
   if (cachedEnginePromise) return cachedEnginePromise;
@@ -420,6 +628,15 @@ export async function loadSearchEngine(): Promise<SearchEngine> {
   return cachedEnginePromise;
 }
 
+/**
+ * Zera a promise em cache de `loadSearchEngine`. Existe só para os testes
+ * trocarem o backend entre casos — não é chamada pela aplicação.
+ *
+ * @returns nada (`void`).
+ * @example
+ * resetCachedSearchEngineForTests(); // a próxima loadSearchEngine() carrega do zero
+ * @see docs/ARQUITETURA_CODIGO.md §2.7 — Busca
+ */
 export function resetCachedSearchEngineForTests(): void {
   cachedEnginePromise = undefined;
 }
