@@ -20,9 +20,18 @@
  * caminho interno pode apontar. Os módulos `src/data/{navigation,footer,faq}.ts`
  * são renderizados crus em `<a href={…}>` — `tests/unit/href-allowlist.test.ts`
  * trava a allowlist no `npm test`, então um href perigoso não chega ao deploy.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 
-/** Rotas **estáticas** (uma página → um caminho público). */
+/**
+ * Rotas **estáticas** do portal (uma página → um caminho público), na forma
+ * canônica com barra final — exceto `/rss.xml`, rota de build que não recebe
+ * barra. Fonte de verdade para validar os links internos do cabeçalho, do
+ * rodapé e da FAQ.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export const STATIC_ROUTES: readonly string[] = [
   '/',
   '/acessibilidade/',
@@ -53,6 +62,8 @@ export const STATIC_ROUTES: readonly string[] = [
 /**
  * Prefixos de rotas **dinâmicas** (`[...slug]` / `[slug]`): um caminho é válido
  * quando começa pelo prefixo e tem um slug não vazio, ex.: `/estudo/o-capital/`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export const DYNAMIC_ROUTE_PREFIXES: readonly string[] = ['/analises/', '/estudo/', '/trilhas/'];
 
@@ -63,12 +74,16 @@ export const DYNAMIC_ROUTE_PREFIXES: readonly string[] = ['/analises/', '/estudo
  *   conhecida ({@link isInternalRoute});
  * - `anchor`: âncora na própria página (`#…`);
  * - `external`: absoluta com esquema permitido (`https:`, `http:`, `mailto:`, `tel:`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export type HrefTarget = 'internal' | 'anchor' | 'external';
 
 /**
  * Instrução única (PT-BR) da allowlist de hrefs — a mesma mensagem usada pelo
  * CMS na borda (`VALIDATION_ERROR`) e nos serializadores, para não divergirem.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export const HREF_POLICY_MESSAGE =
   'Use https://, http://, mailto:, tel:, um caminho interno iniciado por / ou uma âncora iniciada por #.';
@@ -118,11 +133,10 @@ function hasControlChar(value: string): boolean {
  * @returns A classe do destino, ou `null` quando o href está fora da allowlist
  * (inclusive vazio, `#` sozinho e absoluta sem destino).
  * @example
- * ```ts
  * classifyHref('https://www.marxists.org/'); // 'external'
  * classifyHref('/sobre/');                  // 'internal'
  * classifyHref('javascript:alert(1)');      // null
- * ```
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function classifyHref(href: string): HrefTarget | null {
   const trimmed = href.trim();
@@ -146,10 +160,9 @@ export function classifyHref(href: string): HrefTarget | null {
  * @param href Valor cru do href.
  * @returns `true` para `https://`, `http://`, `mailto:`, `tel:`, `/…` e `#…`.
  * @example
- * ```ts
  * isAllowedHref('mailto:contato@estudemarxismo.com.br'); // true
  * isAllowedHref('data:text/html,<script>alert(1)</script>'); // false
- * ```
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function isAllowedHref(href: string): boolean {
   return classifyHref(href) !== null;
@@ -169,16 +182,19 @@ export function isAllowedHref(href: string): boolean {
  * @param href Valor cru do href.
  * @returns `'noopener noreferrer'` para links externos; `undefined` nos demais.
  * @example
- * ```ts
  * externalLinkRel('https://www.marxists.org/'); // 'noopener noreferrer'
  * externalLinkRel('/sobre/');                   // undefined
- * ```
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function externalLinkRel(href: string): 'noopener noreferrer' | undefined {
   return classifyHref(href) === 'external' ? 'noopener noreferrer' : undefined;
 }
 
-/** Resultado detalhado da validação de um href interno. */
+/**
+ * Resultado detalhado da validação de um href interno.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface InternalRouteCheck {
   /** `true` quando o caminho aponta para uma rota conhecida do site. */
   valid: boolean;
@@ -199,6 +215,7 @@ export interface InternalRouteCheck {
  *
  * @param href Valor cru do href.
  * @returns `true` para `http(s)://`, `mailto:`, `tel:` ou caminhos sem `/` inicial.
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function isExternalHref(href: string): boolean {
   const trimmed = href.trim();
@@ -212,9 +229,8 @@ export function isExternalHref(href: string): boolean {
  * @param href Caminho cru vindo do editor.
  * @returns O caminho normalizado (`/x/`), ou a string aparada quando inválido.
  * @example
- * ```ts
  * normalizeInternalPath('/sobre?x=1'); // '/sobre/'
- * ```
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function normalizeInternalPath(href: string): string {
   const withoutSuffix = href.split(/[?#]/, 1)[0] ?? '';
@@ -234,10 +250,9 @@ export function normalizeInternalPath(href: string): string {
  * @param href Caminho interno a validar.
  * @returns `{ valid, normalized, reason? }`.
  * @example
- * ```ts
  * isInternalRoute('/estudo/o-capital/'); // { valid: true, normalized: '/estudo/o-capital/' }
  * isInternalRoute('/nao-existe/');      // { valid: false, … reason }
- * ```
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function isInternalRoute(href: string): InternalRouteCheck {
   const normalized = normalizeInternalPath(href);
@@ -272,6 +287,7 @@ export function isInternalRoute(href: string): InternalRouteCheck {
  *
  * @param href Caminho interno a validar.
  * @returns `true` quando o caminho é uma rota interna conhecida.
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function isValidInternalRoute(href: string): boolean {
   return isInternalRoute(href).valid;
