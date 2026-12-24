@@ -1,6 +1,26 @@
+/**
+ * Camada pura de geometria e filtros do Grafo de Conhecimento: quaternions,
+ * trackball 360°, projeção do globo 3D, resolução de slug/alias, filtros,
+ * conexões, subgrafo local e os três layouts (globo, local e por categoria).
+ *
+ * Client-safe (sem `astro:content` e sem zod): consome só os tipos de
+ * `content-graph`/`content-schemas`. As coordenadas são determinísticas — todo
+ * "aleatório" vem de `seededUnit(slug, salt)`, então o mesmo acervo produz
+ * sempre o mesmo desenho, sem `Math.random()`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
+
 import type { GraphEdge, GraphEdgeType, GraphNode, GraphNodeType } from './content-graph';
 import type { CategoriaPrincipal } from './content-schemas';
 
+/**
+ * Aliases de slug aceitos por `resolveGraphSlug`: nome antigo ou popular de um
+ * conceito → slug real do verbete no grafo (ex.: `imperialismo-moderno` →
+ * `imperialismo`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export const CONCEPT_SLUG_ALIASES: Record<string, string> = {
   'imperialismo-moderno': 'imperialismo',
   'fetichismo-da-mercadoria': 'fetichismo',
@@ -9,6 +29,13 @@ export const CONCEPT_SLUG_ALIASES: Record<string, string> = {
   autodeterminacao: 'colonialismo',
 };
 
+/**
+ * Rótulos pt-BR das arestas por tipo e sentido: `outgoing` é o texto visto no
+ * nó que declara o vínculo, `incoming` no nó referenciado. Usados por
+ * `getNodeConnections` ("Pré-requisito recomendado" vs. "Pré-requisito para").
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export const EDGE_RELATION_LABELS: Record<
   GraphEdgeType,
   { outgoing: string; incoming: string }
@@ -35,61 +62,141 @@ export const EDGE_RELATION_LABELS: Record<
   },
 };
 
+/**
+ * Vetor 3D em coordenadas de mundo do globo (origem no centro da esfera).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface Vec3 {
+  /** Eixo X: direita positivo. */
   x: number;
+  /** Eixo Y: baixo positivo (coordenadas de tela). */
   y: number;
+  /** Eixo Z: saindo da tela em direção ao leitor. */
   z: number;
 }
 
+/**
+ * Quaternion unitário usado em toda a rotação do globo — evita o gimbal lock
+ * dos ângulos de Euler na rotação 360° livre.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface Quaternion {
+  /** Componente escalar. */
   w: number;
+  /** Componente vetorial X. */
   x: number;
+  /** Componente vetorial Y. */
   y: number;
+  /** Componente vetorial Z. */
   z: number;
 }
 
+/**
+ * Quaternion identidade `{ w: 1, x: 0, y: 0, z: 0 }` — rotação nula; valor de
+ * partida do globo e retorno de fallback da matemática de quaternions.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export const IDENTITY_QUATERNION: Quaternion = { w: 1, x: 0, y: 0, z: 0 };
 
+/**
+ * Nó do grafo já posicionado pelo layout, com as métricas de exibição: raio por
+ * grau, contagem de conexões e parâmetros do "drift" (oscilação suave do nó).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface PositionedGraphNode extends GraphNode {
+  /** Coordenada X, em pixels do palco (no globo, antes da projeção). */
   x: number;
+  /** Coordenada Y, em pixels do palco. */
   y: number;
+  /** Coordenada Z: 0 nos layouts 2D; profundidade no globo. */
   z: number;
+  /** Raio do nó em pixels (`computeReferenceNodeRadius`). */
   radius: number;
+  /** Grau total no grafo (`inDegree + outDegree`). */
   degree: number;
+  /** Arestas que apontam para o nó (quantas vezes ele é referenciado). */
   inDegree: number;
+  /** Arestas que saem do nó. */
   outDegree: number;
+  /** Slug do hub do mini-globo a que o nó pertence (nele mesmo, se for hub). */
   clusterHubSlug: string;
+  /** `true` quando o nó é o centro de um mini-globo. */
   isHub: boolean;
+  /** Fase inicial do drift, em radianos (determinística por slug). */
   driftPhase: number;
+  /** Amplitude do drift no eixo X, em pixels. */
   driftAmpX: number;
+  /** Amplitude do drift no eixo Y, em pixels. */
   driftAmpY: number;
+  /** Amplitude do drift no eixo Z, em pixels. */
   driftAmpZ: number;
+  /** Velocidade do drift (rad/s). */
   driftSpeed: number;
 }
 
+/**
+ * Nó projetado do espaço 3D do globo para o palco 2D: posição de tela (`sx`,
+ * `sy`), coordenadas rotacionadas (`rx`, `ry`, `rz`), escala de perspectiva e
+ * opacidade por profundidade.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface ProjectedNode {
+  /** Nó posicionado que originou a projeção. */
   node: PositionedGraphNode;
+  /** Posição X na tela, em pixels. */
   sx: number;
+  /** Posição Y na tela, em pixels. */
   sy: number;
+  /** X após a rotação (espaço do globo). */
   rx: number;
+  /** Y após a rotação (espaço do globo). */
   ry: number;
+  /** Z após a rotação (profundidade; positivo = mais perto do leitor). */
   rz: number;
+  /** Fator de perspectiva × zoom aplicado à posição. */
   scale: number;
+  /** Opacidade por profundidade (0.34 no fundo → 1.0 na frente). */
   depthOpacity: number;
 }
 
+/**
+ * Vizinhança de um nó: o outro extremo da aresta, o tipo/sentido do vínculo e o
+ * rótulo pt-BR já resolvido para exibição.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface NodeConnection {
+  /** Nó do outro lado da aresta. */
   node: GraphNode;
+  /** Tipo da aresta que liga os dois nós. */
   edgeType: GraphEdgeType;
+  /** `outgoing` quando a aresta sai do nó consultado; `incoming` quando chega nele. */
   direction: 'outgoing' | 'incoming';
+  /** Rótulo pt-BR do sentido da relação (`EDGE_RELATION_LABELS[edgeType][direction]`). */
   relationLabel: string;
 }
 
+/**
+ * Critérios de `filterKnowledgeGraph`: todos opcionais e combinados com AND;
+ * lista vazia ou ausente não filtra.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface GraphFilterOptions {
+  /** Categorias principais aceitas (ausente ou vazio = todas). */
   categories?: readonly CategoriaPrincipal[];
+  /** Tipos de nó aceitos (ausente ou vazio = todos). */
   types?: readonly GraphNodeType[];
+  /** Texto livre, comparado sem acentos e em minúsculas contra título, resumo, categoria, autor e slug. */
   query?: string;
+  /** `true` para exibir apenas nós concluídos pelo leitor. */
   onlyCompleted?: boolean;
+  /** Slugs concluídos pelo leitor, usados junto com `onlyCompleted`. */
   completedSlugs?: ReadonlySet<string>;
 }
 
@@ -128,12 +235,35 @@ function normalizeSearch(value: string): string {
 /*  Matemática 3D de Globo (Quaternions — rotação 360° livre sem gimbal lock) */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Normaliza o quaternion para comprimento 1. Vetor degenerado (norma < 1e-8)
+ * devolve `IDENTITY_QUATERNION`, evitando `NaN` na rotação.
+ *
+ * @param q quaternion a normalizar.
+ * @returns quaternion unitário equivalente.
+ * @example
+ * normalizeQuaternion({ w: 2, x: 0, y: 0, z: 0 }); // { w: 1, x: 0, y: 0, z: 0 }
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function normalizeQuaternion(q: Quaternion): Quaternion {
   const len = Math.hypot(q.w, q.x, q.y, q.z);
   if (len < 1e-8) return IDENTITY_QUATERNION;
   return { w: q.w / len, x: q.x / len, y: q.y / len, z: q.z / len };
 }
 
+/**
+ * Monta o quaternion de uma rotação de `angleRad` em torno do eixo
+ * `(ax, ay, az)`. Eixo nulo ou ângulo ~0 devolvem `IDENTITY_QUATERNION`.
+ *
+ * @param ax componente X do eixo (não precisa ser unitário).
+ * @param ay componente Y do eixo.
+ * @param az componente Z do eixo.
+ * @param angleRad ângulo de rotação em radianos.
+ * @returns quaternion unitário da rotação.
+ * @example
+ * quaternionFromAxisAngle(0, 1, 0, Math.PI / 2); // giro de 90° em torno de Y
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function quaternionFromAxisAngle(
   ax: number,
   ay: number,
@@ -152,6 +282,17 @@ export function quaternionFromAxisAngle(
   });
 }
 
+/**
+ * Compõe duas rotações na convenção de Hamilton (`a` aplicado depois de `b`) e
+ * normaliza o resultado — encadear centenas de passos não acumula erro.
+ *
+ * @param a rotação aplicada por último.
+ * @param b rotação aplicada primeiro.
+ * @returns quaternion unitário da composição.
+ * @example
+ * multiplyQuaternions(delta, current); // gira `current` por `delta`
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function multiplyQuaternions(a: Quaternion, b: Quaternion): Quaternion {
   return normalizeQuaternion({
     w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
@@ -161,6 +302,17 @@ export function multiplyQuaternions(a: Quaternion, b: Quaternion): Quaternion {
   });
 }
 
+/**
+ * Rotaciona um vetor 3D pelo quaternion (`v' = q·v·q⁻¹`) — base da projeção do
+ * globo, que gira cada nó pelo quaternion de rotação corrente.
+ *
+ * @param v vetor a rotacionar (espaço do globo).
+ * @param q quaternion unitário da rotação.
+ * @returns o vetor rotacionado.
+ * @example
+ * rotateVectorByQuaternion({ x: 1, y: 0, z: 0 }, quaternionFromAxisAngle(0, 0, 1, Math.PI / 2)).y; // ≈ 1
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function rotateVectorByQuaternion(v: Vec3, q: Quaternion): Vec3 {
   const tx = 2 * (q.y * v.z - q.z * v.y);
   const ty = 2 * (q.z * v.x - q.x * v.z);
@@ -177,6 +329,19 @@ export function rotateVectorByQuaternion(v: Vec3, q: Quaternion): Vec3 {
  * Coordenadas de tela: +X direita, +Y baixo, +Z saindo da tela para o leitor.
  * Arrastar para baixo gira a face frontal do globo para baixo; para direita gira para direita;
  * diagonais giram no eixo perpendicular exato, sem travamento nos polos.
+ *
+ * Movimento abaixo de 1e-4 px é ignorado (devolve o quaternion atual), o que
+ * torna o arraste insensível a micro-jitter do ponteiro.
+ *
+ * @param current quaternion de rotação corrente do globo.
+ * @param dx deslocamento horizontal do ponteiro desde o último evento, em pixels.
+ * @param dy deslocamento vertical do ponteiro, em pixels.
+ * @param sensitivity radianos por pixel de arraste; padrão `0.0068`.
+ * @returns novo quaternion de rotação do globo.
+ * @example
+ * applyTrackballDrag(IDENTITY_QUATERNION, 0, 50);  // arrasta para baixo
+ * applyTrackballDrag(IDENTITY_QUATERNION, 50, 0);  // arrasta para a direita
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function applyTrackballDrag(
   current: Quaternion,
@@ -193,6 +358,16 @@ export function applyTrackballDrag(
 /**
  * Calcula o quaternion que gira o globo para trazer o ponto 3D especificado
  * diretamente para o centro frontal (+Z) da visualização.
+ *
+ * É o alvo da animação de "focar nó" (a ilha interpola até ele com
+ * `slerpQuaternion`). Ponto degenerado devolve `IDENTITY_QUATERNION`; ponto
+ * exatamente oposto à frente gira 180° em torno de Y.
+ *
+ * @param point posição do nó no espaço do globo.
+ * @returns quaternion que coloca `point` na frente do leitor.
+ * @example
+ * slerpQuaternion(current, quaternionToFacePoint(node), t); // anima o foco no nó
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function quaternionToFacePoint(point: Vec3): Quaternion {
   const len = Math.hypot(point.x, point.y, point.z);
@@ -216,6 +391,20 @@ export function quaternionToFacePoint(point: Vec3): Quaternion {
   return quaternionFromAxisAngle(cx, cy, 0, angle);
 }
 
+/**
+ * Interpola esfericamente entre duas rotações (`t` de 0 = `a` a 1 = `b`),
+ * tomando o caminho curto (inverte `b` quando o produto escalar é negativo) e
+ * caindo em interpolação linear normalizada quando os quaternions estão quase
+ * coincidentes (`dot > 0.9995`).
+ *
+ * @param a quaternion inicial.
+ * @param b quaternion final.
+ * @param t progresso da animação (0–1; valores fora da faixa são limitados).
+ * @returns quaternion interpolado e normalizado.
+ * @example
+ * slerpQuaternion(current, target, 0.5); // metade do caminho até a rotação alvo
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function slerpQuaternion(a: Quaternion, b: Quaternion, t: number): Quaternion {
   const clamped = Math.max(0, Math.min(1, t));
   let dot = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
@@ -255,6 +444,23 @@ export function slerpQuaternion(a: Quaternion, b: Quaternion, t: number): Quater
   });
 }
 
+/**
+ * Projeta um ponto do globo 3D no palco 2D: rotaciona pelo quaternion, aplica
+ * perspectiva (`fov / (fov − z)`), escala pelo zoom e calcula a opacidade por
+ * profundidade (0.34 no fundo → 1.0 na frente).
+ *
+ * @param point posição no espaço do globo.
+ * @param rotation quaternion de rotação corrente.
+ * @param centerX centro do globo na tela, em pixels.
+ * @param centerY centro do globo na tela, em pixels.
+ * @param zoom fator de zoom (1 = escala nominal).
+ * @param globeRadius raio do globo em unidades de mundo; padrão `250`.
+ * @param fov distância focal da perspectiva; padrão `920`.
+ * @returns posição de tela (`sx`, `sy`), coordenadas rotacionadas (`rx`, `ry`, `rz`), `scale` e `depthOpacity`.
+ * @example
+ * const p = projectGlobePoint(node, IDENTITY_QUATERNION, cx, cy, 1, radius); // p.sx, p.sy, p.depthOpacity
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function projectGlobePoint(
   point: Vec3,
   rotation: Quaternion,
@@ -280,6 +486,19 @@ export function projectGlobePoint(
 /*  Resolução de slugs, filtros e extração de vizinhança                      */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Resolve uma referência crua (âncora, link ou campo do frontmatter) para o
+ * slug real de um nó do grafo, em três degraus: slug exato → alias de
+ * `CONCEPT_SLUG_ALIASES` → busca difusa por slug/título sem acentos.
+ *
+ * @param nodes nós do grafo (fonte dos slugs canônicos).
+ * @param rawSlug slug ou texto cru (pode vir com maiúsculas ou espaços nas bordas).
+ * @returns o slug do nó encontrado; `null` se nada corresponder.
+ * @example
+ * resolveGraphSlug(nodes, 'imperialismo-moderno'); // 'imperialismo'
+ * resolveGraphSlug(nodes, 'mercadoria');           // 'mercadoria'
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function resolveGraphSlug(
   nodes: readonly GraphNode[],
   rawSlug: string | null | undefined,
@@ -305,6 +524,20 @@ export function resolveGraphSlug(
   return fuzzy?.slug ?? null;
 }
 
+/**
+ * Filtra nós e arestas do grafo pelos critérios informados (AND entre eles).
+ * Uma aresta só é preservada quando os dois extremos continuam visíveis — o
+ * resultado é consistente para redesenhar sem pontas soltas.
+ *
+ * @param nodes nós de entrada.
+ * @param edges arestas de entrada.
+ * @param options critérios de filtro (vazio = grafo inteiro).
+ * @returns `{ nodes, edges }` filtrados.
+ * @example
+ * filterKnowledgeGraph(nodes, edges, { query: 'salario' }).nodes.length;
+ * filterKnowledgeGraph(nodes, edges, { categories: ['economia-politica'], onlyCompleted: true, completedSlugs }).nodes;
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function filterKnowledgeGraph(
   nodes: readonly GraphNode[],
   edges: readonly GraphEdge[],
@@ -337,6 +570,21 @@ export function filterKnowledgeGraph(
   return { nodes: filteredNodes, edges: filteredEdges };
 }
 
+/**
+ * Lista as conexões diretas de um nó (arestas de saída e de entrada), já com o
+ * rótulo pt-BR do sentido e ordenadas por prioridade do tipo de relação
+ * (pré-requisito → próximo tópico → etapa de trilha → conceito-chave →
+ * relacionado) e depois por título pt-BR. Laços (`source === target`) e
+ * duplicatas do mesmo tipo/extremo são descartados.
+ *
+ * @param nodes nós do grafo.
+ * @param edges arestas do grafo.
+ * @param slug slug do nó consultado.
+ * @returns conexões ordenadas; `[]` quando o nó não tem arestas.
+ * @example
+ * getNodeConnections(nodes, edges, 'o-capital-a-mercadoria')[0]?.relationLabel; // 'Pré-requisito recomendado'
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function getNodeConnections(
   nodes: readonly GraphNode[],
   edges: readonly GraphEdge[],
@@ -391,6 +639,19 @@ export function getNodeConnections(
   return result;
 }
 
+/**
+ * Extrai o subgrafo local de um nó — o centro, seus vizinhos diretos e apenas
+ * as arestas que tocam o centro. É o recorte desenhado pelo `LocalKnowledgeGraph`
+ * na folha de leitura.
+ *
+ * @param nodes nós do grafo completo.
+ * @param edges arestas do grafo completo.
+ * @param centerSlug slug do nó central.
+ * @returns centro, nós, arestas e conexões; todos vazios quando o slug não existe.
+ * @example
+ * const { center, nodes, edges } = extractLocalSubgraph(allNodes, allEdges, 'o-capital-a-mercadoria');
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function extractLocalSubgraph(
   nodes: readonly GraphNode[],
   edges: readonly GraphEdge[],
@@ -435,6 +696,16 @@ export function extractLocalSubgraph(
 /**
  * Calcula o raio do nó proporcionalmente ao quanto ele é referenciado no acervo
  * (dando maior peso às referências recebidas / backlinks e somando conexões totais).
+ *
+ * Fórmula: `4.6 + (1.45·in + 0.42·out)^0.64 · 2.45`, limitada à faixa
+ * [4.6, 22] px e arredondada a 1 casa decimal.
+ *
+ * @param inDegree quantidade de referências recebidas (arestas de entrada).
+ * @param outDegree quantidade de referências feitas (arestas de saída).
+ * @returns raio em pixels, entre 4.6 e 22.
+ * @example
+ * computeReferenceNodeRadius(10, 2); // maior que computeReferenceNodeRadius(2, 2)
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function computeReferenceNodeRadius(inDegree: number, outDegree: number): number {
   const weighted = inDegree * 1.45 + outDegree * 0.42;
@@ -458,6 +729,21 @@ function fibonacciSpherePoint(index: number, total: number, radius: number, phas
 /**
  * Gera layout esférico 3D (Globo com "mini-globos" internos ao redor dos hubs mais referenciados).
  * Coordenadas (x, y, z) centradas na origem (0, 0, 0) dentro de uma esfera de raio `globeRadius`.
+ *
+ * Pipeline determinístico: escolhe até 2 hubs por categoria (os mais
+ * referenciados; 1 quando a categoria tem menos de 8 nós), distribui os
+ * satélites em mini-globos ao redor do hub conectado de maior peso, relaxa o
+ * sistema com repulsão/gravidade por 92 iterações e normaliza a nuvem para
+ * `0.94 × globeRadius`. O mesmo acervo devolve sempre as mesmas posições.
+ *
+ * @param nodes nós do grafo.
+ * @param edges arestas do grafo (laços e pontas fora de `nodes` são ignorados).
+ * @param globeRadius raio da esfera em unidades de mundo; padrão `252`.
+ * @returns nós posicionados com grau, hub do cluster e parâmetros de drift; `[]` sem nós.
+ * @example
+ * const globe = computeGlobeGraphLayout(nodes, edges, 250);
+ * const again  = computeGlobeGraphLayout(nodes, edges, 250); // mesmas posições
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function computeGlobeGraphLayout(
   nodes: readonly GraphNode[],
@@ -773,6 +1059,18 @@ export function computeGlobeGraphLayout(
 
 /**
  * Helper 2D compatível (projeta o globo 3D no canvas especificado em orientação frontal).
+ *
+ * Calcula o globo com raio `0,39 × min(width, height)` e devolve `x`/`y` já
+ * projetados no centro do palco, sem rotação aplicada.
+ *
+ * @param nodes nós do grafo.
+ * @param edges arestas do grafo.
+ * @param width largura do palco, em pixels; padrão `1120`.
+ * @param height altura do palco, em pixels; padrão `660`.
+ * @returns nós com `x`/`y` em pixels do palco.
+ * @example
+ * computeGlobalGraphLayout(nodes, edges, 1120, 660);
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function computeGlobalGraphLayout(
   nodes: readonly GraphNode[],
@@ -794,6 +1092,21 @@ export function computeGlobalGraphLayout(
   });
 }
 
+/**
+ * Layout radial 2D do grafo local: o nó central no meio e os vizinhos em dois
+ * anéis (até 9 no anel interno, o restante no externo), ordenados por categoria
+ * e título. O raio dos vizinhos vem de `computeReferenceNodeRadius` (teto 14,5).
+ *
+ * @param center nó central (o conteúdo aberto).
+ * @param neighbors vizinhos diretos (`extractLocalSubgraph(...).connections`).
+ * @param width largura do palco, em pixels; padrão `680`.
+ * @param height altura do palco, em pixels; padrão `340`.
+ * @param allEdges arestas do grafo completo, usadas para derivar in/out degree; padrão `[]`.
+ * @returns o centro + os vizinhos posicionados (`z` = 0).
+ * @example
+ * computeLocalGraphLayout(center, neighbors, 680, 340, allEdges);
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export function computeLocalGraphLayout(
   center: GraphNode,
   neighbors: readonly GraphNode[],
@@ -875,6 +1188,12 @@ export function computeLocalGraphLayout(
   return positioned;
 }
 
+/**
+ * Nó do diagrama por categoria (Home): o nó posicionado mais o rótulo curto e a
+ * decisão de visibilidade do rótulo em repouso.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface CategoryGraphNode extends PositionedGraphNode {
   /** Rótulo curto editorial exibido diretamente sobre o diagrama. */
   displayLabel: string;
@@ -884,15 +1203,33 @@ export interface CategoryGraphNode extends PositionedGraphNode {
   showLabelByDefault: boolean;
 }
 
+/**
+ * Aresta do subgrafo de categoria, já sem duplicatas: um par não-direcionado
+ * preserva a primeira relação encontrada.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface CategoryGraphEdge {
+  /** Identificador do par (`slugA::slugB`, slugs em ordem alfabética). */
   id: string;
+  /** Slug do nó de origem (a entry que declara o vínculo). */
   source: string;
+  /** Slug do nó de destino referenciado. */
   target: string;
+  /** Tipo da relação preservada do par. */
   type: GraphEdgeType;
 }
 
+/**
+ * Recorte de uma categoria principal: os nós da categoria e as arestas internas
+ * deduplicadas por par, prontos para `computeCategoryGraphLayout`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
+ */
 export interface CategorySubgraph {
+  /** Nós pertencentes à categoria. */
   nodes: GraphNode[];
+  /** Arestas com os dois extremos dentro da categoria, sem pares repetidos. */
   edges: CategoryGraphEdge[];
 }
 
@@ -907,6 +1244,16 @@ const NODE_TYPE_PRIORITY: Record<GraphNodeType, number> = {
 /**
  * Extrai os nós reais pertencentes a uma categoria e deduplica as arestas internas
  * (pares não-direcionados) preservando o tipo de relação principal.
+ *
+ * Laços e arestas que saem da categoria são descartados.
+ *
+ * @param allNodes nós do grafo completo.
+ * @param allEdges arestas do grafo completo.
+ * @param category categoria principal a recortar.
+ * @returns `{ nodes, edges }` da categoria.
+ * @example
+ * const sub = extractCategorySubgraph(allNodes, allEdges, 'economia-politica');
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function extractCategorySubgraph(
   allNodes: readonly GraphNode[],
@@ -943,6 +1290,22 @@ export function extractCategorySubgraph(
  * da página inicial (~3:1): posiciona hubs mais referenciados na faixa central,
  * espalha vizinhos sem sobreposição de caixas de texto e calcula visibilidade
  * padrão de rótulos sem colisões.
+ *
+ * São 130 iterações de relaxação (repulsão anisotrópica, molas nas arestas e
+ * gravidade para o centro), seguidas de normalização da nuvem, 24 passadas de
+ * descolisão e uma seleção gulosa de rótulos: quem tem mais conexões e tipo de
+ * maior prioridade escolhe primeiro, e quem colide fica com
+ * `showLabelByDefault: false`.
+ *
+ * @param categoryNodes nós da categoria (ver `extractCategorySubgraph`).
+ * @param categoryEdges arestas internas da categoria (idem).
+ * @param allEdges arestas do grafo completo, usadas para o grau global; padrão `[]`.
+ * @param width largura do palco, em pixels; padrão `760`.
+ * @param height altura do palco, em pixels; padrão `250`.
+ * @returns nós posicionados com `displayLabel`, `localDegree` e `showLabelByDefault`; `[]` sem nós.
+ * @example
+ * const layout = computeCategoryGraphLayout(sub.nodes, sub.edges, allEdges, 760, 250);
+ * @see docs/ARQUITETURA_CODIGO.md §2.9 — Grafo
  */
 export function computeCategoryGraphLayout(
   categoryNodes: readonly GraphNode[],
