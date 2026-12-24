@@ -6,6 +6,8 @@
  * derivado é uma projeção de build: não vira nó nem aresta do Grafo de Conhecimento e,
  * quando o texto já é citado em `relacionados` de um marco explícito, o explícito vence
  * (dedupe). Consumido apenas por `src/pages/linha-do-tempo/index.astro`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 import { CATEGORY_META, formatAuthorsList } from './catalog';
 import { NODE_TYPE_LABELS, resolveNodeHref, type GraphNode } from './content-graph';
@@ -23,6 +25,7 @@ import {
  * @template T Tipo dos dados da collection (`TimelineData` ou `TextoData`).
  * @example
  * const entry: TimelineSourceEntry<TimelineData> = { id: '1848-manifesto-comunista', data: timelineSchema.parse(json) };
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export interface TimelineSourceEntry<T> {
   /** Identificador normalizado da entry (slug sem o prefixo de idioma). */
@@ -36,6 +39,7 @@ export interface TimelineSourceEntry<T> {
  *
  * @example
  * const input: BuildTimelineMilestonesInput = { timeline, textos, nodes: graph.nodes };
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export interface BuildTimelineMilestonesInput {
   /** Marcos explícitos publicados (`CollectionEntry<'timeline'>`). */
@@ -81,6 +85,7 @@ function toLinkedResource(node: GraphNode): TimelineLinkedResource {
  * @example
  * const linked = collectExplicitLinkedTextSlugs(timeline);
  * linked.has('manifesto-do-partido-comunista'); // true (1848-manifesto-comunista.json)
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export function collectExplicitLinkedTextSlugs(
   timeline: readonly TimelineSourceEntry<TimelineData>[],
@@ -108,6 +113,7 @@ export function collectExplicitLinkedTextSlugs(
  *   { id: '1848-manifesto-comunista', data: timelineSchema.parse(json) },
  *   new Map(graph.nodes.map((node) => [node.slug, node])),
  * );
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export function buildMilestoneFromExplicit(
   entry: TimelineSourceEntry<TimelineData>,
@@ -185,6 +191,7 @@ export function buildMilestoneFromExplicit(
  *   new Map(graph.nodes.map((node) => [node.slug, node])),
  * );
  * milestone.primaryCta?.href; // '/estudo/a-guerra-civil-na-franca/'
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export function buildMilestoneFromTexto(
   entry: TimelineSourceEntry<TextoData>,
@@ -246,6 +253,7 @@ export function buildMilestoneFromTexto(
  * @example
  * const milestones = buildTimelineMilestones({ timeline, textos, nodes: graph.nodes });
  * milestones.some((m) => m.slug === 'a-guerra-civil-na-franca'); // true (piloto #28)
+ * @see docs/ARQUITETURA_CODIGO.md §2.8 — Linha do Tempo
  */
 export function buildTimelineMilestones(
   input: BuildTimelineMilestonesInput,

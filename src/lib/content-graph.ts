@@ -1,3 +1,16 @@
+/**
+ * Grafo de Conhecimento: converte as cinco coleções editoriais (textos, glossário,
+ * trilhas, análises e timeline) em nós, arestas e backlinks, e valida a integridade
+ * referencial no build.
+ *
+ * Módulo **build-only** (depende dos tipos de `content-schemas`, que reexportam zod).
+ * A saída é determinística: a ordem das entries de entrada não muda `nodes`, `edges`
+ * nem `backlinksBySlug` (ordenação final com `localeCompare('pt-BR')`). O grafo
+ * validado é consumido por `content-store.getContentBundle`, pela página
+ * `/mapa-do-conhecimento/` e pela folha de leitura.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 import { CATEGORY_META, LEVEL_LABELS } from './catalog';
 import type {
   AnaliseData,
@@ -9,8 +22,21 @@ import type {
   TrilhaData,
 } from './content-schemas';
 
+/**
+ * Tipo de nó do Grafo de Conhecimento — um por coleção editorial.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export type GraphNodeType = 'texto' | 'glossario' | 'trilha' | 'analise' | 'timeline';
 
+/**
+ * Tipo de aresta do grafo, derivado dos campos de vínculo do frontmatter/JSON:
+ * `pre_requisitos` → `pre_requisito`; `proximo_topico` → `proximo_topico`;
+ * `conceitos_chave` → `conceito_chave` (alvo obrigatoriamente na coleção `glossario`);
+ * `relacionados` → `relacionado`; `etapas[].ref` de trilhas → `etapa_trilha`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export type GraphEdgeType =
   | 'pre_requisito'
   | 'proximo_topico'
@@ -18,74 +44,177 @@ export type GraphEdgeType =
   | 'relacionado'
   | 'etapa_trilha';
 
+/**
+ * Nó do Grafo de Conhecimento, projetado de uma entry publicada de qualquer coleção.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface GraphNode {
+  /** Identificador global do nó no formato `<tipo>:<slug>` (ex.: `texto:o-capital`). */
   id: string;
+  /** Slug da entry (id normalizado, sem prefixo de idioma); é a chave usada em arestas e backlinks. */
   slug: string;
+  /** Coleção de origem do nó. */
   type: GraphNodeType;
+  /** Título exibido: `titulo` (texto, trilha, análise, timeline) ou `termo` (verbete). */
   title: string;
+  /** Título curto opcional (`titulo_curto` do frontmatter), usado em rótulos compactos. */
   shortTitle?: string;
+  /** Resumo editorial: `resumo` ou, no verbete, `definicao_curta`. */
   summary: string;
+  /** Rota interna do conteúdo, calculada por `resolveNodeHref`. */
   href: string;
+  /** Slug da categoria principal da entry. */
   category: CategoriaPrincipal;
+  /** Título de exibição da categoria (`CATEGORY_META[categoria].title`). */
   categoryTitle: string;
+  /** Token de cor da categoria (`CATEGORY_META[categoria].token`). */
   token: CategoryToken;
+  /** Rótulo de nível de leitura (`LEVEL_LABELS[nivel_leitura]`); ausente em trilhas e timeline. */
   level?: 'Iniciante' | 'Intermediário' | 'Avançado';
+  /** Tempo de leitura em minutos (`tempo_leitura_min`); em trilhas, `tempo_total_min`. */
   readingTimeMin?: number;
+  /** Ano da obra/marco (`ano`); ausente em verbetes e trilhas. */
   year?: number;
+  /** Autor principal (`autor`); ausente em verbetes, trilhas e timeline. */
   author?: string;
 }
 
+/**
+ * Aresta direcionada do grafo (`source` → `target`), deduplicada por
+ * `source::type::target`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface GraphEdge {
+  /** Slug do nó de origem (a entry que declara o vínculo). */
   source: string;
+  /** Slug do nó de destino referenciado. */
   target: string;
+  /** Campo de vínculo que originou a aresta. */
   type: GraphEdgeType;
 }
 
+/**
+ * Backlink exibido nas páginas de leitura (texto e análise, via `BacklinksSection`)
+ * e nos verbetes do glossário ("Mencionado em"): quem aponta para o nó, com o rótulo
+ * da relação já resolvido.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface BacklinkItem {
+  /** Slug do nó de origem. */
   sourceSlug: string;
+  /** Tipo do nó de origem. */
   sourceType: GraphNodeType;
+  /** Título do nó de origem. */
   sourceTitle: string;
+  /** Href do nó de origem. */
   sourceHref: string;
+  /** Título da categoria do nó de origem. */
   sourceCategoryTitle: string;
+  /** Token de cor da categoria do nó de origem. */
   sourceToken: CategoryToken;
+  /** Tipo da aresta que gera o backlink. */
   relationType: GraphEdgeType;
+  /** Rótulo pt-BR da relação (ex.: `Pré-requisito para`, `Conceito-chave em`). */
   relationLabel: string;
 }
 
+/**
+ * Referência quebrada encontrada na validação: o alvo não existe em nenhuma coleção,
+ * ou `conceitos_chave` aponta para um nó que existe fora da coleção `glossario`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface BrokenReference {
+  /** Slug da entry que declarou o vínculo. */
   sourceSlug: string;
+  /** Coleção da entry de origem. */
   sourceType: GraphNodeType;
+  /** Campo de vínculo que contém o slug inválido. */
   field: 'pre_requisitos' | 'proximo_topico' | 'conceitos_chave' | 'relacionados' | 'etapas';
+  /** Slug referenciado que não resolveu. */
   targetSlug: string;
+  /** Motivo legível da falha (slug inexistente ou tipo incompatível). */
   reason: string;
 }
 
+/**
+ * Resultado de `validateGraphIntegrity`: relatório completo dos problemas, sem
+ * lançar exceção.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface IntegrityReport {
+  /** `true` somente quando não há slug duplicado, referência quebrada nem ciclo de pré-requisito. */
   valid: boolean;
+  /** Slugs que aparecem em mais de uma entry (a primeira registrada vence); ordenados em pt-BR. */
   duplicateSlugs: string[];
+  /** Referências que não resolvem para um nó válido. */
   brokenReferences: BrokenReference[];
+  /** Ciclos em `pre_requisito`, cada um como caminho fechado (`['a', 'b', 'c', 'a']`). */
   prerequisiteCycles: string[][];
 }
 
+/**
+ * Grafo de Conhecimento pronto para consumo: nós, arestas e backlinks indexados
+ * por slug de destino.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface KnowledgeGraph {
+  /** Nós de todas as coleções, ordenados por `slug` (pt-BR). */
   nodes: GraphNode[];
+  /** Arestas deduplicadas, ordenadas por `source`, `type` e `target` (pt-BR). */
   edges: GraphEdge[];
+  /** Backlinks por slug de destino; todo nó tem uma chave (possivelmente com lista vazia). */
   backlinksBySlug: Record<string, BacklinkItem[]>;
 }
 
+/**
+ * Forma mínima de entry de collection aceita pelo grafo (`id` + `data` validada).
+ * Estruturalmente compatível com `CollectionEntry` do `astro:content`, o que permite
+ * exercitar o módulo sem carregar as collections.
+ *
+ * @template T Tipo dos dados da collection (`TextoData`, `GlossarioData` etc.).
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface CollectionEntry<T> {
+  /** Identificador normalizado da entry (slug sem prefixo de idioma). */
   id: string;
+  /** Dados da entry já validados pelo schema da collection. */
   data: T;
 }
 
+/**
+ * Entrada de `validateGraphIntegrity`, `buildKnowledgeGraph` e
+ * `assertValidKnowledgeGraph`: as cinco coleções (em geral já filtradas para
+ * `status === 'publicado'`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export interface GraphBuildInput {
+  /** Entries de `textos`. */
   textos: readonly CollectionEntry<TextoData>[];
+  /** Entries de `trilhas`. */
   trilhas: readonly CollectionEntry<TrilhaData>[];
+  /** Entries de `glossario`; alvo obrigatório de `conceitos_chave`. */
   glossario: readonly CollectionEntry<GlossarioData>[];
+  /** Entries de `analises`. */
   analises: readonly CollectionEntry<AnaliseData>[];
+  /** Entries de `timeline`. */
   timeline: readonly CollectionEntry<TimelineData>[];
 }
 
+/**
+ * Rótulo pt-BR de exibição de cada tipo de nó, usado nos backlinks
+ * (`BacklinksSection` e glossário), nas ilhas do grafo (`ConceptGraph`,
+ * `GlobalKnowledgeGraph`, `LocalKnowledgeGraph`) e no `typeLabel` dos recursos
+ * vinculados da linha do tempo.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export const NODE_TYPE_LABELS: Record<GraphNodeType, string> = {
   texto: 'Texto',
   glossario: 'Verbete',
@@ -102,6 +231,20 @@ const BACKLINK_RELATION_LABELS: Record<GraphEdgeType, string> = {
   etapa_trilha: 'Parte da trilha',
 };
 
+/**
+ * Resolve a rota interna pública de um nó a partir do tipo e do slug:
+ * `texto` → `/estudo/<slug>/`; `analise` → `/analises/<slug>/`;
+ * `glossario` → `/glossario/#<slug>`; `trilha` → `/trilhas/#<slug>`;
+ * `timeline` → `/linha-do-tempo/#<slug>`.
+ *
+ * @param type Tipo do nó; define o prefixo da rota.
+ * @param slug Slug da entry (id normalizado, sem prefixo de idioma).
+ * @returns Caminho interno a partir da raiz do site, com barra final ou âncora.
+ * @example
+ * resolveNodeHref('texto', 'o-capital'); // '/estudo/o-capital/'
+ * resolveNodeHref('glossario', 'mercadoria'); // '/glossario/#mercadoria'
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export function resolveNodeHref(type: GraphNodeType, slug: string): string {
   switch (type) {
     case 'texto':
@@ -368,6 +511,20 @@ function collectNodesAndRawEdges(input: GraphBuildInput): {
 /**
  * Detecta ciclos direcionados exclusivamente nas arestas `pre_requisito`
  * usando DFS de três cores (0 = não visitado, 1 = na pilha, 2 = concluído).
+ *
+ * A travessia é determinística (fontes e vizinhos ordenados em pt-BR) e cada ciclo
+ * é devolvido como caminho fechado, com o nó de entrada repetido no fim. Arestas
+ * `relacionado` recíprocas não são consideradas ciclo.
+ *
+ * @param edges Arestas do grafo; apenas `type === 'pre_requisito'` é considerada.
+ * @returns Ciclos encontrados (vazio quando não há ciclo); cada ciclo é a lista de slugs do caminho.
+ * @example
+ * detectPrerequisiteCycles([
+ *   { source: 'a', target: 'b', type: 'pre_requisito' },
+ *   { source: 'b', target: 'c', type: 'pre_requisito' },
+ *   { source: 'c', target: 'a', type: 'pre_requisito' },
+ * ]); // [['a', 'b', 'c', 'a']]
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
  */
 export function detectPrerequisiteCycles(edges: readonly GraphEdge[]): string[][] {
   const adjacency = new Map<string, string[]>();
@@ -418,6 +575,17 @@ export function detectPrerequisiteCycles(edges: readonly GraphEdge[]): string[][
   return cycles;
 }
 
+/**
+ * Valida a integridade referencial do grafo sem lançar exceção: coleta nós e
+ * arestas e reporta slugs duplicados, referências quebradas e ciclos de pré-requisito.
+ *
+ * @param input As cinco coleções a validar.
+ * @returns `IntegrityReport` com `valid` e as três listas de problemas.
+ * @example
+ * const report = validateGraphIntegrity({ textos, trilhas, glossario, analises, timeline });
+ * report.valid; // true quando não há duplicata, referência quebrada nem ciclo
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export function validateGraphIntegrity(input: GraphBuildInput): IntegrityReport {
   const { edges, duplicateSlugs, brokenReferences } = collectNodesAndRawEdges(input);
   const prerequisiteCycles = detectPrerequisiteCycles(edges);
@@ -432,6 +600,19 @@ export function validateGraphIntegrity(input: GraphBuildInput): IntegrityReport 
   };
 }
 
+/**
+ * Monta o grafo: nós de todas as coleções, arestas deduplicadas e backlinks por
+ * slug de destino (auto-arestas `source === target` permanecem em `edges`, mas não
+ * geram backlink).
+ *
+ * Não valida: entradas com referências quebradas ou slugs duplicados são toleradas
+ * (na duplicata, a primeira entry registrada vence). Para exigir integridade, use
+ * `assertValidKnowledgeGraph`.
+ *
+ * @param input As cinco coleções já publicadas.
+ * @returns `KnowledgeGraph` determinístico (`nodes`, `edges`, `backlinksBySlug`).
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export function buildKnowledgeGraph(input: GraphBuildInput): KnowledgeGraph {
   const { nodes, edges } = collectNodesAndRawEdges(input);
   const nodeBySlug = new Map(nodes.map((n) => [n.slug, n]));
@@ -470,10 +651,30 @@ export function buildKnowledgeGraph(input: GraphBuildInput): KnowledgeGraph {
   return { nodes, edges, backlinksBySlug };
 }
 
+/**
+ * Devolve os backlinks de um slug no grafo informado.
+ *
+ * @param graph Grafo já montado (`buildKnowledgeGraph` ou `assertValidKnowledgeGraph`).
+ * @param slug Slug do nó de destino.
+ * @returns Itens que apontam para o slug; array vazio quando não há backlinks ou o slug não existe no grafo.
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export function getBacklinksForSlug(graph: KnowledgeGraph, slug: string): BacklinkItem[] {
   return graph.backlinksBySlug[slug] ?? [];
 }
 
+/**
+ * Valida a integridade e devolve o grafo, ou lança `Error` com o relatório completo
+ * (slugs duplicados, referências quebradas e ciclos em `pre_requisitos`): é o gate
+ * que derruba o build quando o conteúdo do repositório tem vínculo inválido.
+ *
+ * @param input As cinco coleções publicadas.
+ * @returns `KnowledgeGraph` montado por `buildKnowledgeGraph`.
+ * @throws {Error} Quando `validateGraphIntegrity(input).valid` é `false`; a mensagem começa com `Falha na integridade referencial do Grafo de Conhecimento:` e lista cada problema em uma linha.
+ * @example
+ * const graph = assertValidKnowledgeGraph({ textos, trilhas, glossario, analises, timeline });
+ * @see docs/ARQUITETURA_CODIGO.md §2.2 — Agregação e validação
+ */
 export function assertValidKnowledgeGraph(input: GraphBuildInput): KnowledgeGraph {
   const report = validateGraphIntegrity(input);
   if (!report.valid) {
