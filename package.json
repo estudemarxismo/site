@@ -37,7 +37,11 @@
   },
   "overrides": {
     "domutils": "4.1.2",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "css-what": "8.1.0",
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.6"
+    }
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
