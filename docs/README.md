@@ -10,6 +10,7 @@ Este diretório reúne a documentação viva do portal público `estudemarxismo.
 | [`design-tokens.json`](./design-tokens.json) | **Fonte única** dos design tokens (v2.3.0): cor dos 3 temas, tipografia, espaçamento, raios, motion, breakpoints, a11y. |
 | [`UX-RESEARCH-REPORT.md`](./UX-RESEARCH-REPORT.md) | Pesquisa de UX de leitura longa (referência pré-código). |
 | [`ARQUITETURA_IMAGENS.md`](./ARQUITETURA_IMAGENS.md) | Consumo de imagens: variantes `avif`/`webp` geradas pelo CMS, `<picture>`, dimensões anti-CLS. |
+| [`ARQUITETURA_CODIGO.md`](./ARQUITETURA_CODIGO.md) | Mapa arquitetural do código: estrutura de pastas, fluxo de dados ponta a ponta, módulos de `src/lib/`, ilhas React (props, eventos `estude:*`, atalhos, chaves locais), pipeline de estilos, fluxo editorial, testes/CI, deploy e índice remissivo. |
 | [`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md) | Versões estáveis/LTS, testes pré-commit, privacidade LGPD/GDPR e curadoria de fontes (Seção 9: direitos autorais/MIA). |
 | [`GUIA_ESCRITORES_E_EDITORES.md`](./GUIA_ESCRITORES_E_EDITORES.md) ([PDF](./GUIA_ESCRITORES_E_EDITORES.pdf)) | Passo a passo para escrever e revisar os tipos de conteúdo. |
 | [`GUIA_WEBMASTER.md`](./GUIA_WEBMASTER.md) ([PDF](./GUIA_WEBMASTER.pdf)) | Administração de menus, seções, categorias, SEO e deploy. |
