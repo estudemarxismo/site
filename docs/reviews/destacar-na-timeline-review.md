@@ -1,6 +1,7 @@
 ---
 feature: destacar-na-timeline
 issue: "#28"
+pr: "#87"
 range: 5d095f8881552ade74438e503594b6c6f2713c1b9f12ec75c8e1dd61935ffd34..ca00b22626cbb9bbf28a2c82c83a017c1c053e1757e1dc8de6285da138adc92e
 reviewed_at: 2026-12-21T03:36:00-03:00
 verdict: APROVADO
