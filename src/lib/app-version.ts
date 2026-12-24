@@ -12,14 +12,29 @@
  *
  * Em desenvolvimento local (ou quando alguma env não é definida) caímos em
  * fallbacks sensatos (`dev` / `local` / timestamp atual) sem quebrar os testes.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 
+/**
+ * Variáveis públicas do Astro lidas em build-time (`import.meta.env`) para
+ * montar o rodapé; campos ausentes ou inválidos caem nos fallbacks de
+ * `getAppVersion` (`dev` / `local` / instante atual).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface AppVersionEnv {
   PUBLIC_APP_VERSION?: string;
   PUBLIC_COMMIT_SHA?: string;
   PUBLIC_BUILT_AT?: string;
 }
 
+/**
+ * Metadados de versão do rodapé já normalizados: rótulo curto, título completo
+ * e link para o commit publicado.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface AppVersionInfo {
   /** Versão crua (ex.: `0.1.0` ou o fallback `dev`). */
   version: string;
@@ -74,10 +89,19 @@ function displayVersion(version: string): string {
 }
 
 /**
- * Monta os metadados de versão do rodapé a partir do ambiente de build.
+ * Monta os metadados de versão exibidos no rodapé (`SiteFooter.astro`) a partir
+ * das variáveis públicas de build. Valor inválido vira fallback em vez de
+ * quebrar o build: versão `dev`, SHA `local` (sem link de commit) e o instante
+ * atual em ISO-8601 UTC quando `PUBLIC_BUILT_AT` falta ou não faz parse.
  *
  * @param env variáveis públicas do Astro (`import.meta.env`); `{}` em testes.
  * @param now instante usado como fallback do timestamp (injetável nos testes).
+ * @returns `version`/`sha` normalizados, `builtAtIso`, `label` (`v0.6.0 · abc1234 · 16/12/2026 15:34`), `title` e `href` (ou `null` sem commit real).
+ * @example
+ * const info = getAppVersion({ PUBLIC_APP_VERSION: '0.1.0', PUBLIC_COMMIT_SHA: '8c11ce3abcdef0123456789', PUBLIC_BUILT_AT: '2026-12-16T18:34:00Z' }, new Date('2026-12-16T18:00:00Z'));
+ * info.label; // 'v0.1.0 · 8c11ce3 · 16/12/2026 15:34'
+ * info.href;  // 'https://github.com/estudemarxismo/site/commit/8c11ce3'
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
  */
 export function getAppVersion(env: AppVersionEnv = {}, now: Date = new Date()): AppVersionInfo {
   const version = (env.PUBLIC_APP_VERSION ?? '').trim() || FALLBACK_VERSION;
