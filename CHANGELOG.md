@@ -48,6 +48,7 @@ plataforma estiver em beta — ver
 ### Security
 
 <!-- Correções de vulnerabilidade / endurecimento. -->
+- **Dependência transitiva `domutils` 3.2.2 → 4.1.2 (`#95`):** `overrides.domutils: "4.1.2"` no [`package.json`](package.json) força a linha corrigida sob `astro@7.4.14 → svgo@4.1.0 → css-select@6.0.0 → domutils@^3.2.2` e fecha **CVE-2026-145164** (exaustão de memória) e **CVE-2026-145165** (algoritmo ineficiente em `remove…`), ambos com `FixedVersion: 4.1.0` — o job `Trivy (fs — vuln,secret,misconfig · fail CRITICAL/HIGH)` estava vermelho na `main` desde 24/12/2026 (run `51631008401`, head `8843e36`). Não há versão de `svgo`/`css-select` que aceite `domutils` 4.x (`svgo@4.1.0` é a última e exige `css-select@^6.0.0`); o único consumidor de `css-select` na árvore é o `svgo`, que sempre passa o próprio adapter (`lib/xast.js`), e a saída de `svgo.optimize` fica idêntica à da base (8 SVGs × 2 modos). `package-lock.json` muda só na subárvore `domutils` (`dom-serializer` 3.2.0, `domhandler` 6.0.1, `domelementtype` 3.0.0). Gates: lint 0 · check 181/0/0/0 · test 44 arquivos/325 passed/2 skipped · build ok · Trivy fs 0 CRITICAL/HIGH.
 
 ---
 
