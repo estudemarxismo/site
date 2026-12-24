@@ -1,10 +1,50 @@
+/**
+ * Estado local das trilhas: respostas do mini-quiz por etapa, trilha ativa,
+ * diagnóstico "Por onde começar?" (3 perguntas → trilha recomendada) e sorteio de
+ * conceito.
+ *
+ * Módulo client-safe (sem zod e sem `astro:content`; lê `PerfilTrilha` só como
+ * tipo). A persistência usa `localStorage` com fallback em memória quando o
+ * armazenamento está bloqueado, e toda escrita que altera o estado notifica as
+ * ilhas pelo evento `estude:study-data-changed`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 import type { PerfilTrilha } from './content-schemas';
 import { normalizeQuizAnswersMap, type QuizAnswerRecord, type QuizAnswersMap } from './study-guards';
 
+/**
+ * Reexporta os tipos do mapa de respostas do mini-quiz definidos em
+ * `./study-guards` (`QuizAnswerRecord` e `QuizAnswersMap`) para os consumidores
+ * de trilhas importarem tudo de `./study-tracks`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export type { QuizAnswerRecord, QuizAnswersMap } from './study-guards';
 
+/**
+ * Chave de `localStorage` do mapa de respostas do mini-quiz
+ * (`'estudemarxismo:quiz-answers'`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §4.4 — Chaves de armazenamento local
+ */
 export const QUIZ_ANSWERS_STORAGE_KEY = 'estudemarxismo:quiz-answers';
+
+/**
+ * Chave de `localStorage` do slug da trilha ativa (`'estudemarxismo:active-track'`).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §4.4 — Chaves de armazenamento local
+ */
 export const ACTIVE_TRACK_STORAGE_KEY = 'estudemarxismo:active-track';
+
+/**
+ * Evento global de `window` emitido após gravar/limpar respostas do quiz ou a
+ * trilha ativa (`'estude:study-data-changed'`). É o mesmo literal de
+ * `STUDY_DATA_CHANGED_EVENT` em `study-storage.ts`, para que as ilhas ouçam uma
+ * única notificação.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §4.2 — Eventos globais (`estude:*`)
+ */
 export const TRACK_STATE_CHANGED_EVENT = 'estude:study-data-changed';
 
 let memoryQuizAnswers: QuizAnswersMap = {};
@@ -26,6 +66,15 @@ function dispatchTrackStateChanged(): void {
   }
 }
 
+/**
+ * Lê e valida (`normalizeQuizAnswersMap`) o mapa de respostas do mini-quiz.
+ * Conteúdo inválido descarta o mapa (`{}`); sem armazenamento disponível (SSR ou
+ * bloqueado), devolve o último estado em memória.
+ *
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @returns Mapa `stepKey → QuizAnswerRecord`; `{}` quando vazio ou inválido.
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function readQuizAnswers(storage?: Storage | null): QuizAnswersMap {
   const target = resolveStorage(storage);
   if (!target) return { ...memoryQuizAnswers };
@@ -39,6 +88,22 @@ export function readQuizAnswers(storage?: Storage | null): QuizAnswersMap {
   }
 }
 
+/**
+ * Grava a resposta de uma etapa no mapa (`stepKey → { selectedIndex, correct,
+ * answeredAt }`), preservando as demais. Falha de escrita no `localStorage` mantém
+ * o registro em memória e não lança; a escrita bem-sucedida emite
+ * `estude:study-data-changed`.
+ *
+ * @param stepKey Identificador da etapa (ex.: `'primeiros-passos-1'`).
+ * @param selectedIndex Índice da alternativa escolhida.
+ * @param correct Se a alternativa escolhida é a correta.
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @returns Registro gravado, com `answeredAt` em ISO-8601.
+ * @example
+ * saveQuizAnswer('primeiros-passos-1', 0, true);
+ * // { selectedIndex: 0, correct: true, answeredAt: '2026-12-16T12:00:00.000Z' }
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function saveQuizAnswer(
   stepKey: string,
   selectedIndex: number,
@@ -66,6 +131,15 @@ export function saveQuizAnswer(
   return record;
 }
 
+/**
+ * Remove a resposta de uma etapa (e a chave do `localStorage` quando o mapa fica
+ * vazio). No-op quando a etapa não tem resposta. Emite
+ * `estude:study-data-changed` apenas quando remove.
+ *
+ * @param stepKey Identificador da etapa a remover.
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function clearQuizAnswer(stepKey: string, storage?: Storage | null): void {
   const current = readQuizAnswers(storage);
   if (!(stepKey in current)) return;
@@ -88,6 +162,14 @@ export function clearQuizAnswer(stepKey: string, storage?: Storage | null): void
   dispatchTrackStateChanged();
 }
 
+/**
+ * Zera o mapa de respostas em memória e remove a chave do `localStorage`. Não
+ * emite `estude:study-data-changed` (quem chama — `clearAllLocalData` em
+ * `study-storage.ts` — notifica em seguida).
+ *
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function clearAllQuizAnswers(storage?: Storage | null): void {
   memoryQuizAnswers = {};
   const target = resolveStorage(storage);
@@ -100,6 +182,14 @@ export function clearAllQuizAnswers(storage?: Storage | null): void {
   }
 }
 
+/**
+ * Lê o slug da trilha ativa; só aceita o formato `[a-z0-9-]+` (senão `null`).
+ * Sem armazenamento disponível, devolve o valor em memória.
+ *
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @returns Slug da trilha ativa ou `null` quando ausente/inválido.
+ * @see docs/ARQUITETURA_CODIGO.md §4.4 — Chaves de armazenamento local
+ */
 export function readActiveTrack(storage?: Storage | null): string | null {
   const target = resolveStorage(storage);
   if (!target) return memoryActiveTrack;
@@ -111,6 +201,18 @@ export function readActiveTrack(storage?: Storage | null): string | null {
   }
 }
 
+/**
+ * Valida o slug (`^[a-z0-9-]+$`), grava em memória e no `localStorage` e emite
+ * `estude:study-data-changed`.
+ *
+ * @param trackSlug Slug da trilha a marcar como ativa.
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @returns `true` quando o slug é válido e a gravação concluiu (ou não há armazenamento); `false` para slug inválido ou erro de escrita.
+ * @example
+ * saveActiveTrack('primeiros-passos'); // true
+ * saveActiveTrack('Primeiros Passos'); // false (fora de [a-z0-9-]+)
+ * @see docs/ARQUITETURA_CODIGO.md §4.4 — Chaves de armazenamento local
+ */
 export function saveActiveTrack(trackSlug: string, storage?: Storage | null): boolean {
   if (!/^[a-z0-9-]+$/.test(trackSlug)) return false;
   memoryActiveTrack = trackSlug;
@@ -126,6 +228,13 @@ export function saveActiveTrack(trackSlug: string, storage?: Storage | null): bo
   return true;
 }
 
+/**
+ * Limpa a trilha ativa da memória e do `localStorage`. Não emite
+ * `estude:study-data-changed`.
+ *
+ * @param storage Armazenamento alternativo; default é `window.localStorage` (quando existe).
+ * @see docs/ARQUITETURA_CODIGO.md §4.4 — Chaves de armazenamento local
+ */
 export function clearActiveTrack(storage?: Storage | null): void {
   memoryActiveTrack = null;
   const target = resolveStorage(storage);
@@ -142,29 +251,79 @@ export function clearActiveTrack(storage?: Storage | null): void {
 /*  Diagnóstico "Por onde começar?" (3 perguntas -> trilha recomendada)       */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Resposta da 1ª pergunta do diagnóstico: contato atual com textos marxistas.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export type DiagnosticFamiliarity = 'nenhuma' | 'alguma' | 'regular';
+
+/**
+ * Resposta da 2ª pergunta do diagnóstico: tempo disponível por dia.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export type DiagnosticTimeBudget = '15-min' | '20-30-min' | '45-min-mais';
+
+/**
+ * Resposta da 3ª pergunta do diagnóstico: objetivo de estudo.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export type DiagnosticGoal = 'fundamentos' | 'o-capital' | 'seculo-xx-brasil';
 
+/**
+ * Respostas completas do diagnóstico "Por onde começar?" (uma por pergunta).
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface DiagnosticAnswers {
+  /** Contato atual com textos marxistas. */
   familiarity: DiagnosticFamiliarity;
+  /** Tempo disponível por dia. */
   timeBudget: DiagnosticTimeBudget;
+  /** Objetivo de estudo. */
   goal: DiagnosticGoal;
 }
 
+/**
+ * Recomendação devolvida por `recommendStudyTrack`: trilha primária (slug +
+ * perfil), alternativa e justificativa exibida ao leitor.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface DiagnosticRecommendation {
+  /** Slug da trilha recomendada. */
   primarySlug: string;
+  /** Perfil de trilha (`PerfilTrilha` de `@estudemarxismo/shared`) associado à recomendada. */
   primaryPerfil: PerfilTrilha;
+  /** Slug da trilha alternativa sugerida. */
   alternativeSlug: string;
+  /** Justificativa em pt-BR da recomendação. */
   reason: string;
 }
 
+/**
+ * Opção de resposta de uma pergunta do diagnóstico.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export interface DiagnosticOption<T extends string> {
+  /** Valor enviado em `DiagnosticAnswers`. */
   value: T;
+  /** Rótulo visível no botão da opção. */
   label: string;
+  /** Frase de apoio abaixo do rótulo. */
   hint: string;
 }
 
+/**
+ * Perguntas e opções do diagnóstico "Por onde começar?", na ordem de exibição
+ * (familiaridade → tempo → objetivo). Cada opção traz `value` (consumido por
+ * `recommendStudyTrack`), `label` e `hint`.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §4.1 — Inventário
+ */
 export const DIAGNOSTIC_STEPS: {
   familiarity: {
     question: string;
@@ -241,6 +400,25 @@ export const DIAGNOSTIC_STEPS: {
   },
 };
 
+/**
+ * Mapeia as três respostas do diagnóstico para uma trilha recomendada, seguindo
+ * as regras nesta ordem (a primeira que casa vence):
+ *
+ * 1. `timeBudget === '15-min'` e objetivo diferente de `seculo-xx-brasil` → `estudo-em-pilulas` (perfil `pouco-tempo`); alternativa `guia-o-capital` (quando `o-capital` com alguma familiaridade) ou `primeiros-passos`.
+ * 2. `goal === 'o-capital'` com familiaridade `alguma`/`regular` → `guia-o-capital` (`intermediario`).
+ * 3. `goal === 'seculo-xx-brasil'` com familiaridade `regular` ou `45-min-mais` → `marxismo-no-seculo-xx` (`avancado`).
+ * 4. familiaridade `regular` e `45-min-mais` → `guia-o-capital` (objetivo `o-capital`) ou `marxismo-no-seculo-xx`.
+ * 5. `goal === 'seculo-xx-brasil'` com familiaridade `alguma` → `marxismo-no-seculo-xx` (`avancado`).
+ * 6. `goal === 'o-capital'` sem familiaridade → `primeiros-passos` (`total-iniciante`).
+ * 7. Qualquer outra combinação → `primeiros-passos` (`total-iniciante`).
+ *
+ * @param answers Respostas das três perguntas (`DiagnosticAnswers`).
+ * @returns Trilha primária (slug + perfil), alternativa e justificativa em pt-BR.
+ * @example
+ * recommendStudyTrack({ familiarity: 'nenhuma', timeBudget: '15-min', goal: 'fundamentos' }).primarySlug; // 'estudo-em-pilulas'
+ * recommendStudyTrack({ familiarity: 'alguma', timeBudget: '20-30-min', goal: 'o-capital' }).primarySlug; // 'guia-o-capital'
+ * @see docs/ARQUITETURA_CODIGO.md §3 — Módulos de `src/lib/`
+ */
 export function recommendStudyTrack(answers: DiagnosticAnswers): DiagnosticRecommendation {
   const { familiarity, timeBudget, goal } = answers;
 
@@ -322,13 +500,37 @@ export function recommendStudyTrack(answers: DiagnosticAnswers): DiagnosticRecom
 /*  Seletor "Explorar um conceito aleatório"                                  */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Item sorteável pelo botão "Explorar um conceito aleatório" (glossário ou
+ * catálogo): o mínimo necessário para exibir e navegar.
+ *
+ * @see docs/ARQUITETURA_CODIGO.md §4.1 — Inventário
+ */
 export interface RandomizableItem {
+  /** Slug do conceito/verbete. */
   slug: string;
+  /** Título exibido. */
   title: string;
+  /** Rota interna do item. */
   href: string;
+  /** Tipo do item no grafo, quando houver. */
   type?: string;
 }
 
+/**
+ * Sorteia um item da lista evitando repetir o slug atual na tela. Lista vazia
+ * devolve `null`; lista com um único item devolve esse item; se o filtro de
+ * exclusão esvaziar o pool, o `excludeSlug` é ignorado.
+ *
+ * @param items Itens elegíveis.
+ * @param excludeSlug Slug a evitar (o item atualmente exibido); opcional.
+ * @param rng Fonte de aleatoriedade em `[0, 1)`; default `Math.random` (injetável em teste).
+ * @returns Item sorteado, ou `null` quando `items` está vazia.
+ * @example
+ * pickRandomConcept([{ slug: 'a', title: 'A', href: '/glossario/#a' }, { slug: 'b', title: 'B', href: '/glossario/#b' }], 'a', () => 0)?.slug; // 'b'
+ * pickRandomConcept([], null); // null
+ * @see docs/ARQUITETURA_CODIGO.md §4.1 — Inventário
+ */
 export function pickRandomConcept<T extends RandomizableItem>(
   items: readonly T[],
   excludeSlug?: string | null,
