@@ -35,10 +35,13 @@ plataforma estiver em beta — ver
 ### Added
 
 <!-- Novas funcionalidades. -->
+- **Política de lint de Markdown no `site` (`#107`, achado A6 do parecer `pipeline-conteudo`):** o repositório passa a pinar a política de markdownlint em [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) — espelho do `estudemarxismo/cms` (mesmas regras de documentação PT-BR: MD013/MD033/MD060/MD029/MD028/MD041/MD038 off, MD024 `siblings_only`, MD004 `consistent`) — com `ignores` próprios do `site` (`node_modules`, `dist`, `.astro`, `test-results`, `playwright-report`, `coverage`, `AGENTS.md`), e expõe o script `npm run lint:md` (`npx -y markdownlint-cli2@0.24.2`, sem dependência nova). Isso torna **reproduzível** o critério de lint da spec §8, que antes citava um comando sem configuração no repo. O **gate** (rodar `lint:md` no `ci.yml`/husky) e o passivo pré-existente (**296 issues** em 19 arquivos sob a política) ficam registrados em [`docs/planning/dividas-tecnicas.md`](docs/planning/dividas-tecnicas.md) (DT-001).
+- **Registro de dívidas técnicas do portal (`docs/planning/dividas-tecnicas.md`):** novo doc para rastrear decisões adiadas/condicionadas com dono e critério de pronto, espelhando os cards do Kanban dos agentes. Estreia com a DT-001 (passivo do markdownlint + gate) e a DT-002 (`verify-spec-evidence.mjs` inexistente — resolvida pela correção da spec §8).
 
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **Spec `pipeline-conteudo` §8 — critério de lint corrigido (`#107`, achado A7):** a linha `Lint` citava `verify-spec-evidence.mjs` (0 problemas), um script que **não existe** neste repositório nem no `cms`; a citação foi removida e o critério passou a referenciar o comando pinado (`npm run lint:md` + `.markdownlint-cli2.jsonc`).
 - **CI: re-baseline do LCP de `/analises/` no Lighthouse (`t_cbc0162c`).** O limite de `largest-contentful-paint` de `/analises/` sobe de `4 500` para `5 000 ms` em [`lighthouserc.json`](lighthouserc.json). O baseline local de 16/12/2026 (~3 910 ms) subiu para **~4 505 ms** nos runners do GitHub, deixando o check obrigatório `Lighthouse CI (mobile)` vermelho em qualquer PR de código — inclusive PRs que não tocam a página (ex.: `site#87`, run `50738997712`) — sem regressão real (`_astro/*` 63/63 com `sha256` idêntico entre base e head). Novo limite = baseline do runner + ~11 %, dentro da regra de calibração “baseline + 10–20 %”. Detalhes e medições em [`docs/DEPLOY.md`](docs/DEPLOY.md) §6.
 
 ### Fixed
