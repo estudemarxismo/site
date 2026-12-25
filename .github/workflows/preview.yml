@@ -15,11 +15,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Escopo (content-only?) — mesmo contrato do `security.yml` (§3.4): checkout do
+  # REF BASE (anti-forja) + classificador único. Em content-only o job `preview`
+  # não roda (o preview passa a ser gerado pelo job `content` do `ci.yml`).
+  # NUNCA falha (erro ⇒ content_only=false ⇒ preview roda — fail-closed).
+  scope:
+    name: Escopo (content-only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      content_only: ${{ steps.classify.outputs.content_only }}
+    steps:
+      - name: Checkout (ref base — classificador da main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Classificar escopo (PR = pr-files)
+        id: classify
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -uo pipefail
+          # Fail-safe (R8): qualquer erro ⇒ content_only=false (preview roda).
+          content_only="false"
+          files="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+                     --paginate --jq '.[] | .filename, (.previous_filename // empty)' 2>/dev/null || echo '')"
+          result="$(printf '%s\n' "$files" | node scripts/ci/classify-scope.mjs --source pr-files 2>/dev/null || echo code)"
+          if [ "$result" = "content" ]; then content_only="true"; fi
+          echo "content_only=${content_only}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Escopo (preview): content_only=${content_only}"
+
   preview:
     name: Build & Upload preview version
+    needs: scope
     runs-on: ubuntu-latest
-    # Guard anti-fork: secrets (CLOUDFLARE_*) não existem em PRs de forks.
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    # Guard anti-fork (secrets CLOUDFLARE_* não existem em PRs de forks) +
+    # content-only (o preview é gerado pelo job `content` do ci.yml).
+    if: ${{ !cancelled() && needs.scope.outputs.content_only != 'true' && github.event.pull_request.head.repo.full_name == github.repository }}
     timeout-minutes: 15
     permissions:
       contents: read

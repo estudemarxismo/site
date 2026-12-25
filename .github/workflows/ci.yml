@@ -64,6 +64,14 @@ jobs:
       content_only: ${{ steps.decide.outputs.content_only }}
       reason: ${{ steps.decide.outputs.reason }}
     steps:
+      # Checkout do REF BASE (anti-forja, spec §2.4/§5-S): o classificador
+      # executado é sempre o da `main`, nunca o do head do PR.
+      - name: Checkout (ref base — classificador da main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
       - name: Decidir escopo (PR integral / content-only / main dedup-squash)
         id: decide
         env:
@@ -81,29 +89,19 @@ jobs:
           content_only="false"
           reason="padrão — suíte integral"
 
-          # Caminho de conteúdo: conteúdo editorial (src/content/**) e mídia
-          # publicada pelo CMS (public/media/**, ver SITE_MEDIA_PUBLIC_DIR no CMS).
-          CONTENT_RE='^(src/content/|public/media/)'
-
-          # Classifica uma lista de caminhos (um por linha) como "content" (há ao
-          # menos um e TODOS são de conteúdo) ou "code" (qualquer outro / vazio).
-          # Lê o stdin UMA vez (o primeiro grep consumiria o pipe se lesse direto).
+          # Classificador ÚNICO da faixa de conteúdo (scripts/ci/classify-scope.mjs):
+          # fonte única da definição de "caminho de conteúdo" (spec §2.4). Lê a
+          # lista de caminhos do stdin (um por linha) e imprime `content` | `code`
+          # (all-or-nothing; exit 0 sempre). O `--source` aplica o cap de
+          # truncamento da API (pr-files 3000 / compare 300).
           classify() {
-            local input total non
-            input="$(cat)"
-            total="$(printf '%s\n' "$input" | grep -c . || true)"
-            non="$(printf '%s\n' "$input" | grep -vE "$CONTENT_RE" | grep -c . || true)"
-            if [ "${total:-0}" -gt 0 ] && [ "${non:-0}" -eq 0 ]; then
-              echo content
-            else
-              echo code
-            fi
+            node scripts/ci/classify-scope.mjs --source "$1"
           }
 
           if [ "$EVENT" = "pull_request" ]; then
             files="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
-                       --paginate --jq '.[].filename' 2>/dev/null || echo '')"
-            if [ "$(printf '%s\n' "$files" | classify)" = "content" ]; then
+                       --paginate --jq '.[] | .filename, (.previous_filename // empty)' 2>/dev/null || echo '')"
+            if [ "$(printf '%s\n' "$files" | classify pr-files)" = "content" ]; then
               content_only="true"
               full="false"
               reason="PR content-only — Astro check + build (sem audit/lint/unit/E2E/Lighthouse)"
@@ -134,14 +132,11 @@ jobs:
                   # repete. Distingue content-only (build basta) do resto (build +
                   # smoke E2E), sempre com o gate de schema preservado no build.
                   full="false"
+                  # O classificador (`--source compare`) já rebaixa `>= 300`
+                  # (truncamento da compare API) para `code` — fail-safe.
                   changed="$(gh api "repos/${REPO}/compare/${BASE_SHA}...${HEAD_SHA}" \
-                              --jq '.files[].filename' 2>/dev/null || echo '')"
-                  changed_count="$(printf '%s\n' "$changed" | grep -c . || true)"
-                  if [ "${changed_count:-0}" -ge 300 ]; then
-                    # A compare API trunca em 300 arquivos — não classificamos com
-                    # dado parcial; segue com build + smoke (fail-safe).
-                    reason="squash de árvore idêntica (#${pr_num}); compare truncado — build + smoke"
-                  elif [ "$(printf '%s\n' "$changed" | classify)" = "content" ]; then
+                              --jq '.files[] | .filename, (.previous_filename // empty)' 2>/dev/null || echo '')"
+                  if [ "$(printf '%s\n' "$changed" | classify compare)" = "content" ]; then
                     content_only="true"
                     reason="squash content-only de árvore idêntica (#${pr_num}); CI verde no head ${pr_sha:0:7} — build"
                   else
@@ -169,14 +164,15 @@ jobs:
   #    inválido, e todos são redundantes para uma mudança que não toca código.
   # ---------------------------------------------------------------------------
   content:
-    name: Content-only (Astro check + build)
+    name: Content-only (Astro check + build + preview)
     needs: scope
     if: needs.scope.outputs.content_only == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: read
+      pull-requests: write
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -199,8 +195,92 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npx astro check
 
+      # Metadados de build (R16): na main o job publica o artefato `dist-<sha>` e
+      # o `deploy.yml` o publica SEM rebuild — o artefato tem de carregar o mesmo
+      # rodapé (versão · sha · data) e o beacon de analytics que o deploy injeta.
+      - name: Compute build metadata (versão, SHA, timestamp)
+        id: buildmeta
+        if: github.event_name == 'push'
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Production static build (Astro 7.4) — gate do schema de conteúdo
+        env:
+          PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+          PUBLIC_APP_VERSION: ${{ steps.buildmeta.outputs.version }}
+          PUBLIC_COMMIT_SHA: ${{ steps.buildmeta.outputs.sha }}
+          PUBLIC_BUILT_AT: ${{ steps.buildmeta.outputs.built_at }}
         run: npm run build
+
+      # ── Preview (só em PR do próprio repo; guard anti-fork) ─────────────────
+      # Substitui o `preview.yml` para content-only (1 build por PR, §3.5). Os
+      # secrets Cloudflare ficam SÓ no env do step de upload (menor privilégio).
+      - name: Upload preview version (wrangler versions upload)
+        id: wrangler
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4.174.0 versions upload 2>&1 | tee wrangler-preview.log
+
+      - name: Extract preview URL
+        id: preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          url="$(grep -iE 'preview url' wrangler-preview.log | grep -oE 'https://[^ )"]+' | head -n1)"
+          if [ -z "$url" ]; then
+            url="$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev[^ )"]*' wrangler-preview.log | head -n1)"
+          fi
+          if [ -z "$url" ]; then
+            echo "::error::Não foi possível extrair a URL de preview da saída do wrangler. Log:"
+            cat wrangler-preview.log
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview URL: $url"
+
+      - name: Comment preview URL on PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          body="$(printf '%s\n' \
+            '<!-- preview-url -->' \
+            '### 🔎 Preview do PR' \
+            '' \
+            "**URL:** ${PREVIEW_URL}" \
+            '' \
+            '_Versão de preview gerada pelo pipeline de preview (`.github/workflows/ci.yml` job `content` ou `.github/workflows/preview.yml`, `wrangler versions upload`) — não é produção._')"
+          comment_id="$(gh api "repos/${REPO}/issues/${PR}/comments" --jq '.[] | select(.body | contains("<!-- preview-url -->")) | .id' | head -n1)"
+          if [ -n "${comment_id}" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${comment_id}" -f body="$body" >/dev/null
+            echo "Comentário existente (id=${comment_id}) atualizado."
+          else
+            gh pr comment "${PR}" --body "$body"
+            echo "Novo comentário de preview criado."
+          fi
+
+      # ── Artefato de build (só na main; caminho content-only) ────────────────
+      # O `deploy.yml` (workflow_run) baixa `dist-<sha>` por run-id e publica sem
+      # rebuild (R14). O caminho `full` da main NÃO publica (o deploy builda).
+      - name: Upload build artifact (dist-${{ github.sha }})
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # 3) Qualidade & Segurança — guards, auditoria, lint, type-check e unitários.
@@ -375,7 +455,9 @@ jobs:
   # ---------------------------------------------------------------------------
   # 6) Smoke pós-merge (dedup squash, SEM conteúdo). Gate mínimo de deploy quando
   #    a árvore da main já é idêntica à de um PR validado: build + smoke E2E. NÃO
-  #    roda quando o change-set é content-only (aí o gate é o job `content`).
+  #    roda quando o change-set é content-only (aí o gate é o job `content`). Na
+  #    main publica o artefato `dist-<sha>` (R14) que o `deploy.yml` baixa sem
+  #    rebuild — junto com o job `content` (mutuamente exclusivos).
   # ---------------------------------------------------------------------------
   smoke:
     name: Smoke pós-merge (dedup squash)
@@ -402,8 +484,34 @@ jobs:
       - name: Install exact dependencies (npm ci)
         run: npm ci
 
+      - name: Compute build metadata (versão, SHA, timestamp)
+        id: buildmeta
+        if: github.event_name == 'push'
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          echo "sha=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Production static build (Astro 7.4)
+        env:
+          PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+          PUBLIC_APP_VERSION: ${{ steps.buildmeta.outputs.version }}
+          PUBLIC_COMMIT_SHA: ${{ steps.buildmeta.outputs.sha }}
+          PUBLIC_BUILT_AT: ${{ steps.buildmeta.outputs.built_at }}
         run: npm run build
+
+      # Artefato de build (R14): a main dedup não-content publica `dist-<sha>`
+      # (o job `content` publica no caminho content-only) — um artefato por run.
+      - name: Upload build artifact (dist-${{ github.sha }})
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
