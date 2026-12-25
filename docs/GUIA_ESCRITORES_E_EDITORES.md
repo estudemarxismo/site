@@ -17,6 +17,7 @@ Todos os arquivos de conteúdo em português ficam dentro de `src/content/`:
 | **5. Marcos da Linha do Tempo** | `src/content/timeline/pt-br/` | `.json` | `/linha-do-tempo/#<slug>` |
 
 ### Regra de ouro para nomes de arquivos (Slugs)
+
 - Use apenas **letras minúsculas, números e hífens**, sem acentos nem espaços.
 - Exemplo correto: `o-capital-a-mercadoria.mdx`, `mais-valia.mdx`, `1867-o-capital.json`.
 - O nome do arquivo (sem a extensão) define o **slug** usado em `pre_requisitos`, `conceitos_chave`, `proximo_topico` e `relacionados`.
@@ -28,7 +29,9 @@ Todos os arquivos de conteúdo em português ficam dentro de `src/content/`:
 Todo arquivo `.mdx` começa com um bloco entre `---` e `---` chamado *frontmatter*. O site valida esses campos automaticamente antes de publicar.
 
 ### Categorias principais (`categoria_principal`)
+
 Escolha exatamente um destes 6 identificadores:
+
 1. `materialismo-historico` — `01 Materialismo Histórico`
 2. `economia-politica` — `02 Economia Política`
 3. `filosofia-dialetica` — `03 Filosofia & Dialética`
@@ -37,9 +40,11 @@ Escolha exatamente um destes 6 identificadores:
 6. `questao-nacional-colonial` — `06 Questão Nacional & Colonial`
 
 ### Níveis de leitura (`nivel_leitura`)
+
 - `iniciante` | `intermediario` | `avancado`
 
 ### Licenças e Procedência (Obrigatório)
+
 - `status`: `"publicado"` (visível no site) ou `"rascunho"` (em edição).
 - `licenca`: `"Dominio Publico"` ou `"CC BY-SA 4.0"`.
 - `fonte_nome`: ex. `"Marxists Internet Archive (MIA)"` ou `"Autoral — Estude Marxismo"`.
@@ -108,6 +113,7 @@ Escreva o texto em Markdown normalmente usando `##` para seções principais e `
 ### 3.2. Criar uma Análise, Guia, Biografia ou Dossiê (`src/content/analises/pt-br/<slug>.mdx`)
 
 Igual ao texto clássico, acrescentando o campo `tipo`:
+
 - `tipo`: `"guia"` | `"dossie"` | `"biografia"` | `"ensaio"`
 
 ```mdx
@@ -169,6 +175,7 @@ Explicação aprofundada do conceito, exemplos práticos e contexto histórico.
 ### 3.4. Criar ou editar uma Trilha de Estudo (`src/content/trilhas/pt-br/<slug>.json`)
 
 Os campos principais de uma trilha são:
+
 - `perfil`: `"total-iniciante"` | `"pouco-tempo"` | `"intermediario"` | `"avancado"`
 - `etapas`: lista ordenada (`ordem: 1, 2, 3...`), cada etapa apontando `ref` para o **slug exato** de um texto ou análise existente, com `tempo_min`, `objetivo`, `pergunta_reflexao` (opcional) e `quiz` (opcional, com `resposta_correta` começando em `0`).
 
@@ -223,6 +230,7 @@ Os campos principais de uma trilha são:
 ## 4. Recursos Editoriais Especiais dentro de arquivos `.mdx`
 
 ### Passagem no Idioma Original (Botão `Exibir Original`)
+
 Importe o componente no topo do `.mdx` (logo após o segundo `---`) e envolva o trecho traduzido:
 
 ```mdx
@@ -239,6 +247,7 @@ import TextoParalelo from '../../../components/mdx/TextoParalelo.astro';
 ```
 
 ### Notas de Rodapé Interativas (`NotaRef` e `NotaItem`)
+
 Permitem abrir a nota em popover ao clicar no número e também listar as notas no rodapé da leitura:
 
 ```mdx
@@ -264,11 +273,13 @@ Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à m
 > **Não mexa no campo `status` do site.** O painel **força** `status: "publicado"` no *frontmatter* do site no momento de publicar — quem publica é o painel, não você. O que você vê no painel (**Rascunho**, **Em revisão**, **Em PR**, **Publicado**) é o **status editorial** do CMS, um controle diferente; não confunda os dois nem tente editar `status` à mão.
 
 ### 5.1. Entrar no painel
+
 1. Acesse `https://central.estudemarxismo.com.br`. A primeira tela é o **login do Cloudflare Access (Zero Trust)**.
 2. Informe seu **e-mail autorizado** e receba/solicite um **código de uso único (OTP)** por e-mail — digite-o para entrar.
 3. Cada pessoa tem um **papel**: `escritor` (cria/edita rascunhos e envia para revisão), `revisor` (revisa, pede ajustes e publica) e `webmaster` (tudo acima + estrutura do site e gestão de usuários). Se o seu e-mail ainda não tem papel provisionado, peça ao webmaster.
 
 ### 5.2. Criar ou editar um conteúdo
+
 1. Clique em **+ Novo Conteúdo** e escolha o **Tipo de conteúdo** (`Texto Clássico` | `Análise & Dossiê`) e, para análises, o **Formato** (guia, dossiê, biografia ou ensaio).
 2. Preencha os campos. O rascunho é **criado na memória** (lazy draft) e **só vai para o banco quando você clica em Salvar** — **não há autosave**.
 3. Preencha a aba de **Licença & Procedência** (licença, fonte, tradutores/transcritores MIA e a marcação `revisao_direitos_autorais`). O salvamento é **bloqueado** se faltar campo obrigatório ou se a marcação de direitos autorais não estiver confirmada.
@@ -278,6 +289,7 @@ Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à m
 > **Atalho de teclado:** `Esc` fecha primeiro o overlay mais interno; sem overlays abertos, `Esc` fecha o editor (pedindo confirmação se houver alterações não salvas).
 
 ### 5.3. Enviar para revisão e publicar
+
 1. No rascunho, clique em **Enviar para revisão**. O conteúdo entra na **Fila de Revisão** e passa a **Em revisão**.
 2. O **revisor** abre o conteúdo, confere o **Live Preview** e o **diff contra a `main`** e então escolhe:
    - **Solicitar ajustes** — você recebe as notas e volta a editar (status **Rascunho**);
@@ -296,8 +308,8 @@ Desde o go-live do CMS, **você não precisa mais editar os arquivos `.mdx` à m
 
 Se, ao clicar em publicar, aparecer um **banner de conflito**, **nada foi enviado ao repositório** — clique na ação indicada e publique de novo. Há três casos:
 
-- **"Rascunho desatualizado" → botão _Recarregar rascunho_** (`STALE_DRAFT`): outra aba ou outra pessoa salvou este rascunho depois de você abri-lo. O botão recarrega a **versão atual** do servidor para você conferir e publicar novamente.
-- **"Publicação em andamento" → botão _Atualizar status_** (`PUBLISH_IN_PROGRESS`): já existe uma publicação em voo para esta revisão (você clicou duas vezes, ou outra aba está publicando). Aguarde concluir e clique em **Atualizar status**.
+- **"Rascunho desatualizado" → botão *Recarregar rascunho*** (`STALE_DRAFT`): outra aba ou outra pessoa salvou este rascunho depois de você abri-lo. O botão recarrega a **versão atual** do servidor para você conferir e publicar novamente.
+- **"Publicação em andamento" → botão *Atualizar status*** (`PUBLISH_IN_PROGRESS`): já existe uma publicação em voo para esta revisão (você clicou duas vezes, ou outra aba está publicando). Aguarde concluir e clique em **Atualizar status**.
 - **"Conflito no branch de publicação"** (`PUBLISH_BRANCH_CONFLICT`): o branch de publicação no GitHub divergiu — outra publicação alterou ou removeu o mesmo branch. **Nada foi sobrescrito.** Basta **publicar novamente** para refazer o push do zero.
 
 ### 5.5. Cache e velocidade de publicação
@@ -318,19 +330,25 @@ Quem preferir trabalhar direto no repositório (ou não tiver acesso ao painel) 
 No terminal, dentro da pasta do projeto:
 
 1. **Ver ao vivo enquanto escreve:**
+
    ```sh
    npm run dev
    ```
+
    Abra `http://localhost:4321` no navegador.
 2. **Validar erros de frontmatter, links ou slugs quebrados:**
+
    ```sh
    npm run check
    ```
+
    *(O comando verifica todos os `.mdx` e `.json` contra as regras do site; se faltar `fonte_url` do MIA ou um slug em `pre_requisitos` estiver errado, ele avisa exatamente a linha.)*
 3. **Gerar o site completo com busca Pagefind:**
+
    ```sh
    npm run build
    ```
+
 4. **Abrir o Pull Request:** crie um branch e um Pull Request com sua alteração para a `main` do repositório `estudemarxismo/site`. No frontmatter, o campo `status` deve ser `"publicado"` para o conteúdo aparecer no site (`"rascunho"` fica oculto). A CI valida tudo antes de ir ao ar em `https://estudemarxismo.com.br`.
 
 > **Regra de ouro (vale nos dois caminhos):** nunca faça `push` direto na `main`. O conteúdo entra sempre por **Pull Request**, com a **CI verde** — é o mesmo gate de qualidade.

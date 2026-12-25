@@ -17,6 +17,7 @@
 ## 1. Inventário de Entregáveis Concluídos
 
 ### Issue `#15` — Auditoria WCAG 2.2 AA, Privacidade LGPD/GDPR, Lighthouse CI & Otimizações CWV
+
 - [`tests/e2e/privacy-and-wcag-audit.spec.ts`](../../tests/e2e/privacy-and-wcag-audit.spec.ts): suíte dedicada cobrindo 8 rotas principais (`/`, `/estudo/o-capital-a-mercadoria/`, `/analises/`, `/glossario/`, `/linha-do-tempo/`, `/mapa-do-conhecimento/`, `/trilhas/`, `/privacidade/`):
   - **LGPD/GDPR:** `0` cookies, `0` requisições externas (zero Google Fonts, analytics ou YouTube automático) e `0` `<iframe>` antes da interação do leitor.
   - **WCAG 2.2 AA (`@axe-core/playwright`):** validação explícita `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` nos 3 temas (`Papel`, `Arquivo Escuro`, `Sépia`) com `0` violações críticas ou sérias.
@@ -29,6 +30,7 @@
   - [`src/layouts/ReadingLayout.astro`](../../src/layouts/ReadingLayout.astro): `<AudioReaderPlayer client:load />` para registro imediato dos eventos de leitura em voz alta.
 
 ### Issue `#16` — SEO Acadêmico Técnico, Open Graph & Estrutura i18n
+
 - [`astro.config.mjs`](../../astro.config.mjs), [`src/i18n/locales.ts`](../../src/i18n/locales.ts) e [`src/i18n/ui.ts`](../../src/i18n/ui.ts): estrutura **Astro i18n** com `pt-br` padrão (`prefixDefaultLocale: false`) e fallback preparado para `/es/` e `/en/`, geração de URLs canônicas, links `hreflang` (`pt-BR` e `x-default`) e `@astrojs/sitemap` excluindo `/manutencao/` e `/offline/`.
 - [`src/pages/robots.txt.ts`](../../src/pages/robots.txt.ts): geração estática de `/robots.txt` apontando para `https://estudemarxismo.com.br/sitemap-index.xml` e bloqueando `/manutencao/` e `/offline/`.
 - [`src/lib/seo.ts`](../../src/lib/seo.ts): helpers tipados de JSON-LD (`Schema.org`) integrados em:
@@ -41,12 +43,14 @@
 - Testes dedicados em [`tests/unit/seo-and-i18n.test.ts`](../../tests/unit/seo-and-i18n.test.ts) e [`tests/e2e/seo-and-i18n.spec.ts`](../../tests/e2e/seo-and-i18n.spec.ts).
 
 ### Issue `#17` — Lançamento Soft Beta em `https://estudemarxismo.com.br` & Sustentabilidade
+
 - [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml): deploy automático para **Cloudflare Workers Static Assets** via `npx --yes wrangler@4 deploy`, condicionado a `workflow_run` após conclusão `success` de `CI — Qualidade, Segurança e Testes` na `main` (e `workflow_dispatch`), validado com sucesso na run `#49381911210` (`https://estudemarxismo.pspontes.workers.dev` + Custom Domain `https://estudemarxismo.com.br`).
 - **Cloudflare Web Analytics & CSP:** ativado monitoramento agregado sem cookies (Zone Analytics na borda + Web Analytics automático na Cloudflare), com suporte opcional a `PUBLIC_CF_WEB_ANALYTICS_TOKEN` em [`BaseLayout.astro`](../../src/layouts/BaseLayout.astro) e liberação de `https://static.cloudflareinsights.com` / `https://cloudflareinsights.com` em [`public/_headers`](../../public/_headers).
 - [`src/pages/apoie/index.astro`](../../src/pages/apoie/index.astro): seção transparente de sustentabilidade com **Associação Solidária (OpenCollective com livro aberto)** e **Apoio Pontual via Pix direto sem intermediários**, preservando 100% do acesso gratuito.
 - [`docs/CHECKLIST_LANCAMENTO_BETA.md`](../CHECKLIST_LANCAMENTO_BETA.md): guia operacional completo de lançamento, SSL Full (strict), Web Analytics, Google Search Console, Bing Webmaster Tools e roteiro para sessão com leitores piloto.
 
 ### Estado Final da Suíte de Qualidade (MVP v1 em Produção)
+
 - **`npm run lint`:** 0 erros, 0 avisos
 - **`npx astro check`:** 0 erros, 0 avisos, 0 hints (`148` arquivos)
 - **`npm test` (`Vitest`):** **23/23 arquivos · 119/119 testes passando**
@@ -71,6 +75,7 @@
 ## 3. Backlog Futuro (Pós-Beta / v2)
 
 Todas as fases do MVP (`Fases 0 a 4`, Milestones `#1` a `#5`) estão **concluídas**. O backlog aberto para próximas iterações inclui:
+
 - `#28` — Atalho `destacar_na_timeline` para interligar textos/verbetes diretamente ao marco na Linha do Tempo.
 - `#29` — Documentação técnica completa da arquitetura e do código-fonte.
 - Futuros ajustes coletados nas sessões com leitores piloto, ampliação do acervo editorial e traduções `/es/` e `/en/` usando a estrutura i18n já configurada.

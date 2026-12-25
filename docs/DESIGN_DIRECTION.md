@@ -33,6 +33,7 @@
 > **Padrão do produto = Papel (decisão do dono, 17/12/2026, verbatim: "o tema visual padrão deve ser o Papel e não o Arquivo").** Sem preferência salva em `localStorage` (`estudemarxismo:theme`), o site abre **sempre** em **Papel** — `prefers-color-scheme` **não** é consultado na resolução inicial (antes, um SO escuro abria o site em "Arquivo Escuro"). `Arquivo` (`.dark`) e `Sépia` (`.sepia`) valem **apenas por escolha explícita** do leitor, que persiste. Regra implementada em `src/lib/theme.ts#resolveInitialTheme` e duplicada — por ser script inline, sem imports — no script anti-FOUC de `src/layouts/BaseLayout.astro`; o contrato é coberto por `tests/unit/theme.test.ts` e `tests/unit/theme-default-papel.test.ts`. Os `<meta name="theme-color">` com `media="(prefers-color-scheme: …)"` em `BaseLayout.astro` **permanecem**: são apenas a cor da barra do navegador, não o tema do site.
 
 #### Tema 1: Papel (Claro — Padrão na Folha de Leitura · Zero Branco Puro · **Cinza-Papel**)
+>
 > **Revisão de identidade de 17/12/2026 (decisão do dono, verbatim: fundo = "Opção 3 cinza-papel"; títulos = "Opção B" Archivo 900).** Saímos do creme saturado `#faf6ef` (que puxava a página para o "papel envelhecido" e ficava próximo do Sépia) para um neutro levemente quente **`#f2f2f0`**, que deixa o carmesim `#9e1526` ser o único acento cromático da página. Os temas **Arquivo (`.dark`) e Sépia (`.sepia`) não mudaram de fundo** — apenas herdam a nova fonte de título (Archivo).
 >
 > `--color-ink-muted` foi escolhido para **manter AA (≥4,5:1) nas três superfícies** do tema: **`#67665f`** = 5.14:1 vs `bg`, 4.74:1 vs `bg-subtle`, 5.52:1 vs `bg-elevated`. `--color-border-strong` é **derivado** de `--color-border` (um degrau mais escuro: `#a9a9a2`, 2.11:1 vs `bg`).
@@ -52,6 +53,7 @@
 | `--color-accent-hover` | `#7a0f1c` | Hover de links e botões primários | **9.80:1 (AAA)** / marfim `#faf6ef`: **10.19:1 (AAA)** |
 
 #### Tema 2: Arquivo (Escuro — `.dark`)
+
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
 |---|---|---|---|
 | `--color-bg` | `#100f0a` | Superfície principal carvão arquivístico | — |
@@ -66,6 +68,7 @@
 | `--color-accent-ink` | `#100f0a` | Texto sobre botão primário no modo escuro | **5.71:1 (AA)** |
 
 #### Tema 3: Sépia (Leitura Prolongada Quente — `.sepia`)
+
 | Token Semântico | Hex | Uso | Contraste vs `--color-bg` |
 |---|---|---|---|
 | `--color-bg` | `#fbf5e6` | Papel envelhecido quente | — |
@@ -134,6 +137,7 @@ Inspirado no forte contraste de vozes do `mosbyfiles.com`, todas as fontes são 
 - **Primitivo `.kicker`:** definido em `src/styles/global.css` (11px · 700 · `.18em` · uppercase · carmesim). Os ~91 rótulos "eyebrow" existentes ainda usam `font-mono` inline; migrá-los é decisão pendente do dono (troca mecânica, mas toca ~20 arquivos).
 
 ### Escala Fluida & Regras de Leitura Longa
+
 - **Corpo de leitura (`--text-body-reading`):** `clamp(1.1875rem, 1.14rem + 0.24vw, 1.3125rem)` (**19px mobile → 21px desktop**) com `line-height: 1.65` e `max-width: 42.5rem` (`680px`, ~68–72 caracteres/linha).
 - **Ritmo vertical:** espaço entre parágrafos de `1.35em`; `hyphens: auto`; `text-wrap: pretty`; algarismos antigos (`onum`) no texto corrido e algarismos tabulares (`tnum`) em datas/progresso.
 - **Controle do leitor:** no painel de leitura (ou Modo Foco), o usuário pode ajustar tamanho da fonte (`P / M / G`: 19px / 21px / 23px) e espaçamento (`1.55 / 1.65 / 1.8`), persistido em `localStorage`.
@@ -143,6 +147,7 @@ Inspirado no forte contraste de vozes do `mosbyfiles.com`, todas as fontes são 
 ## 4. Arquitetura Visual & Layouts ("Atlas Dialético")
 
 Referências visuais aprovadas em [`docs/mockups/`](./mockups/):
+
 - Conceito geral: [`01-atlas-dialetico-conceito.jpg`](./mockups/01-atlas-dialetico-conceito.jpg)
 - Home Modo Escuro + Grafo: [`02-home-modo-escuro-grafo.jpg`](./mockups/02-home-modo-escuro-grafo.jpg)
 - Leitura Longa Sépia + Foco + Glossário: [`03-leitura-sepia-foco-glossario.jpg`](./mockups/03-leitura-sepia-foco-glossario.jpg)
@@ -150,6 +155,7 @@ Referências visuais aprovadas em [`docs/mockups/`](./mockups/):
 - Mobile Responsivo (3 telas): [`05-mobile-responsivo.jpg`](./mockups/05-mobile-responsivo.jpg)
 
 ### 4.1 Home & Biblioteca: Acordeão Espacial Suíço + Grafo Conceitual (`AtlasAccordionHome.tsx`)
+
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ estudemarxismo.com.br  1848 — 2026   Textos · Trilhas · Glossário  [⌘K] │
@@ -167,11 +173,13 @@ Referências visuais aprovadas em [`docs/mockups/`](./mockups/):
 │    │  └──────────────────────┘ └─────────────────────┘ │    │    │    │L│
 └────┴───────────────────────────────────────────────────┴────┴────┴────┴─┘
 ```
+
 - **Desktop (`>= 1024px`):** 6 pranchas verticais em acordeão fluido sobre grid suíço de `1px`. Clicar/selecionar uma prancha expande-a (~55% da largura) revelando o **grafo interativo de conceitos** + cards de entrada rápida por nível.
 - **Mobile (`< 1024px`):** converte-se em **6 barras horizontais empilhadas** (`>= 44px` de altura para toque) que se abrem verticalmente com cards limpos, sem overflow horizontal.
 - **Teclado & Acessibilidade:** todas as pranchas são `<button aria-expanded>` navegáveis por `Tab`/setas; os nós do grafo são focáveis e navegáveis por teclado.
 
 ### 4.2 Página de Estudo: Prancha de Leitura Limpa (`ReadingLayout.astro`)
+
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ ████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ (progresso 3px)   │
@@ -194,16 +202,19 @@ Referências visuais aprovadas em [`docs/mockups/`](./mockups/):
 │                             │ Papel Escuro [Sépia] A- A+ F │ │           │ ← Barra
 └─────────────────────────────┴──────────────────────────────┴─┴───────────┘   discreta
 ```
+
 - **Régua Cronológica Superior:** barra ultrafina (`40px`) situando a obra na história (`1848 — 2026`) com linha de progresso de `3px` na cor da categoria.
 - **Coluna de Leitura Pura:** `max-width: 680px` (`42.5rem`), `19–21px`, sem 3 colunas fixas competindo com o texto.
 - **Minimapa Geométrico (`SectionMinimap.tsx`):** traços finos na borda direita marcando as seções `h2`/`h3` com ponto ativo; clicar abre/navega direto para o Sumário.
 - **Mobile (`< 1024px`):** régua compacta (`1867 ●`), diagramas ISOTYPE no fluxo normal (zero sobreposição de texto) e barra inferior minimal (`Sumário · Glossário · Tema · Foco`) abrindo **bottom sheets**.
 
 ### 4.3 Linha do Tempo Dialética & Explorador ISOTYPE (`/linha-do-tempo/`)
+
 - Duas trilhas sincronizadas em grid suíço (`MARCOS TEÓRICOS` em cima × `MARCOS HISTÓRICOS` embaixo) conectadas por linhas verticais de alinhamento e filtros por categoria.
 - Ao clicar em um marco (ex.: `1867 · O Capital`), expande-se na base um **Explorador ISOTYPE** interativo (ex.: blocos geométricos comparando *6h Trabalho Necessário* vs *6h Trabalho Excedente / Mais-Valia*) com link direto para a obra.
 
 ### 4.4 Trilhas de Estudo por Perfil & Visão de Grafo (Estilo Obsidian)
+
 - **Trilhas de Estudo (`/trilhas/`):** organizadas por perfil e disponibilidade de tempo — **Total Iniciante**, **Pouco Tempo (15 min/dia)**, **Intermediário** e **Avançado** — exibindo ritmo sugerido, tempo total, pré-requisitos e progresso local do leitor (`IndexedDB`) em cada etapa.
 - **Auto-Referência & Orientação no Estudo:** cada texto/verbete declara em frontmatter `pre_requisitos`, `proximo_topico`, `conceitos_chave` e `relacionados`, além de gerar **backlinks automáticos** em build-time ("Mencionado em / Conectado a"). No topo do texto, um bloco discreto indica o que dominar antes (marcando ✓ automaticamente no que o leitor já concluiu localmente); no rodapé, sugere o próximo passo natural.
 - **Visão de Grafo (Local & Global `/mapa-do-conhecimento/`):**
@@ -247,6 +258,7 @@ Animações aqui têm função cognitiva e pedagógica: **orientar espacialmente
 ## 7. Especificação Técnica Corrigida (Astro 7 + Tailwind 4 + React)
 
 ### 7.1 Estrutura de Arquivos Prevista
+
 ```text
 src/
 ├── styles/
@@ -281,6 +293,7 @@ src/
 ```
 
 ### 7.2 Tailwind 4 CSS-First Corrigido (`src/styles/global.css`)
+
 ```css
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
@@ -371,6 +384,7 @@ src/
 ```
 
 ### 7.3 Padrões Corrigidos (Prevenção de Bugs da v1.0)
+
 - **Componente dinâmico em Astro (`Button.astro`):** usar `<Tag ...>` (nunca `<{Tag}>`).
 - **Seletor de notas de rodapé (`prose.css`):** usar `.footnotes` / `[data-footnotes]` (nunca `:where(footnotes)`).
 - **Scoping de tema em `<style>` do Astro:** envolver seletores de estado global com `:global(.dark) .classe`, `:global(.sepia) .classe`, `:global(.focus-mode) .classe`.

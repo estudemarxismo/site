@@ -59,6 +59,7 @@ O projeto já possui [`wrangler.jsonc`](../wrangler.jsonc), [`public/_headers`](
 ## 5. Sessão de Testes com Leitores Piloto
 
 Convidar 3 a 5 estudantes/militantes para testar em desktop e celular (sem instruções prévias):
+
 - [ ] **Descoberta:** Usar o diagnóstico *"Por onde começar?"* e iniciar a primeira leitura recomendada.
 - [ ] **Leitura:** Testar troca de tema (`Papel` / `Arquivo` / `Sépia`), `A+`/`A-`, `Exibir Original`, popovers do glossário e leitura em voz alta.
 - [ ] **Estudo local-first:** Grifar um trecho, escrever uma nota, concluir um texto e verificar *"Continuar de onde parou"* e exportação de backup `.json`/`.md` em `/privacidade/`.

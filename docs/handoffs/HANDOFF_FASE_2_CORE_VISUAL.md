@@ -15,34 +15,41 @@
 ## 1. Inventário de Entregáveis Concluídos
 
 ### Issue `#4` — Home, Cabeçalho Global, Rodapé & Acordeão Espacial de 6 Seções
+
 - [`src/components/SiteHeader.astro`](../../src/components/SiteHeader.astro) & [`src/components/SiteFooter.astro`](../../src/components/SiteFooter.astro): logo horizontal (`BrandLogo`), navegação (`Início`, `Trilhas`, `Mapa do Conhecimento`, `Linha do Tempo`, `Sobre`), busca `⌘K` ([`SearchTrigger.tsx`](../../src/components/islands/SearchTrigger.tsx)), seletor de 3 temas ([`ThemeToggle.tsx`](../../src/components/islands/ThemeToggle.tsx)), CTA `Por onde começar?`, menu mobile `<details data-mobile-menu>` com fechamento automático ao tocar fora / `Esc` / troca de rota, e rodapé institucional com créditos MIA (`CC BY-SA 4.0`) e nota de privacidade.
 - [`src/components/islands/AtlasAccordionHome.tsx`](../../src/components/islands/AtlasAccordionHome.tsx) & [`src/components/islands/ConceptGraph.tsx`](../../src/components/islands/ConceptGraph.tsx): acordeão espacial de 6 seções color-coded (`01`–`06`), memória da última seção visitada em `localStorage` (`estudemarxismo:last-section`, padrão `01 Materialismo` via [`src/lib/last-section.ts`](../../src/lib/last-section.ts)), fechamento livre (todas fechadas exibem rótulos ampliados), cadeia vertical centralizada com setas `↓` e tom suave da seção no mobile, hover de alto contraste no desktop e faixa de 4 Trilhas em [`src/pages/index.astro`](../../src/pages/index.astro).
 
 ### Issue `#5` — Página de Leitura Longa, Régua Cronológica, Minimapa, ABNT & Impressão Limpa
+
 - [`src/layouts/ReadingLayout.astro`](../../src/layouts/ReadingLayout.astro) & [`src/lib/reading.ts`](../../src/lib/reading.ts): prosa protagonista de `680px` em `Source Serif 4` (`19–21px`, leading `1.65`) entregue **100% em HTML estático** (zero `astro-island` dentro de `.reading-prose`), cálculo de progresso sobre `<article>` protegido contra `docHeight <= 0`, gerador de citação **ABNT NBR 6023**, navegação anterior/próximo e bloco automático de procedência/licença (MIA `CC BY-SA 4.0`).
 - [`src/components/islands/ChronoRuler.tsx`](../../src/components/islands/ChronoRuler.tsx): régua fixa superior (`1848 · 1867 ● · 1917 · 1945 · 2026`) + barra de progresso de `3px` na cor da seção.
 - [`src/components/islands/SectionMinimap.tsx`](../../src/components/islands/SectionMinimap.tsx) & [`src/components/islands/ReadingActions.tsx`](../../src/components/islands/ReadingActions.tsx): minimapa geométrico na borda direita sincronizado via `IntersectionObserver`, Sumário completo abrindo por clique ou tecla **`T`** (fecha com `Esc`), cópia de link direto por seção (`#`), tooltips editoriais `[data-tooltip]` em [`src/styles/global.css`](../../src/styles/global.css), e modo impressão apostila (`@media print` + agrupamento automático `beforeprint`/`afterprint`).
 - Página piloto de demonstração (temporária da Fase 2; será convertida em `.mdx` na Issue `#10`): [`src/pages/estudo/o-capital-a-mercadoria.astro`](../../src/pages/estudo/o-capital-a-mercadoria.astro).
 
 ### Issue `#6` — Modo Foco, Lanterna de Leitura (`L`), Controle Tipográfico & Ocultação da Barra
+
 - [`src/lib/reading-prefs.ts`](../../src/lib/reading-prefs.ts) & [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro): persistência anti-FOUC (`estudemarxismo:reading-prefs`) de fonte (`19 / 21 / 23px`), espaçamento (`1.65 / 1.85`) e modo de visibilidade da barra (`visible / auto-hide / hidden`).
 - [`src/components/islands/FocusModeController.tsx`](../../src/components/islands/FocusModeController.tsx): barra flutuante sincronizada com os 3 temas (`estude:theme-changed`), atalho **`F`** (Modo Foco com recolhimento suave via `opacity + transform`), atalho **`L`** (Lanterna de Leitura com vizinhos em `opacity: 0.45`), ocultação automática ao rolar para baixo ou ocultação permanente com botão discreto de restauração no canto inferior direito.
 
 ### Issue `#7` — Glossário Crítico Inline (`?`), Notas Popup (`@floating-ui/react`) & Bottom Sheet
+
 - [`src/data/glossary.ts`](../../src/data/glossary.ts) & [`src/components/Termo.astro`](../../src/components/Termo.astro): marcação editorial simples suportando verbetes reutilizáveis (`<Termo id="...">`) e definições pontuais inline para palavras incomuns (`<Termo definicao="...">`), exibindo o ícone clicável **`?`** ao lado da palavra.
 - [`src/components/islands/GlossaryPopover.tsx`](../../src/components/islands/GlossaryPopover.tsx), [`src/components/islands/FootnotePopover.tsx`](../../src/components/islands/FootnotePopover.tsx) & [`src/components/islands/ReadingPopovers.tsx`](../../src/components/islands/ReadingPopovers.tsx): popovers posicionados via `@floating-ui/react` + `motion/react` + `useId()` (zero colisão de IDs com termos repetidos), notas `[1]` em popup com link *"Ir para a nota no rodapé ↓"* e **Bottom Sheet** acessível no mobile (`< 768px`).
 
 ### Issue `#8` — Diagramas Didáticos ISOTYPE, VideoCard Privacy-First & Curadoria Externa
+
 - [`src/components/islands/IsotypeDiagram.tsx`](../../src/components/islands/IsotypeDiagram.tsx): 2 diagramas vetoriais interativos inspirados em Otto Neurath (**`D — M — D'`** e **Jornada de Trabalho & Mais-Valia 8h**), controles padronizados (`Anterior / Próximo / Auto / Tela cheia`), clique direto nos elementos/blocos dos gráficos, e síntese completa automática para impressão (`hidden print:block`).
 - [`src/components/islands/VideoCard.tsx`](../../src/components/islands/VideoCard.tsx) & [`src/components/islands/MediaLightbox.tsx`](../../src/components/islands/MediaLightbox.tsx): padrão **click-to-load** com thumbnail vetorial ISOTYPE local e **zero `<iframe>` ou requisições ao YouTube/terceiros no carregamento inicial** (`youtube-nocookie.com` carregado apenas após clique).
 - [`src/components/ExternalResourcesBlock.astro`](../../src/components/ExternalResourcesBlock.astro): curadoria limpa de podcasts, aulas e links externos (ocultada em `@media print` junto com o vídeo).
 
 ### Issue `#9` — Coreografia de View Transitions & Responsividade Multi-Viewport
+
 - [`astro.config.mjs`](../../astro.config.mjs): `devToolbar: { enabled: false }` (impede interferência de cliques na barra inferior durante `npm run dev`).
 - View Transitions (`<ClientRouter fallback="swap" />`) com `transition:name` entre card da Home e título da leitura, `transition:persist` + `transition:animate="none"` no cabeçalho e `html.sepia { filter: none !important; }` eliminando qualquer flash entre páginas.
 - Barra inferior mobile discreta (`Sumário · Glossário · Tema · Foco · Ocultar`) em `< 768px` com Bottom Sheet de Glossário da página, e matriz responsiva validada em `375px`, `768px`, `1024px` e `1440px`.
 
 ### Estado Atual da Suíte de Qualidade e CI (Commit `af33409`)
+
 - **`npm run lint`:** 0 erros, 0 avisos
 - **`npx astro check`:** 0 erros, 0 avisos, 0 hints (58 arquivos)
 - **`npm test` (Vitest):** **65/65 testes passando** (13 arquivos)
@@ -99,6 +106,7 @@
 > **Atenção:** Aguardar autorização explícita do autor antes de iniciar a Fase 3. Ao iniciar, ler obrigatoriamente este documento.
 
 Sequência planejada do Milestone `#4` (`Fase 3 — Ferramentas de Estudo, Busca & Conteúdo Piloto`):
+
 1. **Issue `#10` (`[Fase 3.1]`):** **Astro Content Collections, Schemas Zod & Grafo de Relacionamentos Auto-Referenciado** (converter a página piloto `.astro` em `.mdx` real em `src/content/textos/pt-br/`, schemas Zod para `textos`, `glossario`, `trilhas`, backlinks automáticos e validação de integridade referencial em testes).
 2. **Issue `#11` (`[Fase 3.2]`):** **Busca Global Full-Text com Pagefind (`⌘K`) e Filtros Multi-Eixo** (conectar o botão `Buscar ⌘K` já presente no cabeçalho).
 3. **Issue `#12` (`[Fase 3.3]`):** **Linha do Tempo Dialética (`/linha-do-tempo/`)** (marcos teóricos × históricos sincronizados + explorador ISOTYPE).

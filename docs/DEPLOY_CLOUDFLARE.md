@@ -42,6 +42,7 @@ Para criar o interruptor de manutenção no painel da Cloudflare (grátis):
 1. Acesse o domínio `estudemarxismo.com.br` → **Rules ▸ Redirect Rules** → **Create rule**.
 2. **Rule name:** `Modo Manutenção (Interruptor)`
 3. **When incoming requests match:** Custom filter expression *(sem operador `or`, evitando erro de precedência no editor visual)*:
+
    ```text
    (http.host in {"estudemarxismo.com.br" "www.estudemarxismo.com.br"}
     and not starts_with(http.request.uri.path, "/manutencao")
@@ -50,6 +51,7 @@ Para criar o interruptor de manutenção no painel da Cloudflare (grátis):
     and not starts_with(http.request.uri.path, "/brand/")
     and http.request.uri.path ne "/favicon.svg")
    ```
+
    *(Esse filtro de `http.host` garante que subdomínios administrativos como `central.estudemarxismo.com.br` continuem acessíveis durante a manutenção do site público. Opcional: adicione `and ip.src ne SEU.IP.AQUI` para continuar navegando normalmente no portal enquanto o público vê a tela de manutenção.)*
 4. **Then:**
    - **Type:** Static
