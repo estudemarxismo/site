@@ -98,6 +98,7 @@ node scripts/ci/classify-scope.mjs [--source paths|pr-files|compare]
 | caminho de conteúdo (1) | `^src/content/` **e** extensão ∈ `{.md, .mdx, .json}` |
 | caminho de conteúdo (2) | `^public/media/` **e** extensão ∈ `{.avif, .webp, .jpg, .jpeg, .png, .gif, .mp3, .ogg, .opus, .m4a, .wav, .mp4, .webm, .pdf}` |
 | caps de truncamento | `--source compare`: `>= 300` ⇒ `code`; `--source pr-files`: `>= 3000` ⇒ `code`; `--source paths`: sem cap |
+| `--source` inválido | fora de `{paths, pr-files, compare}` ⇒ `code` + `::warning` no stderr (fail-safe: sem cap conhecido, um change-set truncado da API não pode ser classificado como `content`) |
 | normalização | `\` → `/`, remove `./` inicial; **sem** fold de caixa; `^src/content/` exige a barra (não casa content.config.ts) |
 | vazio | lista vazia ou só linhas em branco ⇒ `code` |
 | renames | o chamador passa `filename` **e** `previous_filename`; o classificador não sabe de onde veio cada linha |
@@ -105,7 +106,7 @@ node scripts/ci/classify-scope.mjs [--source paths|pr-files|compare]
 
 - **Onde é chamado:** `ci.yml` job `scope` (PR: `--source pr-files`; main/dedup: `--source compare`, substituindo `CONTENT_RE`/`classify()` em `ci.yml:86,91-101` e o bloco `changed_count >= 300` de `ci.yml:140-143`); `security.yml` job `scope` (§3.4); `preview.yml` job `scope` (§3.5); `check-gate2-review.mjs` importa `isContentPath` (§3.3).
 - **Confiança:** nos workflows de `security.yml`/`preview.yml` o `scope` faz **checkout do ref base** (`github.event.pull_request.base.sha`), não do head do PR — o script executado é o da `main`; no `ci.yml` o checkout do `scope` idem. A lista de caminhos vem sempre da API (nunca do working tree).
-- **Testes:** tests/unit/classify-scope.test.ts (Vitest, `execFileSync(process.execPath, [script], { input })`): caminho de conteúdo (cada extensão), arquivo de código, misto, vazio, CRLF, `.\` do Windows, src/content.config.ts ⇒ code, public/mediaX/x.png ⇒ code, src/content/x.ts ⇒ code, public/media/x.html ⇒ code, public/media/x.svg ⇒ code, 299/300 (compare), 2999/3000 (pr-files), rename com `previous_filename` de código.
+- **Testes:** tests/unit/classify-scope.test.ts (Vitest, `execFileSync(process.execPath, [script], { input })`): caminho de conteúdo (cada extensão), arquivo de código, misto, vazio, CRLF, `.\` do Windows, src/content.config.ts ⇒ code, public/mediaX/x.png ⇒ code, src/content/x.ts ⇒ code, public/media/x.html ⇒ code, public/media/x.svg ⇒ code, 299/300 (compare), 2999/3000 (pr-files), rename com `previous_filename` de código, `--source` inválido ⇒ `code` + `::warning` (A2) e exceção interna ⇒ `code`/exit 0/`::warning` (B6, via fd 0 ilegível).
 
 ## 3. Regras de negócio e requisitos de performance
 

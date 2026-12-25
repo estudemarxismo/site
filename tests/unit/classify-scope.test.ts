@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { closeSync, openSync, unlinkSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -87,7 +89,45 @@ describe('classify-scope — classificador único da faixa de conteúdo (spec §
     expect(() => execFileSync(process.execPath, [SCRIPT], { input: 'scripts/x.mjs\n', encoding: 'utf8' })).not.toThrow();
   });
 
-  it('exporta isContentPath/classifyFiles/CONTENT_PATH_PATTERNS (import pelo GATE 2)', async () => {
+  // A2 — `--source` desconhecido desligava o cap de truncamento (CAPS[source]
+  // undefined) e um change-set truncado da API passava como `content`.
+  it('A2: --source inválido ⇒ code + ::warning (nunca content, mesmo com lista de conteúdo)', () => {
+    const content = many(400, 'src/content/x');
+    // Controle: com `paths` (sem cap) a mesma lista é `content`.
+    expect(classify(content, 'paths')).toBe('content');
+    const r = spawnSync(process.execPath, [SCRIPT, '--source', 'bogus'], { input: content, encoding: 'utf8' });
+    expect(r.status).toBe(0);
+    expect(r.stdout.trim()).toBe('code');
+    expect(r.stderr).toContain('::warning::');
+    // `paths` default (sem `--source`) continua válido.
+    const missing = spawnSync(process.execPath, [SCRIPT], { input: content, encoding: 'utf8' });
+    expect(missing.status).toBe(0);
+    expect(missing.stdout.trim()).toBe('content');
+    expect(missing.stderr).toBe('');
+  });
+
+  // B6 — exceção interna do classificador (spec §8 B6 / §2.4): imprime `code`,
+  // exit 0 e `::warning`; o job `scope` NÃO falha.
+  it('B6: exceção interna (stdin ilegível) ⇒ code, exit 0 e ::warning', () => {
+    // fd 0 aberto somente para escrita ⇒ readFileSync(0) lança EBADF.
+    const fdFile = path.join(os.tmpdir(), `classify-scope-b6-${process.pid}.txt`);
+    const fd = openSync(fdFile, 'w');
+    try {
+      const r = spawnSync(process.execPath, [SCRIPT, '--source', 'paths'], {
+        stdio: [fd, 'pipe', 'pipe'],
+        encoding: 'utf8',
+      });
+      expect(r.status).toBe(0);
+      expect(r.stdout.trim()).toBe('code');
+      expect(r.stderr).toContain('::warning::');
+      expect(r.stderr).toContain('erro interno');
+    } finally {
+      closeSync(fd);
+      unlinkSync(fdFile);
+    }
+  });
+
+  it('exporta isContentPath/classifyFiles/CONTENT_PATH_PATTERNS/VALID_SOURCES (import pelo GATE 2)', async () => {
     const mod = await import(pathToFileURL(SCRIPT).href);
     expect(typeof mod.isContentPath).toBe('function');
     expect(typeof mod.classifyFiles).toBe('function');
@@ -96,5 +136,8 @@ describe('classify-scope — classificador único da faixa de conteúdo (spec §
     expect(mod.isContentPath('scripts/a.mjs')).toBe(false);
     expect(mod.classifyFiles(['src/content/a.mdx'], { source: 'pr-files' })).toBe('content');
     expect(mod.classifyFiles([], { source: 'paths' })).toBe('code');
+    // A2: a função exportada também rebaixa fonte inválida para `code`.
+    expect(mod.VALID_SOURCES).toEqual(['paths', 'pr-files', 'compare']);
+    expect(mod.classifyFiles(['src/content/a.mdx'], { source: 'bogus' })).toBe('code');
   });
 });

@@ -21,6 +21,9 @@
 //     OU `^public/media/` + extensão de mídia (.html/.svg ⇒ `code`);
 //   - caps de truncamento da API: `--source compare` (>= 300) e
 //     `--source pr-files` (>= 3000) ⇒ `code`; `--source paths` sem cap;
+//   - `--source` fora de {paths, pr-files, compare} ⇒ `code` + `::warning`
+//     (fail-safe: sem cap conhecido, um change-set truncado da API não pode
+//     ser classificado como `content`);
 //   - normaliza `\` → `/` e remove `./` inicial; SEM fold de caixa;
 //     `^src/content/` exige a barra (não casa `src/content.config.ts`);
 //   - lista vazia / só linhas em branco ⇒ `code`;
@@ -43,6 +46,11 @@ export const MEDIA_EXTENSIONS = [
 
 // Caps de truncamento das APIs do GitHub (compare trunca em 300 arquivos).
 export const CAPS = { 'pr-files': 3000, compare: 300 };
+
+// Fontes válidas do `--source` (spec §2.4). Qualquer outro valor é rejeitado
+// fail-safe ⇒ `code` (nunca `content`), porque sem cap conhecido um change-set
+// truncado da API passaria como `content`.
+export const VALID_SOURCES = ['paths', 'pr-files', 'compare'];
 
 // Definição única dos padrões de caminho de conteúdo (exportada para teste).
 export const CONTENT_PATH_PATTERNS = {
@@ -70,6 +78,8 @@ export function classifyFiles(files, { source = 'paths' } = {}) {
   const list = (Array.isArray(files) ? files : [])
     .map((f) => normalizePath(f))
     .filter((f) => f !== '');
+  // `--source` desconhecido: sem cap de truncamento definido ⇒ fail-safe `code`.
+  if (!VALID_SOURCES.includes(source)) return 'code';
   const cap = CAPS[source];
   if (typeof cap === 'number' && list.length >= cap) return 'code';
   if (list.length === 0) return 'code';
@@ -80,6 +90,12 @@ function main() {
   const argv = process.argv.slice(2);
   const i = argv.indexOf('--source');
   const source = i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : 'paths';
+
+  if (!VALID_SOURCES.includes(source)) {
+    console.error(
+      `::warning::classify-scope: --source inválido (${source}); esperado ${VALID_SOURCES.join('|')} — rebaixando para code`,
+    );
+  }
 
   let result;
   try {

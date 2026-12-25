@@ -233,9 +233,10 @@ jobs:
         id: preview
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          url="$(grep -iE 'preview url' wrangler-preview.log | grep -oE 'https://[^ )"]+' | head -n1)"
+          set -euo pipefail
+          url="$(grep -iE 'preview url' wrangler-preview.log | grep -oE 'https://[^ )"]+' | head -n1 || true)"
           if [ -z "$url" ]; then
-            url="$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev[^ )"]*' wrangler-preview.log | head -n1)"
+            url="$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev[^ )"]*' wrangler-preview.log | head -n1 || true)"
           fi
           if [ -z "$url" ]; then
             echo "::error::Não foi possível extrair a URL de preview da saída do wrangler. Log:"
@@ -261,7 +262,7 @@ jobs:
             "**URL:** ${PREVIEW_URL}" \
             '' \
             '_Versão de preview gerada pelo pipeline de preview (`.github/workflows/ci.yml` job `content` ou `.github/workflows/preview.yml`, `wrangler versions upload`) — não é produção._')"
-          comment_id="$(gh api "repos/${REPO}/issues/${PR}/comments" --jq '.[] | select(.body | contains("<!-- preview-url -->")) | .id' | head -n1)"
+          comment_id="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" --jq '.[] | select(.body | contains("<!-- preview-url -->")) | .id' | head -n1)"
           if [ -n "${comment_id}" ]; then
             gh api -X PATCH "repos/${REPO}/issues/comments/${comment_id}" -f body="$body" >/dev/null
             echo "Comentário existente (id=${comment_id}) atualizado."
