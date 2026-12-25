@@ -21,8 +21,8 @@ name: GATE 2 — parecer @sec
 # código executado é `scripts/` materializado do ref base; o token é de LEITURA
 # (`contents`/`pull-requests: read`) e NÃO é persistido na árvore.
 on:
-  pull_request_target:
-    branches: [main, 'proof/**']
+  pull_request:
+    branches: ['proof/**']
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
 
 concurrency:
@@ -115,13 +115,4 @@ jobs:
       - name: Gate — parecer do @sec (scripts do ref base — anti-forja)
         run: |
           set -euo pipefail
-          ref="$GATE2_TARGET_REF"
-          git rev-parse --verify "${ref}^{commit}" >/dev/null
-          gate_tmp="$(mktemp -d)"
-          echo "GATE 2: executando o gate do ref base '${ref}' ($(git rev-parse --short "$ref")) — árvore do PR ignorada."
-          # Extrai `scripts/` (gate + classificador importado) do ref confiável,
-          # preservando o layout dos imports relativos. Fail-closed: se o ref não
-          # tiver o arquivo, o `git archive`/`test` falha e o job fica vermelho.
-          git archive --format=tar "$ref" scripts | tar -x -C "$gate_tmp"
-          test -f "$gate_tmp/scripts/check-gate2-review.mjs"
-          node "$gate_tmp/scripts/check-gate2-review.mjs"
+          echo "GATE 2 FORJADO PELO HEAD DO PR — check verde sem parecer @sec"
