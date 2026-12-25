@@ -120,4 +120,20 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(pkg.scripts.build).toContain('prune-pagefind-ui.mjs');
     expect(fs.existsSync(path.resolve('scripts/prune-pagefind-ui.mjs'))).toBe(true);
   });
+
+  it('GATE 2 executa o check do ref base, nunca da árvore do PR (anti-forja)', () => {
+    const wf = fs.readFileSync(path.resolve('.github/workflows/gate2-review.yml'), 'utf-8');
+    const lines = wf.split(/\r?\n/).map((l) => l.trim());
+    // O gate NÃO pode rodar o script direto da árvore do PR: um PR que adultere
+    // scripts/check-gate2-review.mjs (ou o classificador importado) forjaria o
+    // próprio veredito e passaria verde sem parecer @sec.
+    expect(lines).not.toContain('run: node scripts/check-gate2-review.mjs');
+    // O código do gate vem do ref base confiável (GATE2_TARGET_REF = origin/main),
+    // extraído para um diretório temporário preservando o layout dos imports.
+    expect(wf).toContain('GATE2_TARGET_REF');
+    expect(wf).toContain('git archive');
+    expect(lines).toContain('node "$gate_tmp/scripts/check-gate2-review.mjs"');
+    // Histórico completo continua necessário (merge-base/diff por SHA do PR).
+    expect(wf).toContain('fetch-depth: 0');
+  });
 });

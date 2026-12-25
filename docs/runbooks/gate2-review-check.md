@@ -35,6 +35,23 @@ Fonte: `scripts/check-gate2-review.mjs` (sem dependências, roda em ~1 s).
 O parecer é procurado **na `main`** (entra por PR docs-only **antes** do PR de
 código, como já é a prática) e também no diff do próprio PR.
 
+## Anti-forja — de onde o gate roda
+
+O check **não** executa o script da árvore do PR. O passo materializa o conteúdo
+de `scripts/` a partir do **ref base confiável** (`GATE2_TARGET_REF`, por padrão
+`origin/main`) num diretório temporário (`git archive`) e roda
+`node <tmp>/scripts/check-gate2-review.mjs` de lá. Assim, um PR que adultere
+`scripts/check-gate2-review.mjs` — ou o classificador importado
+`scripts/ci/classify-scope.mjs` — **não** consegue forjar o próprio veredito: o
+gate que o julga é sempre o da `main`. É o mesmo padrão anti-forja dos jobs
+`scope` de `ci.yml`/`security.yml`/`preview.yml` (checkout do `base.sha`).
+
+O `fetch-depth: 0` do checkout é mantido: o **código** do gate vem do ref base,
+mas o script continua lendo o repositório (cwd) via `git show`/`merge-base`/
+`diff` contra os SHAs do PR. O passo é *fail-closed*: se o ref base não tiver
+`scripts/check-gate2-review.mjs`, o `git archive`/`test -f` falha e o job fica
+vermelho.
+
 > Um tipo de commit (`chore`/`ci`/`test`/`style`) **não** isenta por si só: a
 > allowlist é por **caminho**. `chore(assets)` que versiona `public/*.png`, ou
 > `ci(...)` que mexe em `.github/**`, tocam o produto e continuam exigindo parecer
@@ -79,6 +96,19 @@ frontmatter, como fazem os pareceres recentes do `cms`).
   `bypass_mode: always`. Um admin pode mesclar por cima de qualquer ruleset —
   inclusive deste check. Nenhum ruleset constrange o próprio admin; o que este
   check faz é tornar o caminho irregular **explícito e auditável**.
+- **Anti-forja do passo, não do workflow.** O passo do gate roda o **código** do
+  ref base (§Anti-forja), mas o **arquivo de workflow**
+  (`.github/workflows/gate2-review.yml`) ainda é o do merge ref do PR — em
+  eventos `pull_request` o GitHub executa a definição trazida pelo PR. Um
+  colaborador com push que edite o próprio `gate2-review.yml` pode, portanto,
+  neutralizar o passo antes que ele rode. Mitigação plena exigiria migrar o
+  gatilho para `pull_request_target` (definição sempre da base) com checkout
+  explícito e sem segredos no passo — mudança de gatilho fora do escopo deste
+  card; registrada como dívida.
+- **Mesma classe nos irmãos.** `estudemarxismo/cms` e `estudemarxismo/schemas`
+  usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs` executados
+  da árvore do PR (verificado em 26/12/2026); a mesma correção precisa ser
+  replicada lá (cards de infra).
 - **Squash.** Os PRs entram por squash, então o head do PR nunca aparece no
   histórico da `main`: casar parecer por SHA só funciona contra o head vivo do
   PR (é o caso de uso) — nunca contra a `main`.
