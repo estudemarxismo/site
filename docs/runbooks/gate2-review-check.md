@@ -47,9 +47,26 @@ código, como já é a prática) e também no diff do próprio PR.
 ## Isenção content-only
 
 Um PR cujos arquivos estejam **todos** na faixa de conteúdo é isento — **por
-caminho**, nunca por autor. A definição é a **mesma** do CI: o check importa
+caminho**, nunca por autor. A definição é a **mesma** do CI: o check carrega
 `isContentPath` de [`scripts/ci/classify-scope.mjs`](../../scripts/ci/classify-scope.mjs)
-(fonte única, sem regex duplicada; spec `pipeline-conteudo` §2.4/§3.3).
+(fonte única, sem regex duplicada; spec `pipeline-conteudo` §2.4/§3.3) — mas
+**lido do ref alvo**, não da árvore do PR (ver "Anti-forja" abaixo).
+
+- **Anti-forja (A1 da rodada 1 do parecer):** o workflow faz checkout do *merge
+  ref* (PR + base) e roda `node scripts/check-gate2-review.mjs`, então um
+  `import './ci/classify-scope.mjs'` faria o classificador **do PR** decidir a
+  própria isenção — um PR que troca `isContentPath` por `return true` ficaria
+  "isento" mesmo tocando `.github/**` e `scripts/**`, contra a spec §5 S. Por
+  isso o check lê o classificador de `TARGET_REF:scripts/ci/classify-scope.mjs`
+  (`git show origin/main:…`, a mesma fonte da allowlist) e o importa por
+  `data:text/javascript;base64,…`.
+- **Fail-safe:** se o classificador não existir no ref alvo (ex.: primeira vez
+  que o arquivo entra na `main`), não exportar `isContentPath` ou falhar o
+  import, a isenção content-only **não** é concedida — o PR passa a exigir
+  parecer. Nunca se decide pela árvore do PR.
+- **Defesa em profundidade:** qualquer caminho do diff em `scripts/**` ou
+  `.github/**` veta a isenção content-only (lista de negação conservadora; não
+  redefine "conteúdo", que continua vindo do classificador único).
 
 - **Faixa de conteúdo:** `src/content/**` (extensões `.md`, `.mdx`, `.json`) e
   `public/media/**` (allowlist de mídia: `avif, webp, jpg, jpeg, png, gif, mp3,
@@ -69,10 +86,11 @@ caminho**, nunca por autor. A definição é a **mesma** do CI: o check importa
 - **Parecer não muda nada:** a isenção não olha parecer — um PR content-only que
   também carrega um parecer antigo de outro PR continua isento (e vice-versa).
 
-### Casos de teste (C1–C10)
+### Casos de teste (C1–C12)
 
 Cobertos por [`tests/unit/gate2-content-exempt.test.ts`](../../tests/unit/gate2-content-exempt.test.ts)
-(repo git temporário, `--mode enforce`):
+(repo git temporário, `--mode enforce`; `origin/main` de cada fixture aponta para
+o commit-base, como no CI):
 
 | # | Cenário | Esperado |
 | :--- | :--- | :--- |
@@ -86,6 +104,12 @@ Cobertos por [`tests/unit/gate2-content-exempt.test.ts`](../../tests/unit/gate2-
 | C8 | content-only com `draft: true` | isento (ordem: draft antes) |
 | C9 | `public/media/x.svg` / `.html` | não isento |
 | C10 | content-only + parecer antigo de outro PR | isento |
+| C11 | PR adultera `scripts/ci/classify-scope.mjs` (`isContentPath` → `true`) + código | não isento (classificador do ref alvo) |
+| C12 | ref alvo **sem** o classificador | não isento (fail-safe) |
+
+> C11 roda o check **copiado dentro** do repo do PR (como o CI, que executa o
+> script do merge ref). Contra o código anterior (que importava o classificador
+> irmão) ele fica vermelho — é a prova da regressão.
 
 > **Fail-closed:** a isenção é puramente path-based; o `GATE2_MODE` e os rótulos
 > de isenção seguem iguais. Nos jobs que dependem do `scope`

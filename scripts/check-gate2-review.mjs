@@ -16,7 +16,16 @@
 //     de isenção (`GATE2_EXEMPT_LABELS`), ou PR cujos arquivos estejam TODOS na
 //     allowlist `docs/release-paths.txt` (docs-only), ou TODOS na faixa de
 //     conteúdo `src/content/**` + `public/media/**` (content-only — mesma
-//     definição do CI, importada de `scripts/ci/classify-scope.mjs`);
+//     definição do CI, mas lida do REF ALVO, nunca da árvore do PR: ver abaixo);
+//
+// Anti-forja (A1 do parecer `pipeline-conteudo`): o classificador que decide a
+// isenção content-only é carregado de `TARGET_REF:scripts/ci/classify-scope.mjs`
+// (ex.: `origin/main`), como a allowlist. Se o PR adultera o próprio
+// classificador (`isContentPath` → `true`), a árvore do PR não tem voz aqui. Se o
+// arquivo não existir no ref alvo ou não puder ser importado, a isenção
+// content-only NÃO é concedida (fail-safe: exige parecer). Defesa em
+// profundidade: qualquer caminho do diff em `scripts/**` ou `.github/**` também
+// veta a isenção (lista de negação conservadora — não redefine conteúdo).
 //   - aprovado: existe parecer APROVADO cujo head revisado é o head do PR — ou um
 //     ancestral do head cujo drift (commits entre o review e o head) toca só a
 //     allowlist (ex.: o @documentador sincroniza docs depois do review);
@@ -32,9 +41,6 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, appendFileSync } from 'node:fs';
-// Definição ÚNICA de caminho de conteúdo (spec pipeline-conteudo §2.4): a isenção
-// content-only do GATE 2 importa o mesmo classificador do CI — sem regex duplicada.
-import { isContentPath } from './ci/classify-scope.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, def) => {
@@ -53,6 +59,14 @@ const LABELS = String(arg('labels', process.env.PR_LABELS || ''))
 const MODE = String(arg('mode', process.env.GATE2_MODE || 'report')).toLowerCase();
 const TARGET_REF = String(arg('target', process.env.GATE2_TARGET_REF || 'origin/main')).trim();
 const ALLOWLIST_PATH = String(arg('allowlist', process.env.GATE2_ALLOWLIST_PATH || 'docs/release-paths.txt')).trim();
+// Classificador de escopo (definição ÚNICA de caminho de conteúdo — spec §2.4/R1).
+// É lido do REF ALVO, nunca importado da árvore do PR: um PR que adultera o
+// próprio classificador não pode decidir a isenção (A1 do parecer).
+const CLASSIFIER_PATH = String(arg('classifier', process.env.GATE2_CLASSIFIER_PATH || 'scripts/ci/classify-scope.mjs')).trim();
+// Defesa em profundidade: caminhos que NUNCA entram na isenção content-only,
+// mesmo que o classificador (por regressão ou por forja no ref alvo) diga o
+// contrário. Lista de negação conservadora — não redefine "conteúdo".
+const CONTENT_EXEMPT_DENY = [/^(?:scripts|\.github)\//];
 const EXEMPT_LABELS = String(process.env.GATE2_EXEMPT_LABELS || 'gate2-exempt,skip-gate2')
   .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const BOT_AUTHORS = ['dependabot[bot]', 'dependabot', 'app/dependabot', 'renovate[bot]', 'github-actions[bot]'];
@@ -89,6 +103,27 @@ function loadAllowlist() {
 }
 
 const isAllowlisted = (file, patterns) => patterns.some((p) => globToRe(p).test(file));
+
+// Anti-forja (A1): o classificador que decide a isenção content-only vem do REF
+// ALVO — a mesma fonte da allowlist —, não do módulo da árvore do PR. O
+// `data:` URL importa o blob do git sem escrever em disco. Qualquer falha
+// (arquivo ausente no ref alvo, export faltando, erro de import) devolve
+// `fn: null` e o chamador NÃO concede a isenção (fail-safe).
+async function loadTargetClassifier() {
+  const source = `${TARGET_REF}:${CLASSIFIER_PATH}`;
+  const src = tryGit(['show', source]);
+  if (!src) return { fn: null, source, reason: `arquivo ausente em ${TARGET_REF}` };
+  try {
+    const url = `data:text/javascript;base64,${Buffer.from(src, 'utf8').toString('base64')}`;
+    const mod = await import(url);
+    if (typeof mod.isContentPath !== 'function') return { fn: null, source, reason: 'sem export isContentPath' };
+    return { fn: mod.isContentPath, source };
+  } catch (err) {
+    return { fn: null, source, reason: `import falhou (${err && err.message ? err.message : String(err)})` };
+  }
+}
+
+const isDeniedForContentExempt = (file) => CONTENT_EXEMPT_DENY.some((re) => re.test(file));
 
 function parseFrontMatter(text) {
   if (!text || !text.startsWith('---')) return null;
@@ -141,8 +176,8 @@ function isAncestorSafe(anc, desc) {
   catch { return false; }
 }
 
-function main() {
-  const out = { exempt: null, matched: null, candidates: [], problems: [] };
+async function main() {
+  const out = { exempt: null, matched: null, candidates: [], problems: [], notes: [] };
 
   if (DRAFT) { out.exempt = 'PR em draft'; }
   if (!out.exempt && BOT_AUTHORS.includes(AUTHOR.toLowerCase())) out.exempt = `autor bot (${AUTHOR})`;
@@ -165,10 +200,21 @@ function main() {
       out.exempt = `docs-only (${changed.length} arquivo(s) na allowlist ${allow.source})`;
     }
     // Isenção content-only (path-based, spec §3.3): todos os arquivos do diff na
-    // faixa de conteúdo (`src/content/**` + `public/media/**`, via classificador
-    // único). Vem DEPOIS da docs-only e ANTES da busca de parecer; all-or-nothing.
-    if (!out.exempt && changed.length && changed.every((f) => isContentPath(f))) {
-      out.exempt = `content-only (${changed.length} arquivo(s) na faixa de conteúdo)`;
+    // faixa de conteúdo, decidida pelo classificador do REF ALVO (anti-forja A1).
+    // Vem DEPOIS da docs-only e ANTES da busca de parecer; all-or-nothing.
+    if (!out.exempt && changed.length) {
+      const denied = changed.filter(isDeniedForContentExempt);
+      if (denied.length) {
+        out.notes.push(`content-only vetado pela lista de negação (${denied.slice(0, 3).join(', ')}${denied.length > 3 ? '…' : ''})`);
+      } else {
+        const classifier = await loadTargetClassifier();
+        if (!classifier.fn) {
+          // Fail-safe: sem classificador confiável não há isenção — exige parecer.
+          out.notes.push(`isenção content-only indisponível: ${classifier.reason} (${classifier.source}) — fail-safe, parecer exigido`);
+        } else if (changed.every((f) => classifier.fn(f))) {
+          out.exempt = `content-only (${changed.length} arquivo(s) na faixa de conteúdo, classificador ${classifier.source})`;
+        }
+      }
     }
   }
 
@@ -230,6 +276,7 @@ function render(out, allow) {
     if (!out.candidates.length) lines.push('- _(nenhum arquivo `docs/reviews/*-review.md` visível em `' + TARGET_REF + '` ou no diff do PR)_');
     for (const c of out.candidates) lines.push(`- \`${c.path}\` — ${c.skip}`);
     for (const p of out.problems) lines.push(`- ⚠️ ${p}`);
+    for (const n of out.notes) lines.push(`- ℹ️ ${n}`);
   }
   const title = ok
     ? out.exempt ? `GATE 2: isento — ${out.exempt}` : `GATE 2: parecer APROVADO (${out.matched.path})`
@@ -252,4 +299,10 @@ function render(out, allow) {
   process.exit(rc);
 }
 
-main();
+main().catch((err) => {
+  // Falha inesperada do próprio check: em `enforce` bloqueia (fail-closed), em
+  // `report` continua sem bloquear (contrato do modo).
+  const msg = err && err.message ? err.message : String(err);
+  console.error(`::error::check-gate2-review: falha inesperada — ${msg}`);
+  process.exit(MODE === 'enforce' ? 1 : 0);
+});
