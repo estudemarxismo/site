@@ -17,13 +17,16 @@ push/merge em main
         │
         ▼
 CI — "Qualidade, Segurança e Testes"  (.github/workflows/ci.yml)
-        │  (audit · lint · astro check · vitest · build · e2e · lighthouse)
+        │  content-only: scope → content (astro check + build + preview) → upload-artifact dist-<sha>
+        │  código:       scope → quality · e2e · lighthouse (build) · [dedup] smoke → upload-artifact dist-<sha>
         ▼
 workflow_run (conclusion == 'success', branch == main)
         │
         ▼
 Deploy — Cloudflare Workers (Static Assets)  (.github/workflows/deploy.yml)
         │  checkpoint ref = workflow_run.head_sha
+        │  download-artifact dist-<head_sha> (run-id do CI) → guarda dist/index.html + dist/pagefind
+        │  (sem artefato: fallback npm ci + build)
         ▼
 npx --yes wrangler@4.174.0 deploy  →  produção
 ```
@@ -34,12 +37,43 @@ npx --yes wrangler@4.174.0 deploy  →  produção
 - O checkout usa explicitamente `github.event.workflow_run.head_sha`, garantindo que
   exatamente o commit que passou no CI é o publicado (nunca o `main` mais recente, que
   pode ter avançado).
+- **Faixa de conteúdo (content-only).** Mudanças que só tocam `src/content/**`
+  (conteúdo editorial) ou `public/media/**` (mídia do CMS) rodam um pipeline
+  reduzido: o job `content` faz `astro check` + build + **preview** (em PR) e o
+  build da `main` publica o artefato. A definição é única e vive em
+  [`scripts/ci/classify-scope.mjs`](../scripts/ci/classify-scope.mjs) (spec
+  [`pipeline-conteudo`](./specs/pipeline-conteudo.md)); PR de código segue a suíte
+  integral.
+- **Deploy por artefato.** Na `main`, o job que **já builda** (`content` no
+  caminho content-only; `smoke` no dedup squash) publica `dist-<github.sha>` como
+  artefato (retenção 7 dias); o `deploy.yml` baixa o artefato do **mesmo**
+  `head_sha`/`run-id` e roda `wrangler deploy` **sem rebuild** (ver §"Deploy por
+  artefato").
 - **Versionamento de ações:** todas as `uses:` do workflow estão pinadas por SHA de commit
   (`actions/checkout@… v7.0.1`, `actions/setup-node@… v7.2.0`).
 - **Wrangler pinado por versão exata:** `npx --yes wrangler@4.174.0 deploy`. A política do
   site ([`POLITICA_VERSOES_SEGURANCA.md`](./POLITICA_VERSOES_SEGURANCA.md)) exige **pin exato** —
   não usar a faixa `@4` nem `latest`, que poderiam introduzir uma minor/patch não auditada
   entre um deploy e outro.
+
+### 1.1 Deploy por artefato (content-only / dedup na `main`)
+
+Na `main`, o job do CI que **já buildou** publica o `dist/` como artefato e o
+`deploy.yml` o consome — **1 build por publicação** (antes: build no CI + rebuild no
+deploy).
+
+| Etapa | Detalhe |
+| :--- | :--- |
+| Quem publica | `ci.yml` · job `content` (content-only) ou `smoke` (dedup squash) — mutuamente exclusivos ⇒ **um** artefato por run |
+| Nome / retenção | `dist-${{ github.sha }}` · `path: dist` · `retention-days: 7` · `if-no-files-found: error` |
+| Envs do build | `PUBLIC_CF_WEB_ANALYTICS_TOKEN`, `PUBLIC_APP_VERSION`, `PUBLIC_COMMIT_SHA`, `PUBLIC_BUILT_AT` (mesmos do deploy — §3.1) |
+| Download | `deploy.yml` · `actions/download-artifact` com `run-id` do CI e `name: dist-<head_sha>` ⇒ só baixa o build daquele commit |
+| Guarda de integridade | com o artefato baixado: `dist/index.html` não vazio **e** `dist/pagefind/` presentes; falha ⇒ o deploy **não** publica |
+| Fallback | artefato ausente/expirado (retenção 7 dias) ou `workflow_dispatch` ⇒ `npm ci` + build (comportamento anterior) |
+| Caminho `full` na `main` | não publica artefato (não há build único: `e2e` ×2 e `lighthouse` buildam cada um) ⇒ o deploy builda |
+
+- O kill-switch `ENABLE_CLOUDFLARE_DEPLOY` (§2) gateia o job inteiro — inclusive o download.
+- Rollback: reverter o `deploy.yml` + os uploads faz o deploy voltar a buildar sempre.
 
 ---
 
@@ -112,6 +146,23 @@ step de build:
 > Para alterar a versão publicada, basta atualizar `version` em `package.json` e publicar em `main` —
 > o próximo deploy lê o novo valor automaticamente.
 
+### 3.2 Setting de repositório — auto-merge do PR de conteúdo
+
+O PR de conteúdo publicado pelo CMS (`estudemarxismo-cms[bot]`) é mesclado em
+**squash automaticamente** quando os checks passam. Para isso o app do CMS arma o
+auto-merge (`enablePullRequestAutoMerge`, GraphQL) logo após abrir/reusar o PR, e o
+GitHub só o aceita se o setting do repositório estiver habilitado:
+
+| Setting | Onde | Valor | Papel |
+| :--- | :--- | :--- | :--- |
+| **Allow auto-merge** (`allow_auto_merge`) | GitHub → Settings → General → Pull Requests | `true` | habilita o merge automático armado pelo app |
+
+- É o **kill-switch** do auto-merge: com `false` a mutation é recusada — o publish
+  **não** falha (degradação graciosa) e o PR fica aberto para merge manual. Ver
+  [`pipeline-conteudo`](./specs/pipeline-conteudo.md) §7.2.
+- Sem ele o restante da faixa de conteúdo funciona normalmente (o PR só não mescla
+  sozinho).
+
 ---
 
 ## 4. Rollback
@@ -141,7 +192,27 @@ automaticamente a versão corrigida.
 
 ## 5. Previews de Pull Request — **implementados** (via GitHub Actions)
 
-Status atual: **implementados** por `.github/workflows/preview.yml`.
+Status atual: **implementados** por `.github/workflows/preview.yml` (PR de código)
+e pelo job `content` do `.github/workflows/ci.yml` (PR content-only).
+
+### Preview único por PR (content-only × código)
+
+Cada PR gera **um** preview, por **um** dos dois caminhos (nunca os dois):
+
+| PR | Quem gera o preview | `preview.yml` |
+| :--- | :--- | :--- |
+| **content-only** (`src/content/**` + `public/media/**`) | job `content` do `ci.yml` (o mesmo job que faz `astro check` + build) | **não roda** (job `preview` pulado pelo job `scope`) |
+| **código** | `preview.yml` (job `preview`) | roda |
+
+- Nos dois casos o upload é `npx --yes wrangler@4.174.0 versions upload` e o
+  comentário no PR leva o marcador `<!-- preview-url -->` — **um** comentário por
+  PR, atualizado no lugar (o `preview.yml` e o `ci.yml` escrevem no mesmo marcador).
+- O `preview.yml` ganhou um job `scope` (checkout do **ref base** + classificador
+  único) que pula o job `preview` quando o change-set é content-only. É o rollback
+  natural: remover esse `scope`/guard restaura o comportamento anterior.
+- A definição de "content-only" é única
+  ([`scripts/ci/classify-scope.mjs`](../scripts/ci/classify-scope.mjs)) e também
+  isenta o PR no GATE 2 (ver [`gate2-review-check.md`](./runbooks/gate2-review-check.md)).
 
 ### Como o preview é gerado
 
