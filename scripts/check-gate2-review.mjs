@@ -14,7 +14,9 @@
 // Regras:
 //   - isento: PR authored por bot (dependabot/renovate), draft, ou com um rótulo
 //     de isenção (`GATE2_EXEMPT_LABELS`), ou PR cujos arquivos estejam TODOS na
-//     allowlist `docs/release-paths.txt` (docs-only);
+//     allowlist `docs/release-paths.txt` (docs-only), ou TODOS na faixa de
+//     conteúdo `src/content/**` + `public/media/**` (content-only — mesma
+//     definição do CI, importada de `scripts/ci/classify-scope.mjs`);
 //   - aprovado: existe parecer APROVADO cujo head revisado é o head do PR — ou um
 //     ancestral do head cujo drift (commits entre o review e o head) toca só a
 //     allowlist (ex.: o @documentador sincroniza docs depois do review);
@@ -30,6 +32,9 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, appendFileSync } from 'node:fs';
+// Definição ÚNICA de caminho de conteúdo (spec pipeline-conteudo §2.4): a isenção
+// content-only do GATE 2 importa o mesmo classificador do CI — sem regex duplicada.
+import { isContentPath } from './ci/classify-scope.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, def) => {
@@ -152,9 +157,18 @@ function main() {
   let changed = [];
   if (!out.exempt && BASE_SHA && HEAD_SHA) {
     const mb = tryGit(['merge-base', BASE_SHA, HEAD_SHA]) || BASE_SHA;
-    changed = (tryGit(['diff', '--name-only', mb, HEAD_SHA]) || '').split(/\r?\n/).filter(Boolean);
+    // `--no-renames` (G3): um rename de código → `src/content/**` aparece como
+    // remoção + adição (os dois caminhos), então nunca passa como content-only.
+    changed = (tryGit(['diff', '--name-only', '--no-renames', mb, HEAD_SHA]) || '')
+      .split('\n').map((line) => line.trimEnd()).filter(Boolean);
     if (changed.length && changed.every((f) => isAllowlisted(f, allow.patterns))) {
       out.exempt = `docs-only (${changed.length} arquivo(s) na allowlist ${allow.source})`;
+    }
+    // Isenção content-only (path-based, spec §3.3): todos os arquivos do diff na
+    // faixa de conteúdo (`src/content/**` + `public/media/**`, via classificador
+    // único). Vem DEPOIS da docs-only e ANTES da busca de parecer; all-or-nothing.
+    if (!out.exempt && changed.length && changed.every((f) => isContentPath(f))) {
+      out.exempt = `content-only (${changed.length} arquivo(s) na faixa de conteúdo)`;
     }
   }
 
