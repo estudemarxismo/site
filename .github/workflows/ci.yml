@@ -283,6 +283,13 @@ jobs:
       - name: Lint (ESLint 10 + Astro + A11y)
         run: npm run lint
 
+      # Lint de Markdown (política pinada em .markdownlint-cli2.jsonc; roda via
+      # `npx -y markdownlint-cli2@0.24.2`, sem dependência nova). O passivo das
+      # docs foi zerado no PR docs-only da DT-001; a referência histórica
+      # RELATORIO_PESQUISA_ESTUDEMARXISMO.md está em `ignores`.
+      - name: Lint de Markdown (markdownlint-cli2)
+        run: npm run lint:md
+
       - name: Type-check (Astro Check + TypeScript 6.0)
         run: npx astro check
 

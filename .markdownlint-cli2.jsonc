@@ -50,6 +50,10 @@
     "**/dist/**",
     "playwright-report/**",
     "test-results/**",
-    "AGENTS.md"
+    "AGENTS.md",
+    // Referência histórica: o `--fix` reformataria ~100 linhas de um relatório
+    // de pesquisa de 2026 (fonte histórica). Não reformatamos histórico sem
+    // confirmação do PO (DT-001); a exclusão preserva o arquivo intacto.
+    "docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md"
   ]
 }
