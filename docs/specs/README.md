@@ -76,6 +76,7 @@ Regras:
 | Spec | Status | Risco efetivo | Contrato | Issue | ADRs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`destacar-na-timeline`](./destacar-na-timeline.md) | implementado | alto | 1.5.0 | #28 (PR #87) | — |
+| [`pipeline-conteudo`](./pipeline-conteudo.md) | draft | — | nenhum | #107 | adr-0020 |
 
 Ao criar uma spec, adicione a linha acima em ordem de criação e mantenha `Status` igual ao frontmatter.
 
