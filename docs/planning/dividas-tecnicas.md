@@ -6,16 +6,19 @@ Registro das **dívidas técnicas (DT)** do portal: decisões de adiar ou condic
 
 | ID | Origem | Título | Dono | Estado | Card |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| DT-001 | parecer `pipeline-conteudo` (A6) | Limpar o passivo do markdownlint e instrumentar o gate no `ci.yml`/husky | `@infra` | Aberta | `t_beb0b5bf` |
+| DT-001 | parecer `pipeline-conteudo` (A6) | Limpar o passivo do markdownlint e instrumentar o gate no `ci.yml`/husky | `@infra` | Resolvida (PRs #119 + #120) | `t_beb0b5bf` |
 | DT-002 | parecer `pipeline-conteudo` (A7) | Citação a `verify-spec-evidence.mjs` (script inexistente) na spec §8 | `@arq` | Resolvida (spec corrigida neste PR) | — |
 
-## DT-001 — Passivo do markdownlint + instrumentação do gate
+## DT-001 — Passivo do markdownlint + instrumentação do gate (resolvida)
 
-O portal passou a ter **política** de lint de Markdown (`.markdownlint-cli2.jsonc`, espelho do `cms`, + script `npm run lint:md`), por causa do achado **A6** do parecer `pipeline-conteudo`. O **gate** (rodar `npm run lint:md` no `ci.yml` e no `.husky/pre-commit`) foi adiado porque o acervo de docs tem passivo pré-existente sob essa política: **296 issues em 19 arquivos** (o `--fix` resolve todas menos 7× `MD040`). Um gate bloqueante nasceria vermelho e travaria qualquer PR de código.
+O portal passou a ter **política** de lint de Markdown (`.markdownlint-cli2.jsonc`, espelho do `cms`, + script `npm run lint:md`), por causa do achado **A6** do parecer `pipeline-conteudo`. O **gate** (rodar `npm run lint:md` no `ci.yml` e no `.husky/pre-commit`) foi adiado porque o acervo de docs tinha passivo pré-existente sob essa política: **296 issues em 19 arquivos**. Um gate bloqueante nasceria vermelho e travaria qualquer PR de código.
 
-- **Critério de pronto:** `npm run lint:md` com **0 issues** na árvore inteira **e** passo `npm run lint:md` no job `quality` do `.github/workflows/ci.yml` + no `.husky/pre-commit`; PR de código com parecer `@sec`.
-- **Ordem:** limpar o passivo (PR docs-only, GATE 2 reduzido) **antes** de instrumentar o gate (PR de código).
-- **Risco de escopo:** `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` é referência histórica; o `--fix` mexe em ~100 linhas dele — confirmar com o Maestro/PO antes de reformatar um histórico (ou excluí-lo via `ignores`).
+**Resolvida** em duas etapas, na ordem prevista:
+
+- **Passivo — PR docs-only [#119](https://github.com/estudemarxismo/site/pull/119):** normalização mecânica (`npx -y markdownlint-cli2@0.24.2 --fix`) de `docs/**` e `CHANGELOG.md` — linhas em branco ao redor de headings/listas/fences, URLs nuas envolvidas em `<...>`, fences com linguagem. Sem reflow de prosa (`MD013` off).
+- **Gate — PR de código [#120](https://github.com/estudemarxismo/site/pull/120):** passo `npm run lint:md` no job `quality` do `.github/workflows/ci.yml` e na cadeia do `.husky/pre-commit`; `README.md` (fence `text`) corrigido no mesmo PR.
+- **Escopo histórico:** `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` é referência histórica e entra em `ignores` do `.markdownlint-cli2.jsonc` — não reformatamos histórico sem confirmação do PO. Reformatar depois é remover a linha do `ignores` e rodar `--fix`.
+- **Critério de pronto atingido:** `npm run lint:md` com **0 issues** na árvore inteira **e** passo `npm run lint:md` no job `quality` do `ci.yml` + no `.husky/pre-commit`.
 
 ## DT-002 — `verify-spec-evidence.mjs` inexistente (resolvida)
 
