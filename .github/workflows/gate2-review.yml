@@ -7,9 +7,22 @@ name: GATE 2 — parecer @sec
 # padrão é `enforce` (nasceu report-only em 24/12/2026).
 # Fundamentação e operação: `docs/runbooks/gate2-review-check.md`.
 
+# ── Anti-forja do PRÓPRIO workflow (issue #113, card t_9c23e7de) ──────────────
+# Em `pull_request` o GitHub executa a definição de workflow TRAZIDA PELO PR
+# (merge ref). Um colaborador com push que editasse este arquivo — p. ex.
+# trocando o `run:` do passo do gate por `echo ok` — neutralizaria o passo antes
+# que ele rodasse, e o check obrigatório `GATE 2 — parecer @sec` ficaria VERDE
+# sem parecer. Em `pull_request_target` o GitHub executa SEMPRE a definição do
+# ref base (a `main`): a edição trazida pelo PR é ignorada.
+#
+# Segurança do `pull_request_target`: nenhuma etapa faz checkout nem `run` de
+# código do head. O head entra apenas como OBJETO git (`refs/pull/<N>/head`,
+# disponível inclusive para PRs de fork) para `merge-base`/`diff`/`show`; o único
+# código executado é `scripts/` materializado do ref base; o token é de LEITURA
+# (`contents`/`pull-requests: read`) e NÃO é persistido na árvore.
 on:
-  pull_request:
-    branches: [main]
+  pull_request_target:
+    branches: [main, 'proof/**']
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
 
 concurrency:
@@ -35,19 +48,80 @@ jobs:
       GATE2_MODE: enforce
       GATE2_TARGET_REF: origin/main
       PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_AUTHOR: ${{ github.event.pull_request.user.login }}
       PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
       PR_DRAFT: ${{ github.event.pull_request.draft }}
     steps:
-      # Actions pinadas por SHA, como o resto do repo. fetch-depth: 0 é
-      # necessário: o script usa merge-base e diffs entre o head revisado e o
-      # head do PR.
-      - name: Checkout (histórico completo — merge-base e drift)
+      # `pull_request_target` já traz a definição deste arquivo do ref base; o
+      # checkout tem de ser EXPLÍCITO do base (nunca do head / merge ref) e com o
+      # histórico completo, porque o script usa `merge-base`/`diff`/`show` por SHA
+      # (o parecer revisado pode ser ancestral do head). `persist-credentials:
+      # false` garante que nenhuma credencial fica na árvore do workspace.
+      # Actions pinadas por SHA, como o resto do repo.
+      # `ref:` é o NOME do branch base do PR (um ref do próprio repositório base —
+      # nunca um valor arbitrário vindo do autor do PR: um fork não escolhe a base).
+      # O `ref` do checkout não usa nada que o autor controle.
+      - name: Checkout do ref base (histórico completo; sem credenciais persistidas)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Gate — parecer do @sec (docs/reviews/*-review.md)
-        run: node scripts/check-gate2-review.mjs
+      # Materializa o HEAD do PR apenas como OBJETO git. Nada é escrito na árvore
+      # de trabalho nem executado: o gate lê os objetos via `git show`/`diff`/
+      # `merge-base`. `refs/pull/<N>/head` existe no repositório BASE para todo
+      # PR (inclusive de fork), ao contrário de um fetch por SHA. Fail-closed: se
+      # o head materializado não for o head do evento, o job fica vermelho.
+      # A busca do ref base (`origin/<base>`) é explícita para o `GATE2_TARGET_REF`
+      # não depender do refspec escolhido pelo `actions/checkout`.
+      - name: Materializar o head do PR (objeto git — nada do PR é executado)
+        run: |
+          set -euo pipefail
+          # Os valores do evento entram só por `env:` (nunca interpolados no texto
+          # do `run:`), então nada do autor do PR é reavaliado pelo shell.
+          # `PR_NUMBER` é um inteiro do GitHub; validado antes de compor
+          # `refs/pull/<N>/head`. O base ref é um branch do repo base (não escolhido
+          # pelo autor do PR) e ainda assim é validado como nome de ref.
+          case "$PR_NUMBER" in (*[!0-9]*|'') echo "::error::PR_NUMBER não é número: '${PR_NUMBER}'"; exit 1;; esac
+          case "$PR_BASE_REF" in (*[!A-Za-z0-9._/-]*|'') echo "::error::base ref inesperado: '${PR_BASE_REF}'"; exit 1;; esac
+          git fetch --no-tags origin \
+            "+refs/heads/${PR_BASE_REF}:refs/remotes/origin/${PR_BASE_REF}" \
+            "+refs/pull/${PR_NUMBER}/head:refs/gate2/prhead"
+          got="$(git rev-parse refs/gate2/prhead)"
+          if [ "$got" != "$HEAD_SHA" ]; then
+            echo "::error::head materializado (${got}) ≠ head do evento (${HEAD_SHA})"
+            exit 1
+          fi
+          git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null
+          git rev-parse --verify "${GATE2_TARGET_REF}^{commit}" >/dev/null
+          echo "GATE 2: base=${BASE_SHA} · head=${HEAD_SHA} · definição do workflow do ref base."
+
+      # Anti-forja do CÓDIGO do gate (issue #113): o check NUNCA executa o script
+      # da árvore do PR. O conteúdo de `scripts/` é materializado do REF BASE
+      # confiável (`GATE2_TARGET_REF`, por padrão `origin/main`) num diretório
+      # temporário, e o gate roda de lá — assim um PR que adultere
+      # `scripts/check-gate2-review.mjs` (ou o classificador importado
+      # `scripts/ci/classify-scope.mjs`) NÃO consegue forjar o próprio veredito.
+      # Com `pull_request_target` o checkout já vem do ref base, então esta
+      # materialização é redundante por construção — mantida como defesa em
+      # profundidade (vale mesmo se o gatilho for revertido) e como o mesmo padrão
+      # anti-forja dos jobs `scope` do ci.yml/security.yml/preview.yml.
+      # O script continua lendo o repositório (cwd) via `git show`/`merge-base`/
+      # `diff` — daí o `fetch-depth: 0` do checkout acima.
+      - name: Gate — parecer do @sec (scripts do ref base — anti-forja)
+        run: |
+          set -euo pipefail
+          ref="$GATE2_TARGET_REF"
+          git rev-parse --verify "${ref}^{commit}" >/dev/null
+          gate_tmp="$(mktemp -d)"
+          echo "GATE 2: executando o gate do ref base '${ref}' ($(git rev-parse --short "$ref")) — árvore do PR ignorada."
+          # Extrai `scripts/` (gate + classificador importado) do ref confiável,
+          # preservando o layout dos imports relativos. Fail-closed: se o ref não
+          # tiver o arquivo, o `git archive`/`test` falha e o job fica vermelho.
+          git archive --format=tar "$ref" scripts | tar -x -C "$gate_tmp"
+          test -f "$gate_tmp/scripts/check-gate2-review.mjs"
+          node "$gate_tmp/scripts/check-gate2-review.mjs"
