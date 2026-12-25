@@ -34,10 +34,12 @@
 Na criação e manutenção do projeto (Fase 1 / Issue #1):
 
 - **`.npmrc` obrigatório na raiz:**
+
   ```ini
   save-exact=true
   engine-strict=true
   ```
+
 - **`package-lock.json`:** obrigatoriamente versionado no Git.
 - **Instalação em CI:** sempre via `npm ci` (nunca `npm install`).
 - **`.node-version`:** fixado em `26` (Node 26 Active LTS).
@@ -130,11 +132,13 @@ A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` 
 > **Regra fundamental do projeto:** **nenhum código pode ser commitado sem passar em 100% dos testes, lint e checagem de tipos.** Todo código novo ou alterado deve incluir testes automatizados correspondentes.
 
 ### 7.1 O que deve ser testado obrigatoriamente
+
 - **Lógica pura, utilitários e schemas (`Vitest`):** cálculos de progresso de leitura (incluindo páginas curtas `docHeight <= 0`), persistência de tema/preferências, filtros multi-eixo, validação de schemas Zod das Content Collections e camada IndexedDB de anotações.
 - **Ilhas React interativas (`Vitest` + `Testing Library`):** `AtlasAccordionHome`, `ConceptGraph`, `ThemeToggle` (Papel/Arquivo/Sépia), `FocusModeController` (atalho `F` e Lanterna de Leitura), `ReadingPopovers` (balões de glossário e notas de rodapé por delegação sobre o HTML estático, com garantia de IDs únicos para termos repetidos), `IsotypeDiagram`, `MediaLightbox`, `SearchModal` e `DialecticalTimeline`.
 - **Fluxos críticos, responsividade e acessibilidade (`Playwright` + `@axe-core/playwright`):** renderização sem erros de console, troca de temas independente do SO, navegação por teclado (`Tab`, `Esc`, `F`, `T`), layout mobile `375px` sem overflow horizontal nem sobreposição sobre texto, e auditoria automatizada WCAG 2.2 AA nos 3 temas.
 
 ### 7.2 Gate Automático Antes de Cada Commit & Sincronização GitHub (`Husky`)
+
 1. Hook `.husky/pre-commit` obrigatório executando:
    - `npm run lint`
    - `npx astro check`
@@ -151,6 +155,7 @@ A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` 
 > **Regra obrigatória:** O `estudemarxismo.com.br` cumpre integralmente a **LGPD** (Lei nº 13.709/2018) e o **GDPR** (Regulamento UE 2016/679) pelo princípio mais forte possível: **minimização extrema de dados — não coletar dados pessoais que não sejam estritamente necessários.**
 
 ### 8.1 Diretrizes Obrigatórias de Privacidade
+
 - **Sem área de membros, sem login e sem contas de usuário:** o site não mantém cadastro, banco de dados de usuários nem perfis em servidor.
 - **Zero cookies de rastreamento ou publicidade:** proibidos Google Analytics, pixels de redes sociais, scripts de anúncios e qualquer rastreamento entre sites (*cross-site tracking*).
 - **Zero vazamento para CDNs externas:** fontes tipográficas são **100% self-hosted** (`public/fonts/*.woff2`, sem Google Fonts); ícones são bundled em SVG.
@@ -159,6 +164,7 @@ A regra original exigia o uso exclusivo de `astro/zod` e proibia instalar `zod` 
 - **Transparência:** página dedicada `/privacidade/` em linguagem clara listando exatamente o que é salvo localmente no navegador do leitor.
 
 ### 8.2 Arquitetura de Progresso de Estudo Local-First (Sem Login)
+
 Para oferecer continuidade de estudo sem coletar dados no servidor, todo o progresso e anotações ficam **exclusivamente no navegador do leitor**:
 
 | Armazenamento Local | Dados Salvos | Finalidade |
@@ -179,6 +185,7 @@ Para oferecer continuidade de estudo sem coletar dados no servidor, todo o progr
 > **Licença padrão do conteúdo autoral do site:** **Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (`CC BY-SA 4.0`)** — escolhida por ser 100% compatível com o material de voluntários do **Marxists Internet Archive (`marxists.org`)** e da Wikipédia (sem a cláusula `NC`, que entraria em conflito com o *ShareAlike* de `CC BY-SA`).
 
 ### 9.1 Regras de Triagem para Importação do `marxists.org` (MIA)
+
 A importação em bloco/cega é **proibida**. Todo documento precisa passar por triagem individual antes de entrar em `src/content/`:
 
 | Categoria no MIA | Ação Permitida | Requisitos Obrigatórios |
@@ -188,10 +195,12 @@ A importação em bloco/cega é **proibida**. Todo documento precisa passar por 
 | **3. Copyright de Terceiros** *(editoras, herdeiros ou autorizações exclusivas para o MIA)* | ❌ **Não copiar** | Publicar **guia de estudo/resumo autoral** no `estudemarxismo.com.br` com link externo para leitura no `marxists.org` ou na editora. |
 
 ### 9.2 Cuidado Específico com Traduções no Brasil (LDA — Lei nº 9.610/1998)
+
 - No Brasil, a tradução possui **direito autoral próprio** (domínio público apenas em 1º de janeiro do ano seguinte aos **70 anos da morte do tradutor**).
 - Mesmo quando o autor original (ex.: Marx, Engels, Lênin, Rosa Luxemburgo) está em domínio público, é obrigatório verificar no cabeçalho/rodapé do texto no `marxists.org/portugues/` se a tradução é livre (`CC BY-SA` de voluntários ou domínio público) antes de importar.
 
 ### 9.3 Atribuição Obrigatória no Frontmatter (`astro/zod`) & Imagens
+
 - Todo arquivo de texto/verbete deve declarar e validar em build-time:
   - `licenca`: `"Dominio Publico"` | `"CC BY-SA 4.0"`
   - `fonte_nome`: ex. `"Marxists Internet Archive (MIA)"` (ou `"Autoral — Estude Marxismo"`)
@@ -246,9 +255,11 @@ A importação em bloco/cega é **proibida**. Todo documento precisa passar por 
 
 1. Faça a mudança de código/documentação.
 2. Rode o *bump* **sem** criar tag nem commit do npm:
+
    ```bash
    npm version <patch|minor|major> --no-git-tag-version
    ```
+
    Isso atualiza `package.json` **e** `package-lock.json` de uma vez.
 3. Atualize o `CHANGELOG.md` (bloco `[Unreleased]`).
 4. **Um único commit** carrega a mudança + `package.json` + `package-lock.json` (+ `CHANGELOG.md`),

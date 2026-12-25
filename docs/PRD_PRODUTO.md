@@ -32,6 +32,7 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 > Nenhuma funcionalidade planejada anteriormente foi removida; os itens abaixo definem a **prioridade de entrega** para garantir um lançamento MVP enxuto, excelente e de alto impacto.
 
 ### 3.1 Experiência de Leitura Longa & Acessibilidade
+
 | Recurso | Prioridade | Issue |
 |---|---|---|
 | Prosa otimizada (`Source Serif 4`, 19–21px, leading `1.65`, `680px`), régua cronológica e minimapa geométrico | **MVP (v1)** | `#5` |
@@ -44,6 +45,7 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 | **Textos Paralelos bilíngues** (`Português / Original` lado a lado) | **v2 (Pós-MVP)** | `#13` |
 
 ### 3.2 Trilhas de Estudo & Grafo de Conhecimento (Obsidian-style)
+
 | Recurso | Prioridade | Issue |
 |---|---|---|
 | **Trilhas por perfil/disponibilidade:** Total Iniciante, Pouco Tempo (`15 min/dia`), Intermediário e Avançado | **MVP (v1)** | `#10`, `#14`, `#21` |
@@ -55,6 +57,7 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 | Exportar roteiro da trilha em Markdown/PDF para grupos de estudo | **v2 (Pós-MVP)** | `#21` |
 
 ### 3.3 Descoberta, Multimídia & Offline
+
 | Recurso | Prioridade | Issue |
 |---|---|---|
 | Home **Atlas Dialético** (Acordeão Espacial de 6 pranchas + Grafo Conceitual) + responsividade Mobile (`375px`, bottom sheets) | **MVP (v1)** | `#4`, `#9` |
@@ -66,6 +69,7 @@ O texto longo é o protagonista absoluto: a plataforma combina **ergonomia tipog
 | **PWA Instalável** (ler no celular e acessar textos já visitados offline no transporte) | **MVP (v1)** | `#23` |
 
 ### 3.4 Acervo Editorial, Comunidade & Sustentabilidade
+
 | Recurso | Prioridade | Issue |
 |---|---|---|
 | **Textos clássicos triados do `marxists.org`** (Domínio Público / `CC BY-SA` de voluntários, bloco automático de atribuição e revisão de traduções sob a LDA) | **MVP (v1)** | `#10`, `#14` |
@@ -124,6 +128,7 @@ A base Astro i18n já existe (`astro.config.mjs`: `pt-br` padrão + `es`/`en` co
 - **Opção C — bundles separados + `mergeIndex()`.** Índices servidos de caminhos distintos (`/pagefind/`, `/pagefind-es/`, `/pagefind-en/`) e mesclados no navegador com o seletor de idioma da UI. Máximo controle (permite buscar em mais de uma língua ao mesmo tempo), porém maior complexidade de deploy e manutenção.
 
 **Passos futuros (quando o conteúdo ES/EN entrar em v2):**
+
 1. Garantir `<html lang="es">`/`<html lang="en">` (já garantido por `LOCALE_META`) e manter os filtros `year`/`reading-time` (valores neutros) iguais em todos os idiomas.
 2. Buildar normalmente (Opção A) e conferir no `dist/pagefind/pagefind-entry.json` a presença dos idiomas detectados.
 3. Se for requisito buscar simultaneamente nos três idiomas, ativar a Opção C, adicionando um **seletor de idioma** na `SearchModal` que aciona `mergeIndex()` — mantendo PT-BR como índice principal.

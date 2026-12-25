@@ -62,7 +62,7 @@ O CMS publica rascunhos aprovados serializando `src/content/` e abrindo um Pull 
 
 | Requisito | Versão / detalhe | Como é fixado no repo |
 | :--- | :--- | :--- |
-| **Node.js** | `26` (LTS) — fallback `24.11+` | `.node-version` (conteúdo: `26`) + `engines` em `package.json:8-10` (`^24.11.0 || ^26.0.0`) |
+| **Node.js** | `26` (LTS) — fallback `24.11+` | `.node-version` (conteúdo: `26`) + `engines` em `package.json:8-10` (`^24.11.0 \|\| ^26.0.0`) |
 | **npm** | o que vem com o Node | `package-lock.json` + `.npmrc` (`save-exact=true`, `engine-strict=true`) |
 | **Gerenciador de versões (opcional)** | `nvm`/`fnm`/`volta` leem `.node-version` | — |
 | **Conta Cloudflare** | apenas para **deploy** (não para rodar local) | Cloudflare → API Token + Account ID (ver [`DEPLOY.md`](./DEPLOY.md) §3) |
