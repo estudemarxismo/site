@@ -1,6 +1,6 @@
 ---
 feature: pipeline-conteudo
-status: draft
+status: aprovado
 area: infra
 risco_provisorio: alto
 risco_efetivo: null
@@ -475,7 +475,7 @@ CMS publish (conteúdo) → commitAndPushBranch (branch editorial/<tipo>-<slug>)
 
 | # | Tipo | Descrição | Decisão adotada / quem decide |
 | :--- | :--- | :--- | :--- |
-| P1 | Premissa | O PO disse "todos em `src/content/**` ou `public/media/**`"; esta spec **estreita** com allowlist de extensão (`src/content/**` ∈ {.md,.mdx,.json}; `public/media/**` ∈ mídia) | `@arq` — refinamento fail-safe (decisão 7 do PO); confirmar no GATE 1 |
+| P1 | Premissa | O PO disse "todos em `src/content/**` ou `public/media/**`"; esta spec **estreita** com allowlist de extensão (`src/content/**` ∈ {.md,.mdx,.json}; `public/media/**` ∈ mídia) | **Ratificada pelo PO no GATE 1 (25/12/2026)** — `@arq` (refinamento fail-safe; decisão 7 do PO) |
 | P2 | Premissa | Archivos de conteúdo do publish do CMS são exatamente `src/content/<tipo>/<idioma>/<slug>.<mdx\|json>` + `public/media/<sha256-12>.<ext>` | verificado em `src/content-schemas.ts:559-566` e `cms · apps/api/src/services/media-publish.ts:20` |
 | P3 | Premissa | PR misto (docs + conteúdo) não é isento — all-or-nothing | `@arq` — conservador; separar em dois PRs |
 | P4 | Premissa | `estudemarxismo-cms[bot]` **não** entra em `BOT_AUTHORS` (isenção é por caminho) | `@arq` — evita isentar os PRs de `src/data/*.ts` do webmaster |
@@ -483,13 +483,14 @@ CMS publish (conteúdo) → commitAndPushBranch (branch editorial/<tipo>-<slug>)
 | P6 | Premissa | O artefato só é publicado nos caminhos `content` e `smoke` (que já buildam); caminho `full` ⇒ fallback build | `@arq` — simplicidade radical (sem build extra na `main`) |
 | P7 | Premissa | `allow_auto_merge=false` hoje (`gh api repos/estudemarxismo/site`) ⇒ habilitar é passo de implantação de `@infra`/Maestro, não deste PR | §7.2 |
 | P8 | Premissa | Sem env nova: kill-switch do auto-merge é o setting do repo; `CF_WEB_ANALYTICS_TOKEN` e os secrets Cloudflare já existem | §7 |
-| D1 | Aberta | R7 — `require_extra_approval_for_unattributed_changes: true` no ruleset `protege-main`: se o PR do app exigir aprovação extra, o auto-merge não fecha | **PO — GATE 1** (fora de escopo alterar o ruleset; opções em §5.1 R7) |
-| D2 | Aberta | R3 — guard de build rejeitando HTML cru/`import` fora da allowlist de componentes em `src/content/**` (mitigação do MDX executável) | **PO — GATE 1**; se aceito, vira card próprio (fora do diff desta feature) |
-| D3 | Aberta | R8 — estender `!cancelled() &&` aos `if:` de `quality`/`e2e`/`lighthouse` do `ci.yml` (fail-closed no caminho de código) | **PO — GATE 1**; sugestão `DT-nn` (não tocar no caminho de código agora) |
-| D4 | Aberta | Publicar o nome do artefato também no caminho `full` (upload no job `lighthouse`) quando o custo do fallback incomodar | follow-up (`DT-nn`) |
+| D1 | Decidida (GATE 1) | R7 — `require_extra_approval_for_unattributed_changes: true` no ruleset `protege-main`: se o PR do app exigir aprovação extra, o auto-merge não fecha | **PO no GATE 1 (25/12/2026):** verificar no 1º PR assistido (V6); se o parâmetro bloquear o PR do app, **desligar** `require_extra_approval_for_unattributed_changes` no ruleset — decisão do PO registrada; **não** alterar o ruleset neste PR (fora de escopo; opções em §5.1 R7) |
+| D2 | Decidida (GATE 1) | R3 — guard de build rejeitando HTML cru/`import` fora da allowlist de componentes em `src/content/**` (mitigação do MDX executável) | **PO no GATE 1 (25/12/2026):** aceito — card próprio para o guard (fora do diff desta feature) |
+| D3 | Decidida (GATE 1) | R8 — estender `!cancelled() &&` aos `if:` de `quality`/`e2e`/`lighthouse` do `ci.yml` (fail-closed no caminho de código) | **PO no GATE 1 (25/12/2026):** adiado (DT) — não estender `!cancelled()` aos `if:` do caminho de código do `ci.yml` agora |
+| D4 | Decidida (GATE 1) | Publicar o nome do artefato também no caminho `full` (upload no job `lighthouse`) quando o custo do fallback incomodar | **PO no GATE 1 (25/12/2026):** adiado (follow-up) — upload do artefato também no caminho `full` fica para follow-up (`DT-nn`) |
 
 ## 10. Histórico
 
 | Data | Status | Evento | Ref |
 | :--- | :--- | :--- | :--- |
 | 25/12/2026 | draft | Spec criada pelo `@arq` (escopo aprovado pelo PO em `site#107`) | `t_9f056b95` |
+| 25/12/2026 | aprovado | GATE 1 — PO aprovou a spec e as decisões D1–D4 (recomendações do @arq) | site#107 |
