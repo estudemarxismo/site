@@ -3,7 +3,7 @@ feature: pipeline-conteudo
 status: aprovado
 area: infra
 risco_provisorio: alto
-risco_efetivo: null
+risco_efetivo: alto
 triagem:
   auth: true
   pii_menor: false
