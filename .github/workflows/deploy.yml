@@ -23,6 +23,8 @@ jobs:
     permissions:
       contents: read
       packages: read
+      # actions: read — baixar o artefato de build do run de CI (workflow_run).
+      actions: read
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -38,10 +40,38 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
+      # Download do artefato `dist-<head_sha>` do run de CI do MESMO head_sha:
+      # restrito ao `run-id` do workflow_run e ao nome `dist-<head_sha>` ⇒ só baixa
+      # o build daquele commit. Ausente/expirado ⇒ fallback build (§3.6, R15).
+      # `continue-on-error` + `outcome` para o fallback decidir (nunca falha aqui).
+      - name: Download build artifact (dist-${{ github.event.workflow_run.head_sha }})
+        id: artifact
+        if: github.event_name == 'workflow_run'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist-${{ github.event.workflow_run.head_sha }}
+          path: dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Guarda de integridade (R4/§3.6): com o artefato baixado, exige
+      # `dist/index.html` não vazio e `dist/pagefind/`. Falha ⇒ o deploy NÃO
+      # publica um artefato parcial (não cai no fallback).
+      - name: Guard — artefato íntegro (dist/index.html + dist/pagefind)
+        if: steps.artifact.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -d dist/pagefind
+
+      # Fallback (R15): sem artefato (ausente/expirado/`workflow_dispatch`) ⇒ build.
       - name: Install dependencies (npm ci)
+        if: steps.artifact.outcome != 'success'
         run: npm ci
 
       - name: Compute build metadata (versão, SHA, timestamp)
+        if: steps.artifact.outcome != 'success'
         id: buildmeta
         env:
           # head_sha vem do workflow_run (hash hex do commit que passou no CI) — input confiável, mas
@@ -53,6 +83,7 @@ jobs:
           echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Production static build (Astro + Pagefind)
+        if: steps.artifact.outcome != 'success'
         env:
           PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
           PUBLIC_APP_VERSION: ${{ steps.buildmeta.outputs.version }}
