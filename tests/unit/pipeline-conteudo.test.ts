@@ -77,6 +77,20 @@ describe('pipeline-conteudo — invariantes estruturais', () => {
     expect(content).toContain('PUBLIC_CF_WEB_ANALYTICS_TOKEN');
   });
 
+  it('preview comment lookup: sem `| head -n1` a jusante de gh (SIGPIPE/141 sob pipefail) — S1', () => {
+    const pairs = [
+      ['ci.yml content', jobBlock(ci, 'content')],
+      ['preview.yml preview', jobBlock(preview, 'preview')],
+    ] as const;
+    for (const [name, block] of pairs) {
+      // pega o 1º id em bash puro (sem pipe para `head`, que sob `set -euo pipefail`
+      // derruba o step com exit 141 quando há >1 comentário e o gh escreve outra página)
+      expect(block, name).toContain('comment_ids="$(gh api --paginate');
+      expect(block, name).toContain('comment_id="${comment_ids%%');
+      expect(block, name).not.toContain('| head -n1)"');
+    }
+  });
+
   it('ci.yml: artefato dist-<sha> publicado na main (content e smoke) com envs de build', () => {
     for (const job of ['content', 'smoke']) {
       const block = jobBlock(ci, job);

@@ -120,4 +120,46 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(pkg.scripts.build).toContain('prune-pagefind-ui.mjs');
     expect(fs.existsSync(path.resolve('scripts/prune-pagefind-ui.mjs'))).toBe(true);
   });
+
+  it('GATE 2 executa o check do ref base, nunca da árvore do PR (anti-forja)', () => {
+    const wf = fs.readFileSync(path.resolve('.github/workflows/gate2-review.yml'), 'utf-8');
+    const lines = wf.split(/\r?\n/).map((l) => l.trim());
+    // O gate NÃO pode rodar o script direto da árvore do PR: um PR que adultere
+    // scripts/check-gate2-review.mjs (ou o classificador importado) forjaria o
+    // próprio veredito e passaria verde sem parecer @sec.
+    expect(lines).not.toContain('run: node scripts/check-gate2-review.mjs');
+    // O código do gate vem do ref base confiável (GATE2_TARGET_REF = origin/main),
+    // extraído para um diretório temporário preservando o layout dos imports.
+    expect(wf).toContain('GATE2_TARGET_REF');
+    expect(wf).toContain('git archive');
+    expect(lines).toContain('node "$gate_tmp/scripts/check-gate2-review.mjs"');
+    // Histórico completo continua necessário (merge-base/diff por SHA do PR).
+    expect(wf).toContain('fetch-depth: 0');
+  });
+
+  it('GATE 2 usa pull_request_target — a definição do workflow vem do branch padrão, não do PR', () => {
+    const wf = fs.readFileSync(path.resolve('.github/workflows/gate2-review.yml'), 'utf-8');
+    const lines = wf.split(/\r?\n/).map((l) => l.trim());
+    // Em `pull_request` o GitHub executa o workflow TRAZIDO PELO PR: editar este
+    // arquivo (ex.: trocar o `run:` do gate por `echo ok`) neutralizaria o passo e
+    // deixaria o check obrigatório verde sem parecer. `pull_request_target` executa
+    // sempre a definição do branch padrão (a main).
+    expect(wf).toContain('pull_request_target:');
+    expect(lines).not.toContain('pull_request:');
+    // Checkout EXPLÍCITO do branch padrão (nunca do head/merge ref) e sem
+    // persistir credenciais na árvore do workspace. O `ref:` NÃO pode conter
+    // `github.event.pull_request.*`/`github.head_ref` — é o que a regra Semgrep
+    // `pull-request-target-code-checkout` (gate obrigatório) procura, e o gate
+    // nunca faz checkout de código do PR.
+    expect(lines).toContain('ref: ${{ github.event.repository.default_branch }}');
+    expect(lines.some((l) => /^ref:\s*\$\{\{\s*github\.(event\.pull_request\.|head_ref)/.test(l))).toBe(false);
+    expect(lines).toContain('persist-credentials: false');
+    // O head do PR entra apenas como OBJETO git (`refs/pull/<N>/head`, existe
+    // inclusive para PRs de fork) e é validado contra o head do evento.
+    expect(wf).toContain('+refs/pull/${PR_NUMBER}/head:refs/gate2/prhead');
+    expect(wf).toContain('!= "$HEAD_SHA"');
+    // Nada do head é checado/executado; token de leitura.
+    expect(wf).not.toContain('github.event.pull_request.head.ref');
+    expect(wf).toContain('pull-requests: read');
+  });
 });

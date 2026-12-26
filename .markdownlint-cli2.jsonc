@@ -1,0 +1,87 @@
+{
+  // markdownlint-cli2 — política de lint de Markdown do portal (`site`).
+  //
+  // Espelha a política do `estudemarxismo/cms` (mesma documentação PT-BR do
+  // ecossistema) para que o critério de lint da spec §8 seja REPRODUZÍVEL neste
+  // repositório. Execução via npx PINADO (sem dependência nova no package.json):
+  //   npm run lint:md        (=> npx -y markdownlint-cli2@0.24.2)  — árvore inteira
+  //   npm run lint:md:file -- <arquivos>  (=> node scripts/lint-md-file.mjs <arquivos>
+  //                                        => npx -y markdownlint-cli2@0.24.2 --no-globs <arquivos>)  — SÓ os arquivos dados
+  //
+  // ATENÇÃO (escopo): os argumentos posicionais do markdownlint-cli2 SOMAM-SE ao
+  // `globs` abaixo — `npm run lint:md -- <arquivo>` NÃO restringe o escopo, roda a
+  // árvore inteira. Para lintar apenas as docs tocadas use `lint:md:file`, que passa
+  // `--no-globs` (ex.: `npm run lint:md:file -- docs/specs/foo.md`). A opção de pin
+  // do CLI (npx -y vs. devDependency) está registrada em `docs/planning/dividas-tecnicas.md`
+  // (DT-001, S1/S4).
+  //
+  // ATENÇÃO (fail-closed): com `--no-globs`, o markdownlint-cli2 0.24.2 sai com 0 e
+  // imprime `Linting: 0 files` · `0 issues in 0 files` quando NÃO recebe arquivo algum
+  // — verde falso num script de lint. Por isso `lint:md:file` NÃO chama o CLI direto:
+  // passa pelo guard `scripts/lint-md-file.mjs`, que FALHA (exit 2) se não houver
+  // arquivo posicional ou se algum caminho não existir, e só então delega ao CLI
+  // pinado. É OBRIGATÓRIO passar ≥1 arquivo EXISTENTE (achado S10 do parecer
+  // `docs/reviews/markdownlint-site-review.md`; spec §8).
+  //
+  // Origem: parecer `docs/reviews/pipeline-conteudo-review.md` (achado A6) e
+  // `docs/reviews/markdownlint-site-review.md` (achados S1/S4). O passivo
+  // pré-existente e a instrumentação do gate no CI/husky estão registrados em
+  // `docs/planning/dividas-tecnicas.md` (DT-001).
+  //
+  // Política: corrigir o que é ESTRUTURAL (headings, fences, listas, links);
+  // NÃO reflowar prosa. Regras de estilo puramente cosmético ficam desligadas.
+  "config": {
+    "default": true,
+    // Comprimento de linha: a documentação é PT-BR com tabelas longas; não
+    // reflowamos prosa nem quebramos tabelas por estética.
+    "MD013": false,
+    // Headings repetidos são permitidos entre seções irmãs (padrão de runbooks
+    // com "Pré-requisitos"/"Verificação" por seção).
+    "MD024": { "siblings_only": true },
+    // HTML inline pontual (badges, <br>, <details>) é aceito.
+    "MD033": false,
+    // Estilo de alinhamento de colunas de tabela: cosmético; não reformatamos
+    // as tabelas de documentação.
+    "MD060": false,
+    // Prefixo de listas ordenadas: a auditoria de UX numera lotes P0/P1/P2 de
+    // forma contínua entre subseções (numeração intencional) — reordenar perderia
+    // o sentido. Prefixos arbitrários são aceitos.
+    "MD029": false,
+    // Linha em branco entre dois blocos de citação: intencional em cabeçalhos de
+    // documentos que separam o bloco de escopo do alerta GitHub `> [!IMPORTANT]`
+    // (mesclar com `>` no meio quebraria a renderização do alerta).
+    "MD028": false,
+    // Nem todo arquivo precisa começar por um heading de nível 1.
+    "MD041": false,
+    // Espaços dentro de code span: falso positivo quando há crases ESCAPADAS em
+    // outro code span da mesma linha (ex.: `db.run(sql\`…\`)`), que confundem o
+    // parser. Não há caso real no repositório.
+    "MD038": false,
+    // Marcadores de lista e ênfase: tolerante (a doc mistura estilos de edição).
+    "MD004": { "style": "consistent" }
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "node_modules/**",
+    "coverage/**",
+    ".astro/**",
+    "**/dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    "AGENTS.md",
+    // Referência histórica: o `--fix` reformataria ~100 linhas de um relatório
+    // de pesquisa de 2026 (fonte histórica). Não reformatamos histórico sem
+    // confirmação do PO (DT-001); a exclusão preserva o arquivo intacto.
+    "docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md",
+    // Conteúdo editorial do CMS (`src/content/**`): o glossário (`glossario/*.md`,
+    // ~30 arquivos) é publicado pelo CMS via API e validado pela faixa
+    // content-only (Astro Check + build — spec §2.4/§3.3), que por desenho NÃO
+    // roda lint. Sem esta exclusão o glob `**/*.md` os incluiria e criaria duas
+    // armadilhas: (a) o `lint:md` do job `quality` (só roda em `if: full`) lintaria
+    // conteúdo que o CMS pode alterar a qualquer momento, quebrando o próximo PR
+    // de código; (b) o gate pareceria cobrir conteúdo que nunca é lintado em PR
+    // content-only. Decisão S8 do parecer `markdownlint-site-review.md` (rodada 2):
+    // conteúdo do CMS fica FORA da política de Markdown (registrada na DT-001).
+    "src/content/**"
+  ]
+}

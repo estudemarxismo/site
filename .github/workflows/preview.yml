@@ -125,7 +125,11 @@ jobs:
             "**URL:** ${PREVIEW_URL}" \
             '' \
             '_Versão de preview gerada por `.github/workflows/preview.yml` (`wrangler versions upload`) — não é produção._')"
-          comment_id="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" --jq '.[] | select(.body | contains("<!-- preview-url -->")) | .id' | head -n1)"
+          # Captura todos os ids (paginado) e pega o 1º em bash puro: sem `| head -n1`
+          # a jusante de `gh`, evita SIGPIPE/141 sob `set -euo pipefail` quando há mais
+          # de um comentário de preview e o `gh` ainda escreve a página seguinte.
+          comment_ids="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" --jq '.[] | select(.body | contains("<!-- preview-url -->")) | .id')"
+          comment_id="${comment_ids%%$'\n'*}"
           if [ -n "${comment_id}" ]; then
             gh api -X PATCH "repos/${REPO}/issues/comments/${comment_id}" -f body="$body" >/dev/null
             echo "Comentário existente (id=${comment_id}) atualizado."
