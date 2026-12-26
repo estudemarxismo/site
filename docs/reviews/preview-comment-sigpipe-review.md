@@ -4,7 +4,7 @@ issue: "#107"
 pr: "#129"
 range: d7a5ea923e99bddae2e1cb763356f8e39ada6b846381e0f8c08df937e44a2bad..e073c11b6ae00516a4ea461b0e66d9f15d82b05e0a118027a8bf9c22e312dd0f
 head: e073c11b6ae00516a4ea461b0e66d9f15d82b05e0a118027a8bf9c22e312dd0f
-reviewed_at: 2026-12-25T22:32:00-03:00
+reviewed_at: 2026-12-25T22:20:00-03:00
 verdict: APROVADO
 rounds: 1
 risco_efetivo: baixo
@@ -34,7 +34,7 @@ fechados:
 - **Range congelado:** `d7a5ea923e99bddae2e1cb763356f8e39ada6b846381e0f8c08df937e44a2bad..e073c11b6ae00516a4ea461b0e66d9f15d82b05e0a118027a8bf9c22e312dd0f` — **1 commit**, **3 arquivos**, **+24/−2**.
 - **Revisor:** @sec (AppSec + QA) · **Rodada:** 1 · **Data:** 25/12/2026 (UTC-3)
 - **Veredito:** **`APROVADO`** — 0 `[BLOQUEANTE]`, 0 `[ALTO]`, 0 `[MÉDIO]`, **2 `[SUGESTÃO]`** (S1 CHANGELOG, S2 evidência do PR/handoff; cards `t_ee97411c` e `t_c57dac8a`). O S1 do parecer `pipeline-conteudo` está **fechado** (commit `e073c11`, invariante + probe).
-- **Estado do PR no veredito (25/12/2026 22:32 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: BLOCKED`; `headRefOid=e073c11` (inalterado desde o handoff). `gh pr checks 129`: **14 checks — 11 pass · 2 skipping** (`Content-only (Astro check + build + preview)`, `Smoke pós-merge (dedup squash)`) · **1 FAIL** (`GATE 2 — parecer @sec`, run `51870748452`, job `160367118309`: `❌ Sem parecer APROVADO cobrindo este head` + `content-only vetado pela lista de negação (.github/workflows/ci.yml, .github/workflows/preview.yml)` — **por design**: é este parecer que o fecha depois de entrar na `main`).
+- **Estado do PR no veredito (25/12/2026 22:20 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: BLOCKED`; `headRefOid=e073c11` (inalterado desde o handoff). `gh pr checks 129`: **14 checks — 11 pass · 2 skipping** (`Content-only (Astro check + build + preview)`, `Smoke pós-merge (dedup squash)`) · **1 FAIL** (`GATE 2 — parecer @sec`, run `51870748452`, job `160367118309`: `❌ Sem parecer APROVADO cobrindo este head` + `content-only vetado pela lista de negação (.github/workflows/ci.yml, .github/workflows/preview.yml)` — **por design**: é este parecer que o fecha depois de entrar na `main`).
 
 ## Resumo executivo
 
