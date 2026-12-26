@@ -70,7 +70,10 @@
 | [`destacar-na-timeline`](./destacar-na-timeline-review.md) — consumidor `site` (PR #87) | `APROVADO` | 2 | `5d095f8..ca00b226` | 21/12/2026 |
 | [`pipeline-conteudo`](./pipeline-conteudo-review.md) — site (PR #111) | `APROVADO` | 3 | `6a22d02..1687c19` | 25/12/2026 |
 | [`gate2-base-ref`](./gate2-base-ref-review.md) — site (PR #114) | `APROVADO` | 1 | `6a22d02..3f4d2e9` | 25/12/2026 |
-| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #116) | `APROVADO` | 1 | `6a22d02..bcad9a0` | 25/12/2026 |
+| [`gate2-self-review-forge`](./gate2-self-review-forge-review.md) — site (PR #124) | `APROVADO` | 3 | `555ae13..895c9de` | 26/12/2026 |
+| [`gate2-prt`](./gate2-prt-review.md) — site (PR #125) | `APROVADO` | 2 | `555ae13..7deee77` | 26/12/2026 |
+| [`preview-comment-sigpipe`](./preview-comment-sigpipe-review.md) — site (PR #129) | `APROVADO` | 2 | `d7a5ea9..e073c11` | 26/12/2026 |
+| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #143) | `APROVADO` | 6 | `555ae13..416a103` | 26/12/2026 |
 
 ## Referências
 
