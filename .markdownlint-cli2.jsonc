@@ -20,10 +20,12 @@
   // — verde falso num script de lint. Por isso `lint:md:file` NÃO chama o CLI direto:
   // passa pelo guard `scripts/lint-md-file.mjs`, que FALHA (exit 2) se não houver
   // arquivo posicional, se algum caminho não existir, se o alvo for DIRETÓRIO ou não
-  // for `.md` (o CLI os trata como Markdown) OU se, após delegar, o CLI reportar
-  // `Linting: 0 files` — caso de alvo EXISTENTE e `.md` mas listado em `ignores`
-  // abaixo (ex.: `AGENTS.md`, `src/content/**`). É OBRIGATÓRIO passar ≥1 arquivo
-  // `.md` EXISTENTE e NÃO-ignorado (achados S10/S14 do parecer
+  // for `.md` (o CLI os trata como Markdown) OU se, após delegar, o CLI lintar MENOS
+  // arquivos que os alvos informados — caso de alvo EXISTENTE e `.md` descartado por
+  // `ignores` abaixo, seja total (`Linting: 0 files`) seja parcial em chamada MISTA
+  // (ex.: `AGENTS.md README.md` ⇒ `Linting: 1 file`; ex.: `AGENTS.md`, `src/content/**`).
+  // É OBRIGATÓRIO passar ≥1 arquivo
+  // `.md` EXISTENTE e NÃO-ignorado (achados S10/S14/S17 do parecer
   // `docs/reviews/markdownlint-site-review.md`; spec §8).
   //
   // Origem: parecer `docs/reviews/pipeline-conteudo-review.md` (achado A6) e

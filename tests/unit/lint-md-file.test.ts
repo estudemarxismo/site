@@ -3,16 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-// Fail-closed do `npm run lint:md:file` (achados S10 e S14 do parecer
+// Fail-closed do `npm run lint:md:file` (achados S10, S14 e S17 do parecer
 // `docs/reviews/markdownlint-site-review.md`).
 //
 // O markdownlint-cli2 0.24.2 com `--no-globs` sai com 0 E imprime
 // `Linting: 0 files` · `0 issues in 0 files` quando NÃO recebe alvo algum — verde
 // falso. O wrapper `scripts/lint-md-file.mjs` fecha a classe antes (sem args,
-// caminho inexistente, alvo não-`.md`, diretório) e depois (CLI reportou
-// `Linting: 0 files`) de chamar o CLI. Os cenários de pré-validação retornam
-// ANTES de invocar o `npx` (herméticos); os de delegação exercitam o caminho real
-// do CLI. Código de guarda = 2 (distinto de 0 = limpo e 1 = issues do CLI).
+// caminho inexistente, alvo não-`.md`, diretório) e depois (após delegar: o CLI
+// lintou 0 arquivos — alvo ignorado — ou MENOS arquivos que os alvos informados —
+// alvo ignorado em chamada MISTA, S17) de chamar o CLI. Os cenários de
+// pré-validação retornam ANTES de invocar o `npx` (herméticos); os de delegação
+// exercitam o caminho real do CLI. Código de guarda = 2 (distinto de 0 = limpo e
+// 1 = issues do CLI).
 
 const SCRIPT = path.resolve('scripts/lint-md-file.mjs');
 const GUARD_EXIT = 2;
@@ -119,6 +121,46 @@ describe('lint-md:file — delegação ao CLI (S14)', () => {
       const r = run([p], CLI_TIMEOUT_MS);
       expect(r.code).toBe(1);
       expect(r.out).toContain('MD022');
+    },
+    CLI_TIMEOUT_MS,
+  );
+});
+
+describe('lint-md:file — alvo ignorado em chamada MISTA (S17)', () => {
+  it(
+    'alvo ignorado + alvo limpo ⇒ falha (exit 2) em vez de lintar 1 de 2 e sair 0',
+    () => {
+      // `AGENTS.md` existe na raiz e está em `ignores`; `README.md` é lintado.
+      // Antes do S17 o CLI reportava `Linting: 1 file` (de 2 alvos) e o guard
+      // saía 0, descartando `AGENTS.md` em silêncio.
+      const r = run(['AGENTS.md', 'README.md'], CLI_TIMEOUT_MS);
+      expect(r.code).toBe(GUARD_EXIT);
+      expect(r.out).toContain('Linting: 1 file');
+      expect(r.out).toContain('descartado em silêncio');
+      expect(r.out).toContain('S17');
+    },
+    CLI_TIMEOUT_MS,
+  );
+
+  it(
+    'dois alvos limpos (sem ignore) ⇒ segue delegando e sai 0 ("Linting: 2 files")',
+    () => {
+      const r = run(['README.md', 'CHANGELOG.md'], CLI_TIMEOUT_MS);
+      expect(r.code).toBe(0);
+      expect(r.out).toContain('Linting: 2 files');
+      expect(r.out).toContain('0 issues');
+    },
+    CLI_TIMEOUT_MS,
+  );
+
+  it(
+    'alvo repetido não dispara falso positivo (o CLI deduplica) ⇒ sai 0',
+    () => {
+      // O CLI conta arquivos ÚNICOS (`Linting: 1 file`), então o guard compara com
+      // o conjunto de alvos — não com o comprimento bruto da lista.
+      const r = run(['README.md', 'README.md'], CLI_TIMEOUT_MS);
+      expect(r.code).toBe(0);
+      expect(r.out).toContain('Linting: 1 file');
     },
     CLI_TIMEOUT_MS,
   );
