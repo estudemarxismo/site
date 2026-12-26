@@ -136,4 +136,26 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     // Histórico completo continua necessário (merge-base/diff por SHA do PR).
     expect(wf).toContain('fetch-depth: 0');
   });
+
+  it('GATE 2 usa pull_request_target — a definição do workflow vem do ref base, não do PR', () => {
+    const wf = fs.readFileSync(path.resolve('.github/workflows/gate2-review.yml'), 'utf-8');
+    const lines = wf.split(/\r?\n/).map((l) => l.trim());
+    // Em `pull_request` o GitHub executa o workflow TRAZIDO PELO PR: editar este
+    // arquivo (ex.: trocar o `run:` do gate por `echo ok`) neutralizaria o passo e
+    // deixaria o check obrigatório verde sem parecer. `pull_request_target` executa
+    // sempre a definição do ref base.
+    expect(wf).toContain('pull_request_target:');
+    expect(lines).not.toContain('pull_request:');
+    // Checkout EXPLÍCITO do ref base (nunca do head/merge ref) e sem persistir
+    // credenciais na árvore do workspace.
+    expect(lines).toContain('ref: ${{ github.event.pull_request.base.ref }}');
+    expect(lines).toContain('persist-credentials: false');
+    // O head do PR entra apenas como OBJETO git (`refs/pull/<N>/head`, existe
+    // inclusive para PRs de fork) e é validado contra o head do evento.
+    expect(wf).toContain('+refs/pull/${PR_NUMBER}/head:refs/gate2/prhead');
+    expect(wf).toContain('!= "$HEAD_SHA"');
+    // Nada do head é checado/executado; token de leitura.
+    expect(wf).not.toContain('github.event.pull_request.head.ref');
+    expect(wf).toContain('pull-requests: read');
+  });
 });

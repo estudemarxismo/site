@@ -55,6 +55,44 @@ mas o script continua lendo o repositório (cwd) via `git show`/`merge-base`/
 `scripts/check-gate2-review.mjs`, o `git archive`/`test -f` falha e o job fica
 vermelho.
 
+### Gatilho `pull_request_target` — anti-forja do próprio workflow
+
+O passo acima protege o **código** do gate; faltava proteger a **definição** do
+workflow. Em `pull_request` o GitHub executa o arquivo de workflow **trazido pelo
+PR** (merge ref): um colaborador com push que editasse
+`.github/workflows/gate2-review.yml` — trocando o `run:` do gate por `echo ok` —
+neutralizaria o passo antes que ele rodasse, e o check obrigatório
+`GATE 2 — parecer @sec` ficaria **verde sem parecer**.
+
+O gatilho é `pull_request_target`: nesse evento o GitHub executa **sempre a
+definição do branch padrão** (a `main`) — o workflow, e qualquer `actions/checkout`
+sem `ref`, vêm do branch padrão do repositório base, nunca do PR
+([docs: *Securely using `pull_request_target`*](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target);
+a tabela de eventos registra `GITHUB_SHA`/`GITHUB_REF` = último commit/ref do
+branch padrão). A edição trazida pelo PR é ignorada.
+O desenho do job observa os cuidados do evento:
+
+- o **checkout é explícito** do ref base (`ref: github.event.pull_request.base.ref`;
+  com o filtro `branches: [main]` isso é a própria `main`, o branch padrão — e o
+  ref nunca é um valor que o autor do PR escolha), com `fetch-depth: 0` (o script
+  usa `merge-base`/`diff`/`show` por SHA) e `persist-credentials: false` (nenhuma
+  credencial fica na árvore);
+- o **head do PR entra apenas como objeto git** (`git fetch` de
+  `refs/pull/<N>/head`, disponível inclusive para PRs de fork), validado contra o
+  `head.sha` do evento — *fail-closed*. Nada da árvore do PR é escrito em disco
+  nem executado; o gate só lê os objetos (`git show`/`diff`/`merge-base`);
+- os valores do evento entram **só por `env:`** (nunca interpolados no texto do
+  `run:`), com `PR_NUMBER`/base ref validados; o token do job é de **leitura**
+  (`contents` + `pull-requests: read`);
+- o único código executado continua sendo `scripts/` materializado do ref base
+  (§Anti-forja acima — redundante com o novo gatilho, mantido como defesa em
+  profundidade).
+
+> Corolário operacional: como a definição vem da base, uma edição **deste
+> workflow só passa a valer depois do merge** na `main`. Alterar o próprio gate
+> não tem como ser testado pelo PR que o altera (valide em branch de prova ou
+> depois do merge) — o gate não pode julgar a regra que ainda não está em vigor.
+
 > Um tipo de commit (`chore`/`ci`/`test`/`style`) **não** isenta por si só: a
 > allowlist é por **caminho**. `chore(assets)` que versiona `public/*.png`, ou
 > `ci(...)` que mexe em `.github/**`, tocam o produto e continuam exigindo parecer
@@ -158,6 +196,9 @@ D1 do PO). As duas mudanças exigidas foram aplicadas:
 | `chore(assets)` sem parecer (não é docs-only) | `#103` | REPORT/FAIL | REPORT (`report`), FAIL (`enforce`) |
 | PR docs-only | — | isento | isento |
 | autor Dependabot | — | isento | isento |
+| PR que edita o próprio `.github/workflows/gate2-review.yml` (passo do gate trocado por `echo`) sob `pull_request` | PR de prova `#123` (base `proof/prt-base`) | FAIL | **PASS forjado** — a definição do PR rodou (vulnerabilidade reproduzida ao vivo em 26/12/2026) |
+| O mesmo PR com o passo forjado, sob `pull_request_target` (definição do branch padrão) | dry-run local (harness que executa os passos da definição do branch padrão) | FAIL | FAIL (`exit 1` — `❌ Sem parecer APROVADO`; o passo do PR não rodou) |
+| `pull_request_target` declarado apenas num branch que não é o padrão | PR de prova `#122` | sem run | sem run — o gatilho/definição são lidos do **branch padrão**, não do PR nem da base |
 
 Nota: `#87` é um **falso-positivo esperado** do modo estrito — o parecer
 `destacar-na-timeline` foi escrito sem o campo `pr:` e sem congelar o head final.
@@ -171,19 +212,22 @@ frontmatter, como fazem os pareceres recentes do `cms`).
   `bypass_mode: always`. Um admin pode mesclar por cima de qualquer ruleset —
   inclusive deste check. Nenhum ruleset constrange o próprio admin; o que este
   check faz é tornar o caminho irregular **explícito e auditável**.
-- **Anti-forja do passo, não do workflow.** O passo do gate roda o **código** do
-  ref base (§Anti-forja), mas o **arquivo de workflow**
-  (`.github/workflows/gate2-review.yml`) ainda é o do merge ref do PR — em
-  eventos `pull_request` o GitHub executa a definição trazida pelo PR. Um
-  colaborador com push que edite o próprio `gate2-review.yml` pode, portanto,
-  neutralizar o passo antes que ele rode. Mitigação plena exigiria migrar o
-  gatilho para `pull_request_target` (definição sempre da base) com checkout
-  explícito e sem segredos no passo — mudança de gatilho fora do escopo deste
-  card; registrada como dívida.
+- **Anti-forja do passo *e* do workflow.** O passo do gate roda o **código** do
+  ref base (§Anti-forja) e o **arquivo de workflow** também vem do ref base
+  (§Gatilho `pull_request_target`): editar `.github/workflows/gate2-review.yml` no
+  PR não neutraliza mais o check. Limite remanescente: o gatilho é
+  `pull_request_target` com `branches: [main]`, então só PRs **contra a `main`**
+  são avaliados — um PR cuja base seja outro branch não roda o gate (mesma
+  limitação de antes e coerente com o ruleset `protege-main`, mas vale saber ao
+  empilhar PRs).
+- **O gate não julga o próprio gate.** Como a definição do workflow vem da base,
+  uma alteração deste arquivo só entra em vigor **depois do merge**: durante o PR
+  que a altera, ainda roda a definição antiga da `main`. Alteração do gatilho/passo
+  tem de ser validada em branch de prova ou depois do merge (ver §Validação).
 - **Mesma classe nos irmãos.** `estudemarxismo/cms` e `estudemarxismo/schemas`
-  usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs` executados
-  da árvore do PR (verificado em 26/12/2026); a mesma correção precisa ser
-  replicada lá (cards de infra).
+  usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs`; a correção do
+  **passo** já foi replicada (`cms#234`, `schemas#24`) e a do **gatilho**
+  (`pull_request_target`) precisa ser replicada nos dois (cards de infra).
 - **Squash.** Os PRs entram por squash, então o head do PR nunca aparece no
   histórico da `main`: casar parecer por SHA só funciona contra o head vivo do
   PR (é o caso de uso) — nunca contra a `main`.
