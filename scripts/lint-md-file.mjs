@@ -1,15 +1,27 @@
 #!/usr/bin/env node
 // `npm run lint:md:file` — guard FAIL-CLOSED sobre o markdownlint-cli2 (--no-globs).
 //
-// Motivo (achado S10 do parecer `docs/reviews/markdownlint-site-review.md`, rodada 3):
+// Motivos (achados S10 e S14 do parecer `docs/reviews/markdownlint-site-review.md`):
 // o markdownlint-cli2 0.24.2, com `--no-globs`, NÃO falha quando não recebe NENHUM
 // arquivo para lintar: imprime `Linting: 0 files` · `Summary: 0 issues in 0 files`
-// e sai com exit 0 (verde falso). Isso torna o critério "0 issues nas docs tocadas"
-// da spec §8 medível com falso positivo quando o chamador esquece os arquivos ou erra
-// um caminho. Este wrapper garante o contrato fail-closed:
+// e sai com exit 0 (verde falso). Esse verde falso aparece em mais de um gatilho:
+//
+//   - S10: o chamador esquece os arquivos ou erra um caminho (sem alvo / inexistente);
+//   - S14: o alvo EXISTE e é `.md`, mas está em `ignores` do `.markdownlint-cli2.jsonc`
+//     (ex.: `AGENTS.md`, `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`, `src/content/**`)
+//     — o CLI o descarta e ainda sai 0. O CLI ainda trata alvo NÃO-`.md`
+//     (ex.: `package.json`) ou DIRETÓRIO como se fosse Markdown, contando-os em
+//     `Linting: N files` sem lintar Markdown de fato (o diretório `scripts`, por
+//     exemplo, aparece como `Linting: 10 files` com `.mjs`/`.sh` lintados como Markdown).
+//
+// Este wrapper garante o contrato fail-closed:
 //
 //   - sem NENHUM arquivo posicional          => exit 2 (nada a lintar);
 //   - algum caminho informado não existe     => exit 2 (typo no caminho);
+//   - algum alvo é DIRETÓRIO ou não é `.md`  => exit 2 (o CLI os trataria como
+//     Markdown; exija arquivos `.md` explícitos — a árvore inteira é `npm run lint:md`);
+//   - o CLI reporta `Linting: 0 files`       => exit 2 (alvo existente mas IGNORADO:
+//     a delegação aconteceu e nada foi lintado);
 //   - caso contrário, delega ao CLI PINADO   => `markdownlint-cli2@0.24.2 --no-globs`
 //     e propaga o exit code dele (0 = limpo, 1 = issues encontradas).
 //
@@ -19,12 +31,15 @@
 // Uso: `npm run lint:md:file -- <arquivo.md> [<arquivo.md> ...]`
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Pin do CLI (paridade com `estudemarxismo/cms`; sem devDependency — DT-001/S4). */
 export const CLI_PKG = 'markdownlint-cli2@0.24.2';
+
+/** Código de saída do guard (distinto de 0 = limpo e 1 = issues do CLI). */
+export const GUARD_EXIT = 2;
 
 /**
  * Separa os argumentos recebidos em flags (`-…`) e alvos (caminhos).
@@ -39,7 +54,7 @@ export function parseTargets(argv) {
 }
 
 /**
- * Valida os alvos de forma FAIL-CLOSED.
+ * Valida os alvos de forma FAIL-CLOSED (antes de delegar).
  * @returns {{ok: true, files: string[]} | {ok: false, reason: string, files: string[]}}
  */
 export function validateTargets(files) {
@@ -50,7 +65,30 @@ export function validateTargets(files) {
   if (missing.length > 0) {
     return { ok: false, reason: `caminho(s) inexistente(s): ${missing.join(', ')}`, files };
   }
+  const dirs = files.filter((f) => statSync(f).isDirectory());
+  if (dirs.length > 0) {
+    return {
+      ok: false,
+      reason:
+        `alvo(s) é(são) diretório(s): ${dirs.join(', ')} — informe arquivos .md explícitos ` +
+        '(para a árvore inteira use `npm run lint:md`)',
+      files,
+    };
+  }
+  const nonMd = files.filter((f) => extname(f).toLowerCase() !== '.md');
+  if (nonMd.length > 0) {
+    return { ok: false, reason: `alvo(s) não é(são) Markdown (.md): ${nonMd.join(', ')}`, files };
+  }
   return { ok: true, files };
+}
+
+/**
+ * Detecta o verde falso do CLI: `Linting: 0 files` (nenhum arquivo lintado) —
+ * o resumo do markdownlint-cli2 imprime `Linting: <n> file(s)`, e `0 files`
+ * significa que TODOS os alvos foram descartados (ex.: em `ignores`) mesmo existindo.
+ */
+export function lintedZeroFiles(cliOutput) {
+  return /^Linting: 0 files?$/m.test(cliOutput);
 }
 
 /** Monta os argumentos do markdownlint-cli2 (pin mantido). */
@@ -83,9 +121,9 @@ function main() {
       `[lint-md-file] ERRO: ${check.reason}.\n` +
         '[lint-md-file] Uso: npm run lint:md:file -- <arquivo.md> [<arquivo.md> ...]\n' +
         '[lint-md-file] Fail-closed: sem esta checagem o markdownlint-cli2 (--no-globs) ' +
-        'sairia com 0 lintando 0 arquivos (verde falso) — achado S10 do parecer markdownlint-site.',
+        'sairia com 0 lintando 0 arquivos (verde falso) — achados S10/S14 do parecer markdownlint-site.',
     );
-    process.exit(2);
+    process.exit(GUARD_EXIT);
   }
 
   const npx = resolveNpx();
@@ -94,17 +132,35 @@ function main() {
       '[lint-md-file] ERRO: não foi possível localizar o `npx` para executar o ' +
         `${CLI_PKG}. Instale o Node/npm com "npx" no PATH.`,
     );
-    process.exit(2);
+    process.exit(GUARD_EXIT);
   }
 
+  // Captura a saída (pipe) para inspecionar o contador `Linting: <n> files` do CLI
+  // e, em seguida, repassa stdout/stderr intactos ao chamador.
   const run = spawnSync(npx.cmd, [...npx.prefixArgs, ...cliArgv(files, flags)], {
-    stdio: 'inherit',
+    encoding: 'utf8',
   });
   if (run.error) {
     console.error(`[lint-md-file] ERRO ao executar o markdownlint-cli2: ${run.error.message}`);
-    process.exit(2);
+    process.exit(GUARD_EXIT);
   }
-  process.exit(typeof run.status === 'number' ? run.status : 2);
+
+  const stdout = run.stdout ?? '';
+  const stderr = run.stderr ?? '';
+  if (stderr) process.stderr.write(stderr);
+  if (stdout) process.stdout.write(stdout);
+
+  if (lintedZeroFiles(`${stdout}${stderr}`)) {
+    console.error(
+      '[lint-md-file] ERRO: o markdownlint-cli2 reportou `Linting: 0 files` — nenhum arquivo ' +
+        'foi lintado. O(s) alvo(s) existe(m) e é(são) .md, mas está(ão) em `ignores` do ' +
+        '.markdownlint-cli2.jsonc (ex.: AGENTS.md, src/content/**). Verde falso — achado S14 ' +
+        'do parecer markdownlint-site.',
+    );
+    process.exit(GUARD_EXIT);
+  }
+
+  process.exit(typeof run.status === 'number' ? run.status : GUARD_EXIT);
 }
 
 const invokedDirectly =
