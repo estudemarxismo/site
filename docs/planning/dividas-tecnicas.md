@@ -19,6 +19,8 @@ O portal passou a ter **política** de lint de Markdown (`.markdownlint-cli2.jso
 - **Gate — PR de código [#120](https://github.com/estudemarxismo/site/pull/120):** passo `npm run lint:md` no job `quality` do `.github/workflows/ci.yml` e na cadeia do `.husky/pre-commit`; `README.md` (fence `text`) corrigido no mesmo PR.
 - **Escopo histórico:** `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` é referência histórica e entra em `ignores` do `.markdownlint-cli2.jsonc` — não reformatamos histórico sem confirmação do PO. Reformatar depois é remover a linha do `ignores` e rodar `--fix`.
 - **Critério de pronto atingido:** `npm run lint:md` com **0 issues** na árvore inteira **e** passo `npm run lint:md` no job `quality` do `ci.yml` + no `.husky/pre-commit`.
+- **Escopo ao lintar arquivos (S1 — parecer `markdownlint-site-review.md`, card `t_068f0dd6`):** os argumentos posicionais do markdownlint-cli2 **somam-se** ao `globs` `["**/*.md"]`, então `npm run lint:md -- <arquivo>` **não** restringe o escopo — roda a árvore inteira (mede o passivo, não "as docs tocadas"). Para lintar **só as docs tocadas** existe o script `npm run lint:md:file -- <arquivos>`, que injeta `--no-globs` (ex.: `npm run lint:md:file -- docs/specs/foo.md docs/bar.md`). Reforçado no comentário do `.markdownlint-cli2.jsonc` e no critério da spec §8.
+- **Pin do CLI (S4 — mesmo card):** decisão de **manter `npx -y markdownlint-cli2@0.24.2`** por paridade com `estudemarxismo/cms` (mesmo script `lint:md`, sem `devDependency`). A versão **exata** elimina drift de patch/minor; o `lint:md` roda no job `quality` (após `npm ci`, com cache do npm) e no husky (com `node_modules` presente). **Risco residual aceito:** o `npx -y` resolve/baixa do registry a cada chamada, sem a integridade de lockfile de uma `devDependency` — mitigado pela versão exata (imutável no npm) e pelo cache. **Gatilho de revisão:** se o `cms` migrar o markdownlint-cli2 para `devDependency` exata + `npx --no-install`/`npm exec`, espelhar aqui (paridade acima de escolha local).
 
 ## DT-002 — `verify-spec-evidence.mjs` inexistente (resolvida)
 
@@ -27,4 +29,5 @@ A spec `pipeline-conteudo` §8 citava um verificador `verify-spec-evidence.mjs` 
 ## Referências
 
 - Parecer da feature: [`docs/reviews/pipeline-conteudo-review.md`](../reviews/pipeline-conteudo-review.md) (achados A6/A7).
+- Parecer do markdownlint no `site`: `docs/reviews/markdownlint-site-review.md` (achados S1/S4 — escopo de arquivo e pin do CLI).
 - Política espelhada: `estudemarxismo-cms/.markdownlint-cli2.jsonc`; job de lint de Markdown em `estudemarxismo-cms/.github/workflows/ci.yml`.

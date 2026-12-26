@@ -4,11 +4,20 @@
   // Espelha a política do `estudemarxismo/cms` (mesma documentação PT-BR do
   // ecossistema) para que o critério de lint da spec §8 seja REPRODUZÍVEL neste
   // repositório. Execução via npx PINADO (sem dependência nova no package.json):
-  //   npm run lint:md   (=> npx -y markdownlint-cli2@0.24.2)
+  //   npm run lint:md        (=> npx -y markdownlint-cli2@0.24.2)  — árvore inteira
+  //   npm run lint:md:file -- <arquivos>  (=> ... --no-globs <arquivos>)  — SÓ os arquivos dados
   //
-  // Origem: parecer `docs/reviews/pipeline-conteudo-review.md` (achado A6). O
-  // passivo pré-existente e a instrumentação do gate no CI/husky estão
-  // registrados em `docs/planning/dividas-tecnicas.md` (DT-001).
+  // ATENÇÃO (escopo): os argumentos posicionais do markdownlint-cli2 SOMAM-SE ao
+  // `globs` abaixo — `npm run lint:md -- <arquivo>` NÃO restringe o escopo, roda a
+  // árvore inteira. Para lintar apenas as docs tocadas use `lint:md:file`, que passa
+  // `--no-globs` (ex.: `npm run lint:md:file -- docs/specs/foo.md`). A opção de pin
+  // do CLI (npx -y vs. devDependency) está registrada em `docs/planning/dividas-tecnicas.md`
+  // (DT-001, S1/S4).
+  //
+  // Origem: parecer `docs/reviews/pipeline-conteudo-review.md` (achado A6) e
+  // `docs/reviews/markdownlint-site-review.md` (achados S1/S4). O passivo
+  // pré-existente e a instrumentação do gate no CI/husky estão registrados em
+  // `docs/planning/dividas-tecnicas.md` (DT-001).
   //
   // Política: corrigir o que é ESTRUTURAL (headings, fences, listas, links);
   // NÃO reflowar prosa. Regras de estilo puramente cosmético ficam desligadas.
