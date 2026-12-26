@@ -15,7 +15,7 @@
     "check": "astro check",
     "lint": "eslint .",
     "lint:md": "npx -y markdownlint-cli2@0.24.2",
-    "lint:md:file": "npx -y markdownlint-cli2@0.24.2 --no-globs",
+    "lint:md:file": "node scripts/lint-md-file.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
