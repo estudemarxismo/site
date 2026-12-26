@@ -69,6 +69,7 @@
 | [`destacar-na-timeline`](./destacar-na-timeline-review.md) — produtor `schemas` (PR #10) | `APROVADO` | 1 | `3c477c6..e80cc13` | 21/12/2026 |
 | [`destacar-na-timeline`](./destacar-na-timeline-review.md) — consumidor `site` (PR #87) | `APROVADO` | 2 | `5d095f8..ca00b226` | 21/12/2026 |
 | [`pipeline-conteudo`](./pipeline-conteudo-review.md) — site (PR #111) | `APROVADO` | 3 | `6a22d02..1687c19` | 25/12/2026 |
+| [`gate2-prt`](./gate2-prt-review.md) — site (PR #125) | `REPROVADO` | 1 | `6a22d02..b5c8c5b` | 25/12/2026 |
 
 ## Referências
 
