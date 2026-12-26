@@ -39,11 +39,14 @@ plataforma estiver em beta — ver
 ### Changed
 
 <!-- Mudanças em funcionalidades existentes. -->
+- **Faixa de conteúdo no CI/CD (`#107`):** mudanças só em `src/content/**` + `public/media/**` ganham um pipeline próprio — classificador único ([`scripts/ci/classify-scope.mjs`](scripts/ci/classify-scope.mjs)) compartilhado por `ci.yml`/`security.yml`/`preview.yml` e lido do ref alvo pelo GATE 2; isenção **content-only** no GATE 2 (por caminho, sem parecer `@sec`); `semgrep`/`trivy-fs` pulados em content-only (o `gitleaks` roda sempre); **1 build por PR** (preview no job `content` do `ci.yml`, com `preview.yml` fora do content-only); e **deploy por artefato** (`dist-<sha>` publicado na `main` e baixado pelo `deploy.yml` sem rebuild). Detalhes em [`docs/DEPLOY.md`](docs/DEPLOY.md) e [`docs/runbooks/gate2-review-check.md`](docs/runbooks/gate2-review-check.md).
 - **CI: re-baseline do LCP de `/analises/` no Lighthouse (`t_cbc0162c`).** O limite de `largest-contentful-paint` de `/analises/` sobe de `4 500` para `5 000 ms` em [`lighthouserc.json`](lighthouserc.json). O baseline local de 16/12/2026 (~3 910 ms) subiu para **~4 505 ms** nos runners do GitHub, deixando o check obrigatório `Lighthouse CI (mobile)` vermelho em qualquer PR de código — inclusive PRs que não tocam a página (ex.: `site#87`, run `50738997712`) — sem regressão real (`_astro/*` 63/63 com `sha256` idêntico entre base e head). Novo limite = baseline do runner + ~11 %, dentro da regra de calibração “baseline + 10–20 %”. Detalhes e medições em [`docs/DEPLOY.md`](docs/DEPLOY.md) §6.
 
 ### Fixed
 
 <!-- Correções de bugs. -->
+
+- **GATE 2: a isenção content-only passa a usar o classificador do ref alvo (`#107`, rodada 2 do parecer).** `scripts/check-gate2-review.mjs` importava `isContentPath` de `./ci/classify-scope.mjs` — o módulo da **árvore do PR** (o workflow roda o script do *merge ref*), então um PR que trocasse `isContentPath` por `return true` ficava "isento — content-only" mesmo tocando `.github/**` e `scripts/**`, contra a spec §5 S. O check agora lê o classificador de `TARGET_REF:scripts/ci/classify-scope.mjs` (`git show origin/main:…`, mesma fonte da allowlist) e o importa por `data:` URL; se o arquivo não existir no ref alvo (ou não exportar `isContentPath`), a isenção **não** é concedida (fail-safe: exige parecer). Defesa em profundidade: caminho em `scripts/**` ou `.github/**` veta a isenção. Testes C11 (classificador forjado ⇒ exit 1) e C12 (ref alvo sem classificador ⇒ exit 1) em [`tests/unit/gate2-content-exempt.test.ts`](tests/unit/gate2-content-exempt.test.ts); documentação anti-forja em [`docs/runbooks/gate2-review-check.md`](docs/runbooks/gate2-review-check.md).
 
 ### Security
 

@@ -9,8 +9,9 @@ o ruleset `protege-main` deste repositório tem
 isso foi no irmão `cms`: o PR `cms#180` foi mergeado em squash **antes** de o parecer
 existir (card `t_01ce5ce8`); o parecer retroativo entrou depois (`#182` → `08cce36`).
 
-Este check fecha a metade técnica: se um PR **não** é docs-only e **não** traz um
-parecer `APROVADO` cobrindo o seu head, o job fica vermelho.
+Este check fecha a metade técnica: se um PR **não** é isento (docs-only ou
+content-only) e **não** traz um parecer `APROVADO` cobrindo o seu head, o job
+fica vermelho.
 
 ## O que o check verifica
 
@@ -21,7 +22,9 @@ Fonte: `scripts/check-gate2-review.mjs` (sem dependências, roda em ~1 s).
    - autor bot (`dependabot[bot]`, `renovate[bot]`, `github-actions[bot]`);
    - rótulo em `GATE2_EXEMPT_LABELS` (default `gate2-exempt,skip-gate2`);
    - **docs-only**: todos os arquivos do diff estão na allowlist
-     `docs/release-paths.txt` (irmã do GATE 2 reduzido).
+     `docs/release-paths.txt` (irmã do GATE 2 reduzido);
+   - **content-only**: todos os arquivos do diff estão na **faixa de conteúdo**
+     (ver §"Isenção content-only" abaixo).
 2. **Parecer exigido** quando o diff toca código (`src/**`, `scripts/**`,
    `public/**`, `.github/**`… — tudo fora da allowlist). Vale um
    `docs/reviews/*-review.md` que:
@@ -40,6 +43,78 @@ código, como já é a prática) e também no diff do próprio PR.
 > `ci(...)` que mexe em `.github/**`, tocam o produto e continuam exigindo parecer
 > — coerente com `AGENTS.md` §3 ("alterações triviais dispensam **spec**, mas ainda
 > passam por branch + PR + checks").
+
+## Isenção content-only
+
+Um PR cujos arquivos estejam **todos** na faixa de conteúdo é isento — **por
+caminho**, nunca por autor. A definição é a **mesma** do CI: o check carrega
+`isContentPath` de [`scripts/ci/classify-scope.mjs`](../../scripts/ci/classify-scope.mjs)
+(fonte única, sem regex duplicada; spec `pipeline-conteudo` §2.4/§3.3) — mas
+**lido do ref alvo**, não da árvore do PR (ver "Anti-forja" abaixo).
+
+- **Anti-forja (A1 da rodada 1 do parecer):** o workflow faz checkout do *merge
+  ref* (PR + base) e roda `node scripts/check-gate2-review.mjs`, então um
+  `import './ci/classify-scope.mjs'` faria o classificador **do PR** decidir a
+  própria isenção — um PR que troca `isContentPath` por `return true` ficaria
+  "isento" mesmo tocando `.github/**` e `scripts/**`, contra a spec §5 S. Por
+  isso o check lê o classificador de `TARGET_REF:scripts/ci/classify-scope.mjs`
+  (`git show origin/main:…`, a mesma fonte da allowlist) e o importa por
+  `data:text/javascript;base64,…`.
+- **Fail-safe:** se o classificador não existir no ref alvo (ex.: primeira vez
+  que o arquivo entra na `main`), não exportar `isContentPath` ou falhar o
+  import, a isenção content-only **não** é concedida — o PR passa a exigir
+  parecer. Nunca se decide pela árvore do PR.
+- **Defesa em profundidade:** qualquer caminho do diff em `scripts/**` ou
+  `.github/**` veta a isenção content-only (lista de negação conservadora; não
+  redefine "conteúdo", que continua vindo do classificador único).
+
+- **Faixa de conteúdo:** `src/content/**` (extensões `.md`, `.mdx`, `.json`) e
+  `public/media/**` (allowlist de mídia: `avif, webp, jpg, jpeg, png, gif, mp3,
+  ogg, opus, m4a, wav, mp4, webm, pdf`). `.html`/`.svg` **não** entram (página
+  mesma-origem ⇒ `code`); `src/content.config.ts` (arquivo, fora do diretório)
+  ⇒ `code`.
+- **All-or-nothing:** qualquer arquivo fora da faixa (ou lista vazia) ⇒ `code` ⇒
+  parecer exigido. PR misto (ex.: `docs/**` + `src/content/**`) **não** é isento —
+  separe em dois PRs.
+- **Ordem:** a isenção é avaliada **depois** de draft/bot/rótulo e **depois** da
+  docs-only, e **antes** da busca de parecer. `BOT_AUTHORS` e a allowlist
+  docs-only ficam intactos: `estudemarxismo-cms[bot]` **não** é isento por autor
+  (o mesmo app abre PR de `src/data/*.ts`, que é código).
+- **`--no-renames`:** o diff do GATE 2 usa `git diff --name-only --no-renames`,
+  então um rename de código → `src/content/**` aparece como **remoção + adição**
+  (os dois caminhos) e o PR **não** é isento.
+- **Parecer não muda nada:** a isenção não olha parecer — um PR content-only que
+  também carrega um parecer antigo de outro PR continua isento (e vice-versa).
+
+### Casos de teste (C1–C12)
+
+Cobertos por [`tests/unit/gate2-content-exempt.test.ts`](../../tests/unit/gate2-content-exempt.test.ts)
+(repo git temporário, `--mode enforce`; `origin/main` de cada fixture aponta para
+o commit-base, como no CI):
+
+| # | Cenário | Esperado |
+| :--- | :--- | :--- |
+| C1 | diff só em `src/content/**` | isento (`content-only`) |
+| C2 | `src/content/**` + `public/media/<sha>.avif` | isento |
+| C3 | `src/content/**` + `scripts/x.mjs` | não isento (exit 1) |
+| C4 | `docs/x.md` + `src/content/**` (misto) | não isento |
+| C5 | só `docs/**` / `CHANGELOG.md` | isento (`docs-only`, inalterado) |
+| C6 | `content.config.ts` (arquivo) | não isento |
+| C7 | rename `scripts/x.mjs` → `src/content/**` | não isento |
+| C8 | content-only com `draft: true` | isento (ordem: draft antes) |
+| C9 | `public/media/x.svg` / `.html` | não isento |
+| C10 | content-only + parecer antigo de outro PR | isento |
+| C11 | PR adultera `scripts/ci/classify-scope.mjs` (`isContentPath` → `true`) + código | não isento (classificador do ref alvo) |
+| C12 | ref alvo **sem** o classificador | não isento (fail-safe) |
+
+> C11 roda o check **copiado dentro** do repo do PR (como o CI, que executa o
+> script do merge ref). Contra o código anterior (que importava o classificador
+> irmão) ele fica vermelho — é a prova da regressão.
+
+> **Fail-closed:** a isenção é puramente path-based; o `GATE2_MODE` e os rótulos
+> de isenção seguem iguais. Nos jobs que dependem do `scope`
+> (`security.yml`/`preview.yml`), o `if:` usa `!cancelled() && … != 'true'` para
+> que um `scope` falho **não** vire *skipped = Success* (fail-open).
 
 ## Modos
 

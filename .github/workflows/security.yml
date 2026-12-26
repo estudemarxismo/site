@@ -1,6 +1,13 @@
 # Estude Marxismo — site · Scans determinísticos de segurança (Gitleaks · Semgrep · Trivy)
 #
-# Gate do review do @sec (metodologia v2 — Ondas 0 e 3). Três jobs independentes:
+# Gate do review do @sec (metodologia v2 — Ondas 0 e 3). Três jobs independentes,
+# precedidos por um job de escopo:
+#
+#   scope     — classifica o change-set com o classificador único
+#               (scripts/ci/classify-scope.mjs, checkout do REF BASE). Em PR/push
+#               content-only (só src/content/** + public/media/**), `semgrep` e
+#               `trivy-fs` são pulados (skipped = Success); `gitleaks` roda SEMPRE.
+#               Nunca falha (erro ⇒ content_only=false ⇒ suíte integral).
 #
 #   gitleaks  — segredo commitado é [BLOQUEANTE]. Histórico COMPLETO em push para
 #               `main` (= baseline) e diff `base..head` em PR, sempre com `--redact`.
@@ -46,6 +53,58 @@ permissions:
   contents: read
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # 0) Escopo (content-only?) — classifica o change-set com o classificador ÚNICO
+  #    (scripts/ci/classify-scope.mjs) para os scans de código pularem em
+  #    content-only. Faz checkout do REF BASE (anti-forja): o script executado é
+  #    o da `main`, nunca o do head do PR; a lista de caminhos vem da API.
+  #    NUNCA falha: em qualquer erro, `content_only=false` (os jobs de código
+  #    rodam — fail-closed; ver `!cancelled()` no `if:` de semgrep/trivy-fs).
+  # ---------------------------------------------------------------------------
+  scope:
+    name: Escopo (content-only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      content_only: ${{ steps.classify.outputs.content_only }}
+    steps:
+      - name: Checkout (ref base — classificador da main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Classificar escopo (PR = pr-files · push = compare)
+        id: classify
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          # Fail-safe (R8): qualquer erro ⇒ content_only=false (suíte integral).
+          content_only="false"
+          files=""
+          if [ "$EVENT" = "pull_request" ]; then
+            files="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+                       --paginate --jq '.[] | .filename, (.previous_filename // empty)' 2>/dev/null || echo '')"
+            source="pr-files"
+          else
+            files="$(gh api "repos/${REPO}/compare/${BASE_SHA}...${HEAD_SHA}" \
+                       --jq '.files[] | .filename, (.previous_filename // empty)' 2>/dev/null || echo '')"
+            source="compare"
+          fi
+          result="$(printf '%s\n' "$files" | node scripts/ci/classify-scope.mjs --source "$source" 2>/dev/null || echo code)"
+          if [ "$result" = "content" ]; then content_only="true"; fi
+          echo "content_only=${content_only}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Escopo (security): content_only=${content_only}"
+
   gitleaks:
     name: Gitleaks (secret scan)
     runs-on: ubuntu-latest
@@ -95,6 +154,8 @@ jobs:
 
   semgrep:
     name: Semgrep (SAST — fail-on ERROR)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.content_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -160,6 +221,8 @@ jobs:
 
   trivy-fs:
     name: Trivy (fs — vuln,secret,misconfig · fail CRITICAL/HIGH)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.content_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
