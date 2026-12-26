@@ -1,18 +1,18 @@
 ---
 feature: markdownlint-site
 issue: "#107"
-pr: "#143"
-range: 555ae1366ece943682c45d597cf94cbfb103b6b0353ba169a426e44d2be6adb0..416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad
-head: 416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad
-reviewed_at: 2026-12-26T01:05:00-03:00
+pr: "#144"
+range: 64e21a5209024a5bfe9199ae358847961a7baa8fac735dc452ca3f867a1d272c..1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31
+head: 1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31
+reviewed_at: 2026-12-26T02:30:00-03:00
 verdict: APROVADO
-rounds: 6
+rounds: 7
 risco_efetivo: baixo
 findings:
   bloqueante: 0
   alto: 0
   medio: 0
-  sugestao: 7
+  sugestao: 6
 checks:
   tests: PASS
   lint: PASS
@@ -53,19 +53,92 @@ fechados:
   - achado: "S12 [SUGESTÃO] (rodada 4) — PR #137 (corpo) sem Accuracy Score 0–100 + evidência 'CI cobre' num head com no checks reported"
     commit: "sem commit (edição do corpo do PR #137, card t_09c35d46, done)"
     teste: "gh pr view 137 --json body: 'Accuracy Score: 100' (35/35) e evidência do head 3caf102; grep 'CI cobre' = 0"
+  - achado: "S14 [SUGESTÃO] (rodada 5) — guard fail-closed só valida existência: alvo existente ignorado (AGENTS.md, RELATORIO, src/content/**) sai Linting: 0 files exit 0; não-.md existente (package.json) sai Linting: 1 file 0 issues exit 0; diretório (scripts) linta .mjs/.sh como Markdown"
+    commit: 1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31
+    teste: "scripts/lint-md-file.mjs: validateTargets rejeita diretório e não-.md (exit 2); lintedZeroFiles casa 'Linting: 0 files' após delegar (exit 2); tests/unit/lint-md-file.test.ts 9/9 (AGENTS.md ignorado ⇒ 2, limpo ⇒ 0, MD022 ⇒ 1, package.json ⇒ 2, scripts ⇒ 2); probes do revisor no head 1532b7b (AGENTS.md ⇒ 2, RELATORIO ⇒ 2, package.json ⇒ 2, scripts ⇒ 2, README.md ⇒ 0)"
+  - achado: "S15 [SUGESTÃO] (rodada 5) — corpo do PR #130 no head aa46196: Head antigo, lint:md:file descrito como npx -y … --no-globs (falso) e sem menção ao guard/S10"
+    commit: "sem commit (edição do corpo do PR #130, card t_acc87a89, done)"
+    teste: "gh pr view 130 --json body: 'Accuracy Score: 97'; 'Head: 67cf310…'; cita node scripts/lint-md-file.mjs e S10; card t_acc87a89 done"
+  - achado: "S9 [SUGESTÃO] (rodada 2) — PR #128 sem Accuracy Score 0–100 no corpo"
+    commit: "sem commit — PR #128 fechado como superseded pelo #143 (26/12 04:03Z), corpo não atualizado"
+    teste: "gh pr view 128 --json state = CLOSED (mergedAt null); grep -ic accuracy no body = 0 — pendência sem efeito (o PR não entra na main)"
 ---
 
-# Review `@sec` — `markdownlint-site` (site) — PR #143 — rodada 6 (head `416a103`; consolidação #128 + #130 + #137 sobre a `main` `555ae13`)
+# Review `@sec` — `markdownlint-site` (site) — PR #144 — rodada 7 (head `1532b7b`; S14 — `lint:md:file` fail-closed em alvo ignorado, não-`.md` ou diretório)
 
-- **Card de origem:** `t_2bd9033f` (pareceres dos heads destravados) · **Issue:** `#107` · **PR:** `estudemarxismo/site#143` (`main` ← `ci/markdownlint-site-final`; **supersede #128, #130 e #137**)
-- **Spec:** `docs/specs/pipeline-conteudo.md` (§8 — critério `Lint de Markdown`) · **DT:** `docs/planning/dividas-tecnicas.md` (DT-001)
-- **Head congelado:** `416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad` (`ci(lint): exclui src/content/** da política de markdownlint (S8, refs #107)`)
-- **Base congelada / merge-base:** `555ae1366ece943682c45d597cf94cbfb103b6b0353ba169a426e44d2be6adb0` (`= baseRefOid` do PR = `origin/main` no veredito)
-- **Range congelado:** `555ae1366ece943682c45d597cf94cbfb103b6b0353ba169a426e44d2be6adb0..416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad` — **4 commits**, **10 arquivos**, +309/−3
-- **Revisor:** @sec (AppSec + QA) · **Rodada:** 6 · **Data:** 26/12/2026
-- **Veredito:** **`APROVADO`** — 0 `[BLOQUEANTE]`, 0 `[ALTO]`, 0 `[MÉDIO]`, **7 `[SUGESTÃO]` abertas** (carregadas S3, S6, S7, S9, S13, S14, S15 — todas com card e correção em PR aberto / edição de corpo); **S12 fechado** (corpo do `#137`). Nada bloqueia o merge.
-- **Estado do PR no veredito (26/12/2026 01:05 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: BLOCKED`; `headRefOid=416a103`; `gh pr checks 143`: **14 checks = 11 pass · 2 skipping · 1 fail** (`GATE 2 — parecer @sec`, run `51890065208`, job `160429167342` — por design: é este parecer que o fecha depois de entrar na `main`).
-- **Por que rodada 6:** o @infra consolidou a pilha `#128` + `#130` + `#137` num PR único (`#143`, card `t_a2da645e`): os 4 commits originais (`52038a6`/`6e9a844`/`9044353`/`416a103`) reaplicados sobre `555ae13`. O parecer da rodada 5 era `pr: "#130"`, `head: 67cf310` e não cobre o PR consolidado — nova rodada sobre o head final.
+- **Card:** `t_8663f71b` (pareceres finais dos heads pós-rebase) · **Implementação:** `t_ca8ca853` (S14, done) · **Issue:** `#107` · **PR:** `estudemarxismo/site#144` (`main` ← `ci/lint-md-file-fail-closed-t_ca8ca853`)
+- **Spec:** `docs/specs/pipeline-conteudo.md` (§8, linha 449) · **Parecer de origem:** este arquivo, rodada 5 (S14)
+- **Head congelado:** `1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31` (`Merge remote-tracking branch 'origin/main' into ci/lint-md-file-fail-closed-t_ca8ca853`)
+- **Base congelada / merge-base:** `64e21a5209024a5bfe9199ae358847961a7baa8fac735dc452ca3f867a1d272c` (`= baseRefOid` do PR = `origin/main` no veredito)
+- **Range congelado:** `64e21a5209024a5bfe9199ae358847961a7baa8fac735dc452ca3f867a1d272c..1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31` — `git diff --stat` = **5 arquivos, +159/−27**, **idêntico ao delta do commit S14** (`17b9cf2^..17b9cf2`; `diff` dos patches — sem a linha `index` — vazio). O `git log` do range lista ainda os 4 commits pré-S14 (`52038a6`, `6e9a844`, `9044353`, `416a103`) porque a `main` já os contém por squash (`#143`) — não entram no diff.
+- **Revisor:** @sec (AppSec + QA) · **Rodada:** 7 · **Data:** 26/12/2026
+- **Veredito:** **`APROVADO`** para o range congelado — 0 `[BLOQUEANTE]`, 0 `[ALTO]`, 0 `[MÉDIO]`, **6 `[SUGESTÃO]` abertas** (carregadas S3, S6, S7, S13 + novas **S16–S17**); **S14 fechado** (commit `17b9cf2`, rebased em `1532b7b`); S15 fechado (corpo do `#130`) e S9 obsoleto (`#128` CLOSED superseded). Nada bloqueia o merge.
+- **Estado do PR no veredito (26/12/2026 02:30 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: BLOCKED`; `headRefOid=1532b7b`; `gh pr checks 144`: **14 checks = 11 pass · 2 skipping · 1 fail** (`GATE 2 — parecer @sec`, run `51899323179`, evento `pull_request_target` — o gate já roda com o gatilho novo da `main` pós-#125 e falha só por não haver parecer na base). `git merge-tree --write-tree origin/main 1532b7b` = árvore `92931c87` = `1532b7b^{tree}` (a `main` é ancestral; o preview é o próprio head).
+- **Por que rodada 7:** o `#144` nasceu empilhado em `ci/markdownlint-site-final` (linha de base do #143); o @infra integrou `origin/main` na branch (merge `1532b7b`, sem force-push; conflito resolvido por keep-ours nos 4 arquivos + união no `CHANGELOG`, efeito líquido idêntico ao S14). Nova rodada sobre o head final.
+
+## Resumo executivo (rodada 7)
+
+O PR fecha **S14** (rodada 5): `npm run lint:md:file` (`scripts/lint-md-file.mjs`) deixava passar o falso verde em alvo existente porém ignorado (`Linting: 0 files` · exit 0), em alvo não-`.md` (`package.json` → `Linting: 1 file` · 0 issues) e em diretório (`scripts` → 10 files com `.mjs`/`.sh` lintados como Markdown).
+
+- **Delta idêntico ao commit aprovado como S14:** `git diff 64e21a5..1532b7b` = `git diff 17b9cf2^..17b9cf2` (5 arquivos, +159/−27). O rebase só trocou a base.
+- **`validateTargets`:** rejeita **diretório** (`statSync(f).isDirectory()`) e **não-`.md`** (`extname(f).toLowerCase() !== '.md'`) ⇒ exit 2 antes do CLI.
+- **Delegação:** `spawnSync` com `encoding: 'utf8'` (pipe), saída repassada intacta; `lintedZeroFiles()` casa `^Linting: 0 files?$` ⇒ exit 2 (alvo `.md` existente mas em `ignores`). Exit do CLI propagado (1 = issues; 0 = limpo).
+- **Testes:** 9 casos em `tests/unit/lint-md-file.test.ts` (6 de pré-validação herméticos + 3 de delegação real ao CLI pinado).
+- **Checks no head `1532b7b`:** vitest **49 arquivos · 378 passed · 2 skipped (380)**; `lint-md-file.test.ts` **9 passed**; eslint **0 erros**; `astro check` **186/0/0/0**; `npm run lint:md` **45 files · 0 issues**; Semgrep **0 findings no diff** (3 pré-existentes fora do diff no scan completo); Gitleaks **5 commits + merge, no leaks**; CI **11 pass · 2 skipping · 1 fail** (GATE 2, esperado pré-parecer).
+- **Probes do revisor (head `1532b7b`):** `AGENTS.md` ⇒ exit 2; `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` ⇒ exit 2; `package.json` ⇒ exit 2 (`não é(são) Markdown`); `scripts` ⇒ exit 2 (`diretório`); `README.md` ⇒ exit 0 (`Linting: 1 file`); `AGENTS.md nao-existe.md` ⇒ exit 2 (`inexistente`). Residual novo (**S17**): chamada **mista** `AGENTS.md README.md` ⇒ exit 0 · `Linting: 1 file` (o ignorado é descartado em silêncio).
+- **Nada de escopo novo:** 5 arquivos do S14; sem dependência (`package-lock.json` intacto), sem segredo, sem runtime de produto.
+
+## Contrato × card `t_8663f71b` (rodada 7)
+
+| Pede | Verificado no head `1532b7b` | Situação |
+| :--- | :--- | :--- |
+| Revisar o diff no head novo contra o desenho aprovado (sem escopo novo) | net diff = delta do `17b9cf2` (5 arquivos, +159/−27) | OK |
+| Guard fail-closed: alvo ignorado/não-`.md`/diretório ⇒ exit ≠ 0 | AGENTS.md ⇒ 2; RELATORIO ⇒ 2; package.json ⇒ 2; scripts ⇒ 2 | OK |
+| Não quebrar `npm run lint:md` normal | `npm run lint:md` ⇒ 45 files · 0 issues · exit 0; `README.md` ⇒ 1 file · 0 issues · exit 0 | OK — resíduo S17 (chamada mista) |
+| Testes presentes | `tests/unit/lint-md-file.test.ts` 9/9 (4 S10 + 2 pré-validação S14 + 3 delegação) | OK |
+| Checks no head | vitest 49/378/2 · lint 0 · check 186/0/0/0 · lint:md 45/0 · Semgrep 0 · Gitleaks 0 · CI 11+2+1 | OK |
+| Parecer @sec | este documento (rodada 7) | OK |
+
+## Escopo do diff (range `64e21a5..1532b7b`; net = 5 arquivos, +159/−27)
+
+| Arquivo | Δ | O que muda |
+| :--- | :--- | :--- |
+| `scripts/lint-md-file.mjs` | +73/−9 | `GUARD_EXIT = 2`; `validateTargets` rejeita diretório e não-`.md`; `lintedZeroFiles()`; `spawnSync` com pipe + repasse da saída + exit 2 em `Linting: 0 files` |
+| `tests/unit/lint-md-file.test.ts` | +84/−10 | 9 casos (6 herméticos + 3 delegando ao CLI real: ignorado ⇒ 2, limpo ⇒ 0, MD022 ⇒ 1); `tmpDir` em `mkdtempSync` com `afterAll` de limpeza |
+| `.markdownlint-cli2.jsonc` | +5/−2 | comentário: contrato fail-closed atualizado (S10/S14) |
+| `docs/specs/pipeline-conteudo.md` | +1/−1 | §8 (`:449`): exige ≥1 alvo `.md` existente e não-ignorado; ignora o que o CLI descartaria |
+| `CHANGELOG.md` | +1 | `[Unreleased] › Fixed`: entrada do S14 |
+
+**Escopo cirúrgico:** 5 arquivos, todos do card `t_ca8ca853`/S14. Sem arquivo de produto, sem `package-lock.json`, sem mudança de CI/husky.
+
+## Checks determinísticos (rodada 7 — head `1532b7b`)
+
+Ambiente: host do revisor (Windows 11, Git Bash), `git 2.56.1.windows.1`, `node v26.15.1`, `npm 11.6.2`, `semgrep 1.190.0`, `gitleaks 8.30.1`. Worktree descartável `wt-site-144` (detached em `1532b7b`, árvore limpa); `node_modules` = junction do repo canônico (`package.json` blob `d84415bd` e `package-lock.json` blob `50f21fef` idênticos ao head e à `main`). Trivy: CI do PR.
+
+| Check | Comando · versão | Saída (exit · contagem) | SHA |
+| :--- | :--- | :--- | :--- |
+| Testes | `VITEST_MAX_WORKERS=4 npm test` · vitest 5.1.2 | exit 0 · **49 arquivos · 378 passed · 2 skipped (380)** | `1532b7b` |
+| Teste do guard | `npx --no-install vitest run tests/unit/lint-md-file.test.ts` | exit 0 · **1 arquivo · 9 passed** | `1532b7b` |
+| Lint | `npm run lint` · eslint 10.16.0 | exit 0 · **0 erros** | `1532b7b` |
+| Check | `npm run check` · astro 7.4.14 | exit 0 · **186 arquivos: 0 errors / 0 warnings / 0 hints** | `1532b7b` |
+| Lint de Markdown | `npm run lint:md` → `markdownlint-cli2@0.24.2` (markdownlint 0.42.2) | exit 0 · **45 files · 0 issues** | `1532b7b` |
+| `lint:md:file` — alvo ignorado | `node scripts/lint-md-file.mjs AGENTS.md` | **exit 2** · CLI `Linting: 0 files` + `ERRO: … reportou Linting: 0 files …` | `1532b7b` |
+| `lint:md:file` — RELATORIO ignorado | `node scripts/lint-md-file.mjs docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` | **exit 2** · `Linting: 0 files` | `1532b7b` |
+| `lint:md:file` — não-`.md` | `node scripts/lint-md-file.mjs package.json` | **exit 2** · `alvo(s) não é(são) Markdown (.md): package.json` | `1532b7b` |
+| `lint:md:file` — diretório | `node scripts/lint-md-file.mjs scripts` | **exit 2** · `alvo(s) é(são) diretório(s): scripts` | `1532b7b` |
+| `lint:md:file` — válido | `node scripts/lint-md-file.mjs README.md` | exit 0 · `Linting: 1 file` · 0 issues | `1532b7b` |
+| `lint:md:file` — misto (S17) | `node scripts/lint-md-file.mjs AGENTS.md README.md` | exit 0 · `Linting: 1 file` — ignorado descartado **em silêncio** | `1532b7b` |
+| `lint:md:file` — misto com inexistente | `node scripts/lint-md-file.mjs AGENTS.md nao-existe.md` | **exit 2** · `caminho(s) inexistente(s): nao-existe.md` | `1532b7b` |
+| Semgrep (diff) | `semgrep scan --metrics=off --config p/default --config p/secrets --config p/owasp-top-ten --config p/javascript --baseline-commit 64e21a5 --json .` · 1.190.0 | exit 0 · **0 findings no diff** (scan completo: 3 pré-existentes fora do diff — `deploy.yml:32` W, `.npmrc:1` M, `check-gate2-review.mjs:98` W) | `1532b7b` (base `64e21a5`) |
+| Gitleaks | `gitleaks detect --config .gitleaks.toml --redact --no-banner --log-opts=64e21a5..1532b7b` + `git show 1532b7b` no gitleaks stdin · 8.30.1 | exit 0 · **5 commits · ~35,09 KB · no leaks found** (+ merge: no leaks) | range `64e21a5..1532b7b` |
+| CI (`gh pr checks 144`) | todos os checks no head `1532b7b` | **14 = 11 pass · 2 skipping** (`Content-only`, `Smoke pós-merge`) **· 1 fail** `GATE 2 — parecer @sec` (run `51899323179`, evento `pull_request_target`) — esperado | `1532b7b` |
+| Trivy | CI `Trivy (fs — vuln,secret,misconfig · fail CRITICAL/HIGH)` no head | PASS | `1532b7b` |
+| Rebase — net diff | `git diff --stat 64e21a5..1532b7b` × `17b9cf2^..17b9cf2` | 5 arquivos, +159/−27 nos dois; patches (sem header `index`) idênticos | `1532b7b` × `17b9cf2` |
+| Árvore do merge preview | `git merge-tree --write-tree origin/main 1532b7b` | `92931c87…` = `git rev-parse 1532b7b^{tree}` | `1532b7b` |
+
+---
+
+> **Rodada 6 (histórico) — head `416a103` (PR `#143`; consolidação #128 + #130 + #137):** conteúdo da rodada 6 preservado abaixo (veredito `APROVADO`; S12 fechado; S14 pendente no PR `#144`). As rodadas 1–5 também estão preservadas.
 
 ## Resumo executivo (rodada 6)
 
@@ -347,6 +420,16 @@ Semgrep 1.190.0.
 
 ## Rodadas
 
+### Rodada 7 — 2026-12-26 — `APROVADO` · 0 `[BLOQUEANTE]` · 0 `[ALTO]` · 0 `[MÉDIO]` · 2 novas `[SUGESTÃO]` (S16–S17) · S14 fechado · S15 fechado · S9 obsoleto
+
+| # | Severidade | Local (`Arquivo:linha`) | Achado | Evidência | Card |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| S14 | `[SUGESTÃO]` — **fechado** | `scripts/lint-md-file.mjs` · `tests/unit/lint-md-file.test.ts` | Antes: alvo existente ignorado (`AGENTS.md`, RELATORIO, `src/content/**`) ⇒ `Linting: 0 files` · exit 0; não-`.md` (`package.json`) ⇒ `Linting: 1 file` · 0 issues · exit 0; diretório (`scripts`) ⇒ 10 files · 196 issues. Depois: `validateTargets` rejeita diretório/não-`.md` (exit 2); `lintedZeroFiles()` pega `Linting: 0 files` após delegar (exit 2); exit do CLI propagado | probes `AGENTS.md` ⇒ 2; RELATORIO ⇒ 2; `package.json` ⇒ 2; `scripts` ⇒ 2; `README.md` ⇒ 0 (`Linting: 1 file`); `tests/unit/lint-md-file.test.ts` 9/9 | fechado em `17b9cf2` (rebased `1532b7b`) |
+| S16 | `[SUGESTÃO]` | PR `#144` (corpo) | Corpo do PR ficou no head `17b9cf2`: linha `Head: 17b9cf2…`, testes 48 files / 374 passed, lint:md 42 files, check 185 — head atual `1532b7b`: 49 files / 378 passed / 2 skipped, lint:md 45 files, check 186. Não menciona o rebase | `gh pr view 144 --json body` (`grep -c 17b9cf2` = 1; `grep -c 1532b7b` = 0); vitest 49/378/2; `npm run lint:md` 45 files; `npm run check` 186 arquivos | `t_c6f0c154` |
+| S17 | `[SUGESTÃO]` | `scripts/lint-md-file.mjs` (`lintedZeroFiles`) | Residual da classe S14: a guarda só dispara com `Linting: 0 files`. Chamada **mista** com um alvo ignorado e um válido (`AGENTS.md README.md`) ⇒ exit 0 · `Linting: 1 file`: o ignorado é descartado em silêncio. A spec §8 diz "exige ≥1 alvo existente e não-ignorado" — o texto atual confere com o código | `node scripts/lint-md-file.mjs AGENTS.md README.md` ⇒ exit 0 · `Finding: AGENTS.md README.md …` · `Linting: 1 file` · `Summary: 0 issues in 0 files` | `t_86ecfbfa` |
+
+**Pendências carregadas (não fechadas neste range):** S3 (`t_7fe2070e` — fix no PR `#132`, agora **CLOSED sem merge** em 04:03:42Z → S3 segue aberta); S6 e S7 (`t_fd6428d6` — fix no PR `#136`, aberto); S13 (`t_81e68624` — fix dobrado no PR `#136`). **Fechados nesta rodada:** S14 (`17b9cf2`→`1532b7b`), S15 (corpo do `#130` atualizado: Accuracy Score 97, head `67cf310`, cita o guard/S10; card `t_acc87a89` done), S9 (obsoleto: PR `#128` fechado como superseded pelo `#143`; corpo sem o campo — grep = 0). **Fechados anteriormente:** S12 (corpo do `#137`), S10 (`67cf310`), S8 (`3caf102`), S11 (corpo do `#130`), S1 e S4 (`aa46196`), S2, S5, A6, A7 e o gate da DT-001.
+
 ### Rodada 6 — 2026-12-26 — `APROVADO` · 0 `[BLOQUEANTE]` · 0 `[ALTO]` · 0 `[MÉDIO]` · 0 `[SUGESTÃO]` nova · 7 carregadas · S12 fechado
 
 | # | Severidade | Local (`Arquivo:linha`) | Achado | Evidência | Card |
@@ -521,49 +604,50 @@ README.md:83                                     MD040/fenced-code-language
 | S11 `[SUGESTÃO]` (rodada 3) — PR `#130` sem Accuracy Score + evidência de checks incorreta | sem commit (edição do corpo do PR `#130`, card `t_93a26fef`) | `gh pr view 130 --json body`: `Accuracy Score: 96` (`grep -ic accuracy` = 2); `t_XXXXXXXX` = 0; "CI cobre" = 0 |
 | S10 `[SUGESTÃO]` (rodada 3) — `lint:md:file` fail-open: sem args ou path inexistente → `Linting: 0 files`, exit 0 | `67cf310c590ad45c953d037693154565df9400828a759e92e6517a61bfcf9f2b` | `scripts/lint-md-file.mjs`: sem args · `nao-existe.md` · só `--fix` · mistura ⇒ **exit 2**; `lint:md:file -- CHANGELOG.md docs/planning/dividas-tecnicas.md` ⇒ `Linting: 2 files` · 0 issues · exit 0; `probe-bad.md` (MD022) ⇒ exit 1; `tests/unit/lint-md-file.test.ts` 4/4 |
 | S12 `[SUGESTÃO]` (rodada 4) — PR `#137` (corpo) sem Accuracy Score 0–100 + evidência "CI cobre" num head com `no checks reported` | sem commit (edição do corpo do PR `#137`, card `t_09c35d46` done) | `gh pr view 137 --json body`: `Accuracy Score: 100` (35/35) + evidência do head `3caf102`; grep `CI cobre` = 0 |
+| S14 `[SUGESTÃO]` (rodada 5) — `lint:md:file` fail-closed só validava existência: alvo ignorado ⇒ `Linting: 0 files` · exit 0; não-`.md` ⇒ `Linting: 1 file` · exit 0; diretório ⇒ `.mjs`/`.sh` lintados como Markdown | `1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31` (conteúdo de `17b9cf2`, rebased) | `validateTargets` rejeita diretório/não-`.md` ⇒ exit 2; `lintedZeroFiles()` ⇒ exit 2 em `Linting: 0 files`; `tests/unit/lint-md-file.test.ts` **9/9**; probes `AGENTS.md` ⇒ 2, RELATORIO ⇒ 2, `package.json` ⇒ 2, `scripts` ⇒ 2, `README.md` ⇒ 0 |
+| S15 `[SUGESTÃO]` (rodada 5) — corpo do PR `#130` no head `aa46196` (Head antigo, `lint:md:file` descrito como `npx -y` falso, sem o guard/S10) | sem commit (edição do corpo do PR `#130`, card `t_acc87a89` done) | `gh pr view 130 --json body`: `Accuracy Score: 97`; `Head: 67cf310…`; cita `node scripts/lint-md-file.mjs` e S10 |
+| S9 `[SUGESTÃO]` (rodada 2) — PR `#128` sem Accuracy Score 0–100 no corpo | sem commit — PR `#128` fechado como superseded pelo `#143` (26/12 04:03Z), corpo não atualizado | `gh pr view 128 --json state` = `CLOSED` (`mergedAt` null); `grep -ic accuracy` no body = 0 — pendência sem efeito |
 
-> Rodada 4 fechou **S8** (commit `3caf102`) e **S11** (corpo do PR `#130`); a rodada 5 fechou **S10** (commit `67cf310`); a rodada 6 fecha **S12** (corpo do PR `#137`). Pendências abertas: S3, S6, S7, S9, S13, S14 e S15 — todas `[SUGESTÃO]` com card. O parecer segue `APROVADO`.
+> Rodada 4 fechou **S8** (commit `3caf102`) e **S11** (corpo do PR `#130`); a rodada 5 fechou **S10** (commit `67cf310`); a rodada 6 fechou **S12** (corpo do PR `#137`); a rodada 7 fechou **S14** (commit `17b9cf2`, rebased em `1532b7b`), **S15** (corpo do `#130` atualizado) e **S9** (obsoleto — PR `#128` fechado como superseded). Pendências abertas: S3, S6, S7, S13, S16 e S17 — todas `[SUGESTÃO]` com card. O parecer segue `APROVADO`.
 
 ## Pendências
 
 | # | Severidade | Descrição | Card | Dono |
 | :--- | :--- | :--- | :--- | :--- |
-| S3 | `[SUGESTÃO]` | (rodada 1) DT-001 fora da convenção do PO (módulo, status `aberta`/`em_pagamento`/`quitada`, gatilho objetivo) — fix no PR `#132` (head `2192da5`, aberto) | `t_7fe2070e` | `@documentador` |
-| S6 | `[SUGESTÃO]` | DT-001 cita o `#120` (superseded) como PR do gate — apontar `#128`/`#143` (fix no PR `#136`, head `27a30ea`, aberto) | `t_fd6428d6` | `@documentador` |
+| S3 | `[SUGESTÃO]` | (rodada 1) DT-001 fora da convenção do PO (módulo, status `aberta`/`em_pagamento`/`quitada`, gatilho objetivo) — fix no PR `#132` (`2192da5`), fechado sem merge em 26/12 04:03:42Z; a `main` segue com a DT-001 sem "módulo" e com Estado "Resolvida (PRs #119 + #120)" | `t_7fe2070e` | `@documentador` |
+| S6 | `[SUGESTÃO]` | DT-001 cita o `#120` (superseded) como PR do gate — apontar `#143` (fix no PR `#136`, head `27a30ea`, aberto) | `t_fd6428d6` | `@documentador` |
 | S7 | `[SUGESTÃO]` | `CHANGELOG.md` `Added` (do `#116`) fala do gate/passivo como pendentes; harmonizar com a `Changed` (fix no PR `#136`) | `t_fd6428d6` | `@documentador` |
-| S9 | `[SUGESTÃO]` | PR `#128` sem `Accuracy Score 0–100` no corpo (reincidência do S2; contrato de handoff) — comentário com o score retroativo feito no card; o corpo segue sem o campo | `t_0617e5b9` | `@infra` |
 | S13 | `[SUGESTÃO]` | `CHANGELOG.md` (`Added`) enumera os `ignores` do `site` sem `src/content/**` nem `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` — fix dobrado no PR `#136` | `t_81e68624` | `@documentador` |
-| S14 | `[SUGESTÃO]` | guard fail-closed só valida existência: alvo existente ignorado (`AGENTS.md`, RELATORIO, `src/content/**`) sai `Linting: 0 files` exit 0; não-`.md` existente (`package.json`) sai `Linting: 1 file` 0 issues exit 0; diretório (`scripts`) linta `.mjs`/`.sh` como Markdown — fix no PR `#144` (aberto, empilhado neste branch) | `t_ca8ca853` | `@infra` |
-| S15 | `[SUGESTÃO]` | corpo do PR `#130` no head `aa46196`: `Head: aa46196…` na evidência de checks, `lint:md:file` descrito como `npx -y … --no-globs` (falso) e sem menção ao guard/S10 | `t_acc87a89` | `@infra` |
+| S16 | `[SUGESTÃO]` | Corpo do PR `#144` no head `17b9cf2` (48 files/374 passed, lint:md 42, check 185) — atualizar para `1532b7b` (49/378+2, 45, 186) | `t_c6f0c154` | `@infra` |
+| S17 | `[SUGESTÃO]` | `lint-md-file`: alvo ignorado em chamada **mista** (`AGENTS.md README.md`) sai exit 0 · `Linting: 1 file` (descartado em silêncio) — comparar nº de alvos com `Linting: N files` ou documentar | `t_86ecfbfa` | `@infra` |
 
 ## LGPD
 
 | # | Item | Resultado | Evidência / motivo do N/A |
 | :--- | :--- | :--- | :--- |
-| 1 | Base legal e finalidade | `N/A` | Sem tratamento novo de dado pessoal: o diff da rodada 6 é a consolidação da política/script de lint de Markdown + testes + docs (mesma superfície das rodadas 1–5). |
+| 1 | Base legal e finalidade | `N/A` | Sem tratamento novo de dado pessoal: o diff da rodada 7 é o guard `lint-md-file` (S14) + testes + comentário/spec/CHANGELOG — mesma superfície das rodadas 1–6. |
 | 2 | Minimização | `N/A` | Nenhum dado novo coletado ou armazenado. |
 | 3 | PII em logs/URLs/analytics | `OK` | Nenhum log, URL ou beacon novo; o guard imprime no erro apenas o caminho informado na linha de comando (`argv` do próprio usuário) e delega ao CLI de lint, que só lê arquivos `.md` do repo; portal segue sem cookie/analytics de terceiros (inalterado). |
 | 4 | Dado de menor | `N/A` | `sem coleta de dado de menor no portal` — inalterado. |
-| 5 | Retenção e descarte | `N/A` | Nenhum armazenamento novo; os `git archive`/probes do revisor ficam em scratch descartável, fora do repo. |
+| 5 | Retenção e descarte | `N/A` | Nenhum armazenamento novo; worktrees/probes do revisor em scratch descartável, fora do repo. |
 | 6 | Direitos do titular | `N/A` | Nenhum dado pessoal novo; direitos inalterados. |
-| 7 | Fixtures e ambientes não-produção | `OK` | Nenhum dado real no diff; probes sintéticos (`src/content/probe-bad.md`, `docs/probe-bad.md`) em worktree descartável (removidos; árvore limpa); testes herméticos (sem rede, sem fixture com dado pessoal); nenhum arquivo de `src/content/**` foi alterado. |
+| 7 | Fixtures e ambientes não-produção | `OK` | Nenhum dado real no diff; probes com arquivos do próprio repo (`AGENTS.md`, `package.json`, `scripts`, `README.md`) e temporários `.tmp-lint-md-*` criados/apagados pelo teste; worktree descartável; nenhum arquivo de `src/content/**` alterado. |
 
 ## STRIDE
 
 `N/A — risco baixo (triagem sem SIM)`: o PR marca **Não** nas cinco perguntas da triagem (auth,
 PII/menor, contrato cross-repo, dinheiro, migração destrutiva) ⇒ `risco_provisorio: baixo` /
-`risco_efetivo: baixo`. Superfície da rodada 6: a consolidação da pilha das rodadas 1–5 — política
-`.markdownlint-cli2.jsonc` + scripts `lint:md`/`lint:md:file` (guard Node que valida existência de
-caminho e delega ao CLI pinado via `spawnSync` com array de argumentos), 4 testes herméticos,
-gate no `ci.yml`/husky, spec §8 e DT-001. Nenhum runtime de produto, permissão, segredo, dependência
+`risco_efetivo: baixo`. Superfície da rodada 7: `scripts/lint-md-file.mjs` (guard fail-closed do
+`lint:md:file`), `tests/unit/lint-md-file.test.ts` (9 casos), comentário do `.markdownlint-cli2.jsonc`,
+spec §8 e CHANGELOG. Nenhum runtime de produto, permissão, segredo, dependência
 (`package-lock.json` intacto) ou contrato cross-repo alterado; o gate (`quality`/husky, que chama
-`lint:md`) e a faixa content-only não mudam (classificador e `if:` byte-idênticos).
+`lint:md`) e a faixa content-only não mudam.
 
 ## Referências
 
 - Spec `docs/specs/pipeline-conteudo.md` (§2.4/§3.3 — faixa content-only; §8, linha 449) · pareceres de origem `docs/reviews/pipeline-conteudo-review.md` (A6/A7) e `docs/reviews/markdownlint-site-review.md` (rodadas 1–5)
 - `docs/planning/dividas-tecnicas.md` (DT-001/DT-002) · `docs/reviews/README.md` · `docs/reviews/TEMPLATE.md`
-- PR `estudemarxismo/site#143` (head `416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad`; range `555ae1366ece943682c45d597cf94cbfb103b6b0353ba169a426e44d2be6adb0..416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad`; base `555ae13` = squash do `#114`) — **supersede** `#128` (`5b5ee0bf`), `#130` (`67cf310`) e `#137` (`3caf102`)
-- PR `estudemarxismo/site#144` (S14, head `17b9cf2`, base `ci/markdownlint-site-final`) · PRs `#132` (S3) · `#136` (S6/S7/S13) · `#138` (CHANGELOG do #129) · `#139` (PR template com Accuracy Score)
-- Issue `estudemarxismo/site#107` · cards `t_2bd9033f`, `t_2c09e508`, `t_2e683727`, `t_1d9d6bdd`, `t_a120464a`, `t_b559ed97`, `t_068f0dd6`, `t_7fe2070e`, `t_93a26fef`, `t_fd6428d6`, `t_0617e5b9`, `t_8a08040f`, `t_1bead44b`, `t_09c35d46`, `t_81e68624`, `t_ca8ca853`, `t_acc87a89`
+- PR `estudemarxismo/site#144` (head `1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31`; range `64e21a5209024a5bfe9199ae358847961a7baa8fac735dc452ca3f867a1d272c..1532b7b0e5a1ea93c21b2ce7879eb58728796b0a0195568d8a10dbd0a97e8a31`; base `64e21a5209024a5bfe9199ae358847961a7baa8fac735dc452ca3f867a1d272c` = `origin/main` no veredito; S14, card `t_ca8ca853`) — empilhado em `ci/markdownlint-site-final` antes do rebase; integrado à `main` por merge `1532b7b`
+- Histórico: PR `estudemarxismo/site#143` (head `416a1031e03b2ad8b4472340ea36b6aa9b973aae96771b1c3d44ae1edcc0cdad`, rodada 6) — supersede `#128`, `#130` e `#137` · PRs `#132` (S3, fechado sem merge) · `#136` (S6/S7/S13, aberto) · `#138` (CHANGELOG do #129) · `#139` (PR template com Accuracy Score → `docs/reviews/pr-template-accuracy-review.md`)
+- Issue `estudemarxismo/site#107` · cards `t_2bd9033f`, `t_2c09e508`, `t_2e683727`, `t_1d9d6bdd`, `t_a120464a`, `t_b559ed97`, `t_068f0dd6`, `t_7fe2070e`, `t_93a26fef`, `t_fd6428d6`, `t_0617e5b9`, `t_8a08040f`, `t_1bead44b`, `t_09c35d46`, `t_81e68624`, `t_ca8ca853`, `t_acc87a89`, `t_8663f71b`, `t_c6f0c154`, `t_86ecfbfa`
 - Política espelhada: `estudemarxismo-cms/.markdownlint-cli2.jsonc` e `estudemarxismo-cms/package.json`

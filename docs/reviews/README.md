@@ -73,7 +73,8 @@
 | [`gate2-self-review-forge`](./gate2-self-review-forge-review.md) — site (PR #124) | `APROVADO` | 3 | `555ae13..895c9de` | 26/12/2026 |
 | [`gate2-prt`](./gate2-prt-review.md) — site (PR #125) | `APROVADO` | 2 | `555ae13..7deee77` | 26/12/2026 |
 | [`preview-comment-sigpipe`](./preview-comment-sigpipe-review.md) — site (PR #129) | `APROVADO` | 2 | `d7a5ea9..e073c11` | 26/12/2026 |
-| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #143) | `APROVADO` | 6 | `555ae13..416a103` | 26/12/2026 |
+| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #144) | `APROVADO` | 7 | `64e21a5..1532b7b` | 26/12/2026 |
+| [`pr-template-accuracy`](./pr-template-accuracy-review.md) — site (PR #139) | `APROVADO` | 1 | `d7a5ea9..a960d4c` | 26/12/2026 |
 
 ## Referências
 
