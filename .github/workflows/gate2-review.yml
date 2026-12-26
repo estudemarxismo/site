@@ -49,26 +49,27 @@ jobs:
       GATE2_MODE: enforce
       GATE2_TARGET_REF: origin/main
       PR_NUMBER: ${{ github.event.pull_request.number }}
-      PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+      BASE_REF: ${{ github.event.repository.default_branch }}
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_AUTHOR: ${{ github.event.pull_request.user.login }}
       PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
       PR_DRAFT: ${{ github.event.pull_request.draft }}
     steps:
-      # `pull_request_target` já traz a definição deste arquivo do ref base; o
-      # checkout tem de ser EXPLÍCITO do base (nunca do head / merge ref) e com o
-      # histórico completo, porque o script usa `merge-base`/`diff`/`show` por SHA
-      # (o parecer revisado pode ser ancestral do head). `persist-credentials:
+      # `pull_request_target` já traz a definição deste arquivo do branch padrão; o
+      # checkout tem de ser EXPLÍCITO desse mesmo ref (nunca do head / merge ref) e
+      # com o histórico completo, porque o script usa `merge-base`/`diff`/`show` por
+      # SHA (o parecer revisado pode ser ancestral do head). `persist-credentials:
       # false` garante que nenhuma credencial fica na árvore do workspace.
-      # Actions pinadas por SHA, como o resto do repo.
-      # `ref:` é o NOME do branch base do PR (um ref do próprio repositório base —
-      # nunca um valor arbitrário vindo do autor do PR: um fork não escolhe a base).
-      # O `ref` do checkout não usa nada que o autor controle.
-      - name: Checkout do ref base (histórico completo; sem credenciais persistidas)
+      # O `ref:` usa `github.event.repository.default_branch` — o MESMO ref de onde o
+      # GitHub tira a definição — e de propósito NÃO usa nenhuma expressão
+      # `github.event.pull_request.*`/`github.head_ref`: o gate nunca faz checkout do
+      # código do PR (é o que a regra Semgrep `pull-request-target-code-checkout`,
+      # gate obrigatório, procura). Actions pinadas por SHA, como o resto do repo.
+      - name: Checkout do branch padrão (histórico completo; sem credenciais persistidas)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -85,12 +86,17 @@ jobs:
           # Os valores do evento entram só por `env:` (nunca interpolados no texto
           # do `run:`), então nada do autor do PR é reavaliado pelo shell.
           # `PR_NUMBER` é um inteiro do GitHub; validado antes de compor
-          # `refs/pull/<N>/head`. O base ref é um branch do repo base (não escolhido
-          # pelo autor do PR) e ainda assim é validado como nome de ref.
+          # `refs/pull/<N>/head`.
           case "$PR_NUMBER" in (*[!0-9]*|'') echo "::error::PR_NUMBER não é número: '${PR_NUMBER}'"; exit 1;; esac
-          case "$PR_BASE_REF" in (*[!A-Za-z0-9._/-]*|'') echo "::error::base ref inesperado: '${PR_BASE_REF}'"; exit 1;; esac
+          case "$BASE_REF" in (*[!A-Za-z0-9._/-]*|'') echo "::error::base ref inesperado: '${BASE_REF}'"; exit 1;; esac
+          # O ref confiável do gate (`GATE2_TARGET_REF`) tem de ser o branch padrão:
+          # se o repositório mudar de default branch, o job falha aqui (fail-closed)
+          # em vez de avaliar contra um ref que ninguém combinou.
+          if [ "$GATE2_TARGET_REF" != "origin/${BASE_REF}" ]; then
+            echo "::error::GATE2_TARGET_REF ('${GATE2_TARGET_REF}') != branch padrao ('origin/${BASE_REF}')"; exit 1
+          fi
           git fetch --no-tags origin \
-            "+refs/heads/${PR_BASE_REF}:refs/remotes/origin/${PR_BASE_REF}" \
+            "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" \
             "+refs/pull/${PR_NUMBER}/head:refs/gate2/prhead"
           got="$(git rev-parse refs/gate2/prhead)"
           if [ "$got" != "$HEAD_SHA" ]; then

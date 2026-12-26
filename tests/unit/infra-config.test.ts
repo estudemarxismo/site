@@ -137,18 +137,22 @@ describe('Cloudflare Workers Static Assets & CI/CD security config', () => {
     expect(wf).toContain('fetch-depth: 0');
   });
 
-  it('GATE 2 usa pull_request_target — a definição do workflow vem do ref base, não do PR', () => {
+  it('GATE 2 usa pull_request_target — a definição do workflow vem do branch padrão, não do PR', () => {
     const wf = fs.readFileSync(path.resolve('.github/workflows/gate2-review.yml'), 'utf-8');
     const lines = wf.split(/\r?\n/).map((l) => l.trim());
     // Em `pull_request` o GitHub executa o workflow TRAZIDO PELO PR: editar este
     // arquivo (ex.: trocar o `run:` do gate por `echo ok`) neutralizaria o passo e
     // deixaria o check obrigatório verde sem parecer. `pull_request_target` executa
-    // sempre a definição do ref base.
+    // sempre a definição do branch padrão (a main).
     expect(wf).toContain('pull_request_target:');
     expect(lines).not.toContain('pull_request:');
-    // Checkout EXPLÍCITO do ref base (nunca do head/merge ref) e sem persistir
-    // credenciais na árvore do workspace.
-    expect(lines).toContain('ref: ${{ github.event.pull_request.base.ref }}');
+    // Checkout EXPLÍCITO do branch padrão (nunca do head/merge ref) e sem
+    // persistir credenciais na árvore do workspace. O `ref:` NÃO pode conter
+    // `github.event.pull_request.*`/`github.head_ref` — é o que a regra Semgrep
+    // `pull-request-target-code-checkout` (gate obrigatório) procura, e o gate
+    // nunca faz checkout de código do PR.
+    expect(lines).toContain('ref: ${{ github.event.repository.default_branch }}');
+    expect(lines.some((l) => /^ref:\s*\$\{\{\s*github\.(event\.pull_request\.|head_ref)/.test(l))).toBe(false);
     expect(lines).toContain('persist-credentials: false');
     // O head do PR entra apenas como OBJETO git (`refs/pull/<N>/head`, existe
     // inclusive para PRs de fork) e é validado contra o head do evento.

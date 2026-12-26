@@ -72,11 +72,15 @@ a tabela de eventos registra `GITHUB_SHA`/`GITHUB_REF` = último commit/ref do
 branch padrão). A edição trazida pelo PR é ignorada.
 O desenho do job observa os cuidados do evento:
 
-- o **checkout é explícito** do ref base (`ref: github.event.pull_request.base.ref`;
-  com o filtro `branches: [main]` isso é a própria `main`, o branch padrão — e o
-  ref nunca é um valor que o autor do PR escolha), com `fetch-depth: 0` (o script
-  usa `merge-base`/`diff`/`show` por SHA) e `persist-credentials: false` (nenhuma
-  credencial fica na árvore);
+- o **checkout é explícito** do branch padrão
+  (`ref: github.event.repository.default_branch` — o mesmo ref de onde o GitHub tira
+  a definição; nunca o head/merge ref do PR), com `fetch-depth: 0` (o script usa
+  `merge-base`/`diff`/`show` por SHA) e `persist-credentials: false` (nenhuma
+  credencial fica na árvore). O `ref:` de propósito **não** usa nenhuma expressão
+  `github.event.pull_request.*`/`github.head_ref`: o gate nunca faz checkout de
+  código do PR — é o que a regra Semgrep `pull-request-target-code-checkout` (gate
+  obrigatório) procura, e o job falha *fail-closed* se `GATE2_TARGET_REF` deixar de
+  ser o branch padrão;
 - o **head do PR entra apenas como objeto git** (`git fetch` de
   `refs/pull/<N>/head`, disponível inclusive para PRs de fork), validado contra o
   `head.sha` do evento — *fail-closed*. Nada da árvore do PR é escrito em disco
