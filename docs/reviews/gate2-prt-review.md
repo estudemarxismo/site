@@ -31,7 +31,7 @@ fechados: []
 - **Revisor:** @sec (AppSec + QA) · **Rodada:** 1 · **Data:** 25/12/2026 (UTC-3)
 - **Veredito:** **`REPROVADO`** — 0 `[BLOQUEANTE]`, **1 `[ALTO]` (A1)**, 0 `[MÉDIO]`, 1 `[SUGESTÃO]` (A2). O desenho do workflow está correto (itens 2–5 do card comprovados por reprodução própria); o bloqueio é de **operação**: desde 02/12/2026 o GitHub **bloqueia `pull_request_target` em repositório público por padrão** e não há Actions event policy aplicável — após o merge o gate morreria em `startup_failure`, o check obrigatório não seria reportado e todo PR ficaria `BLOCKED` (só bypass `OrganizationAdmin`, que ignora o ruleset inteiro).
 - **Estado do PR no veredito:** OPEN, `MERGEABLE`, `mergeStateStatus: BLOCKED`; `headRefOid=b5c8c5b` (inalterado desde o handoff); `gh pr checks 125`: **11 pass + 2 skipping** e **sem** o contexto `GATE 2 — parecer @sec` — a limitação conhecida do card (um PR que muda o gatilho do gate não é julgado pelo check que muda; `pull_request` é lido do merge ref do PR, que só declara `pull_request_target`, e `pull_request_target` é lido da `main`, que só declara `pull_request`).
-- **A `main` avançou durante a revisão** (`6a22d02` → `6b0ad5a` #111 → `14239f6` #117 → `12826b5` #121 → `d7a5ea9` #119). `git merge-tree --write-tree origin/main b5c8c5b` = árvore `628133ac` **limpa**; o diff da prévia contra a `main` vigente são os mesmos 4 arquivos (+222/−7); `npm test` na prévia = 47 arquivos / 364 passed / 2 skipped e `eslint .` 0 (§Checks).
+- **A `main` avançou durante a revisão** (`6a22d02` → `14239f6` #117 → `6b0ad5a` #111 → `12826b5` #121 → `d7a5ea9` #119). `git merge-tree --write-tree origin/main b5c8c5b` = árvore `628133ac` **limpa**; o diff da prévia contra a `main` vigente são os mesmos 4 arquivos (+222/−7); `npm test` na prévia = 47 arquivos / 364 passed / 2 skipped e `eslint .` 0 (§Checks).
 
 ## Resumo executivo
 
@@ -59,10 +59,10 @@ O PR fecha o residual **P2** do parecer `gate2-base-ref`: em `on: pull_request` 
 
 | Arquivo | Δ | O que muda | Origem |
 | :--- | :--- | :--- | :--- |
-| `.github/workflows/gate2-review.yml` | +92/−7 | `on: pull_request_target` (`branches: [main]`); checkout explícito do branch padrão com `ref: github.event.repository.default_branch`, `fetch-depth: 0`, `persist-credentials: false`; passo novo que materializa o head como objeto git (`refs/pull/<N>/head` → `refs/gate2/prhead`, validado contra `HEAD_SHA`); validação `GATE2_TARGET_REF == origin/<BASE_REF>`; `BASE_REF` novo; passo do gate do ref base mantido | #114 (`3f4d2e9`: passo do ref base) + **novo**: `0877048` (gatilho), `37db284` (ref do checkout sem `pull_request.*`), `b5c8c5b` (nota do repo público) |
-| `docs/runbooks/gate2-review-check.md` | +80/−6 | §Gatilho `pull_request_target` (nova), 3 linhas na §Validação (tabela do `#123`/`#122`/dry-run), §Limites conhecidos reescrita (anti-forja do passo *e* do workflow, "o gate não julga o próprio gate" + bypass, repo público no fetch anônimo, irmãos) | #114 + **novo** (`b5c8c5b`) |
-| `tests/unit/infra-config.test.ts` | +26 | invariante do gatilho/checkout/head-objeto/token | **novo** (`0877048`, ajustado em `37db284`) |
-| `CHANGELOG.md` | +2 | 2 entradas em `[Unreleased]` › `Security`: a do #114 e a deste PR | #114 + **novo** |
+| `.github/workflows/gate2-review.yml` | +92/−7 (novo: +75/−10) | `on: pull_request_target` (`branches: [main]`); checkout explícito do branch padrão com `ref: github.event.repository.default_branch`, `fetch-depth: 0`, `persist-credentials: false`; passo novo que materializa o head como objeto git (`refs/pull/<N>/head` → `refs/gate2/prhead`, validado contra `HEAD_SHA`); validação `GATE2_TARGET_REF == origin/<BASE_REF>`; `BASE_REF` novo; passo do gate do ref base mantido | #114 (`3f4d2e9`: passo do ref base) + **novo**: `0877048` (gatilho), `37db284` (ref do checkout sem `pull_request.*`), `b5c8c5b` (nota do repo público) |
+| `docs/runbooks/gate2-review-check.md` | +86/−0 (novo: +68/−12) | §Gatilho `pull_request_target` (nova), 3 linhas na §Validação (tabela do `#123`/`#122`/dry-run), §Limites conhecidos reescrita (anti-forja do passo *e* do workflow, "o gate não julga o próprio gate" + bypass, repo público no fetch anônimo, irmãos) | #114 (+18) + **novo** (`b5c8c5b`: +68/−12) |
+| `tests/unit/infra-config.test.ts` | +42/−0 (novo: +26) | invariante do gatilho/checkout/head-objeto/token | #114 (+16) + **novo** (`0877048`, ajustado em `37db284`) |
+| `CHANGELOG.md` | +2/−0 (novo: +1) | 2 entradas em `[Unreleased]` › `Security`: a do #114 e a deste PR | #114 + **novo** |
 
 ## Contrato × card `t_9c23e7de`
 
@@ -79,7 +79,7 @@ O PR fecha o residual **P2** do parecer `gate2-base-ref`: em `on: pull_request` 
 
 ## Regra de origem da definição — repro (item 1 do card)
 
-**Doc do GitHub (confirmada em 26/12/2026, leitura própria):**
+**Doc do GitHub (confirmada em 25/12/2026, UTC-3, leitura própria):**
 
 - *Securely using `pull_request_target`*: *"`pull_request_target` makes one critical and subtle change: the workflow, and any subsequent `actions/checkout` call that does not specify a `ref`, is taken from the **base repository's default branch**, not from the pull request."* — e, na mesma página, *"GitHub provides a default event policy that blocks the `pull_request_target` event in public repositories"* (ver A1).
 - *Events that trigger workflows* › `pull_request_target`: tabela `GITHUB_SHA` = *"Last commit on default branch"* / `GITHUB_REF` = *"Default branch"*; *"This event runs in the context of the default branch of the base repository, rather than in the context of the merge commit, as the `pull_request` event does."* — bate com o runbook (`docs/runbooks/gate2-review-check.md:64-69`).
@@ -93,7 +93,7 @@ O PR fecha o residual **P2** do parecer `gate2-base-ref`: em `on: pull_request` 
 | PR `#122` | base `proof/prt-base`, `pull_request_target` declarado só em branch não-padrão | `gh run list --commit a836b2d987` → **`[]`** (nenhum run); sem evento reportado ⇒ PR não recebe o contexto |
 | PR `#125` (este) | `pull_request_target` no branch do PR, não na `main` | `gh pr checks 125`: 11 pass + 2 skipping, **sem** `GATE 2 — parecer @sec` (por desenho) |
 
-**Ressalva (A1):** `#122` mostra que um `pull_request_target` fora do branch padrão não roda; **não** mostra que ele roda quando está no branch padrão — e, desde 02/12/2026, a policy default bloqueia o evento em repo público salvo policy explícita. A partie "roda no branch padrão" fica **não comprovada ao vivo** até existir a policy + um PR real na `main`.
+**Ressalva (A1):** `#122` mostra que um `pull_request_target` fora do branch padrão não roda; **não** mostra que ele roda quando está no branch padrão — e, desde 02/12/2026, a policy default bloqueia o evento em repo público salvo policy explícita. A parte "roda no branch padrão" fica **não comprovada ao vivo** até existir a policy + um PR real na `main`.
 
 ## Nenhum código do PR é executado (item 2 do card)
 
@@ -109,7 +109,7 @@ O PR fecha o residual **P2** do parecer `gate2-base-ref`: em `on: pull_request` 
 
 ## Fail-closed — repro própria (item 3 do card)
 
-Harness em repo git local (`prt-harness5`, 1 C commit sintético = árvore do head como `main`, 1 commit forjado como `refs/pull/999/head`), com os **dois `run:` reais** extraídos do `.github/workflows/gate2-review.yml` do head (`yaml` → `step1.sh`/`step2.sh`) e env do workflow (`GATE2_MODE=enforce`, `GATE2_TARGET_REF=origin/main`, `PR_NUMBER=999`, `BASE_REF=main`). Adaptação de harness: `mktemp` em shim que devolve caminho `C:/…` (no CI Linux é `mktemp -d` normal).
+Harness em repo git local (`prt-harness5`, 1 commit sintético = árvore do head como `main`, 1 commit forjado como `refs/pull/999/head`), com os **dois `run:` reais** extraídos do `.github/workflows/gate2-review.yml` do head (`yaml` → `step1.sh`/`step2.sh`) e env do workflow (`GATE2_MODE=enforce`, `GATE2_TARGET_REF=origin/main`, `PR_NUMBER=999`, `BASE_REF=main`). Adaptação de harness: `mktemp` em shim que devolve caminho `C:/…` (no CI Linux é `mktemp -d` normal).
 
 | Cenário | Saída (exit) |
 | :--- | :--- |
@@ -151,7 +151,7 @@ Observação de qualidade: o teste é um invariante de **configuração** (lê o
 | Afirmação | Onde | Verificação | Situação |
 | :--- | :--- | :--- | :--- |
 | definição/checkout vêm do **branch padrão** (não "ref base") | `runbook:64-69`, `gate2-review.yml:15-17`, `CHANGELOG:51` | doc *Securely using `pull_request_target`* + tabela de eventos (GITHUB_SHA/GITHUB_REF = default branch) | OK |
-| `branches: [main]` ⇒ só PR contra a `main` roda | `runbook:147-151`, `gate2-review.yml:24-27` | YAML do head | OK |
+| `branches: [main]` ⇒ só PR contra a `main` roda | `runbook:148-151`, `gate2-review.yml:24-27` | YAML do head | OK |
 | bypass `OrganizationAdmin` `always` documentado e necessário para este PR | `runbook:140-143`, `:152-159` | `gh api repos/estudemarxismo/site/rulesets/30040966` → `bypass: [{actor_type: OrganizationAdmin, bypass_mode: always}]`; `required_status_checks` inclui `GATE 2 — parecer @sec` | OK |
 | fetch anônimo do head funciona porque `site`/`cms`/`schemas` são públicos | `runbook:160-163`, `gate2-review.yml:83-86` | `gh repo view` dos 3 → `isPrivate=false`, default `main`; `git -c credential.helper= ls-remote` de `refs/pull/125/head` → ok sem auth | OK |
 | `cms`/`schemas`: "a correção do **passo** já foi replicada (`cms#234`, `schemas#24`)" | `runbook:164-167` | `gh pr view 234 -R estudemarxismo/cms` → **OPEN** / DIRTY; `gh pr view 24 -R estudemarxismo/schemas` → **OPEN** / BLOCKED | **A2 — impreciso** (são PRs abertos, não mergeados) |
