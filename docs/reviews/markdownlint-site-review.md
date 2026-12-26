@@ -1,12 +1,12 @@
 ---
 feature: markdownlint-site
 issue: "#107"
-pr: "#130"
-range: 5b5ee0bf57859e5612b9453a9391e78a9220a6697055550f1ba61019f819f519..aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b
-head: aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b
-reviewed_at: 2026-12-25T22:40:00-03:00
+pr: "#137"
+range: aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b..3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695
+head: 3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695
+reviewed_at: 2026-12-25T23:50:00-03:00
 verdict: APROVADO
-rounds: 3
+rounds: 4
 risco_efetivo: baixo
 findings:
   bloqueante: 0
@@ -41,65 +41,112 @@ fechados:
   - achado: "S4 [SUGESTÃO] (rodada 1) — decidir pin do CLI (npx -y vs devDependency + --no-install) e registrar na DT-001"
     commit: aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b
     teste: "DT-001 (docs/planning/dividas-tecnicas.md:23) registra manter npx -y markdownlint-cli2@0.24.2 (paridade cms), risco residual e gatilho; cms/package.json:29 ainda é npx -y (gatilho não disparado)"
+  - achado: "S8 [SUGESTÃO] (rodada 2) — lint:md não roda em PR content-only; 30 .md de src/content/glossario no glob (o gate parecia cobrir conteúdo nunca lintado)"
+    commit: 3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695
+    teste: "npm run lint:md => Linting: 40 files · 0 issues (era 70; −30 de src/content/**); src/content/** em ignores (.markdownlint-cli2.jsonc:76); classify-scope.mjs segue content nos 30 .md; controle negativo: .md com defeito em src/content/ ignorado (40 files), em docs/ lintado (41 files · exit 1)"
+  - achado: "S11 [SUGESTÃO] (rodada 3) — PR #130 sem Accuracy Score + evidência de checks incorreta (Semgrep t_XXXXXXXX; 'CI cobre' num head com 0 checks)"
+    commit: "sem commit (edição do corpo do PR #130, card t_93a26fef)"
+    teste: "gh pr view 130 --json body: 'Accuracy Score: 96' presente (grep -ic accuracy = 2); 't_XXXXXXXX' = 0; 'CI cobre' = 0"
 ---
 
-# Review `@sec` — `markdownlint-site` (site) — PR #130 — rodada 3 (S1/S4 do parecer `markdownlint-site`)
+# Review `@sec` — `markdownlint-site` (site) — PR #137 — rodada 4 (S8 do parecer `markdownlint-site`)
 
-- **Card de origem:** `t_a120464a` (rodada 3 do parecer `markdownlint-site` sobre o PR `#130`) · **Issue:** `#107` · **PR:** `estudemarxismo/site#130` (`ci/markdownlint-site-consolidado` ← `ci/lint-md-scope-pin-t_068f0dd6`, empilhado sobre o `#128`)
-- **Spec:** `docs/specs/pipeline-conteudo.md` (§8 — critério `Lint de Markdown`, linha 449) · **DT:** `docs/planning/dividas-tecnicas.md` (DT-001)
-- **Head congelado:** `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` (`ci(lint): lint:md:file (--no-globs) + decisão de pin do CLI (S1/S4 do parecer markdownlint-site)`)
-- **Base congelada / merge-base:** `5b5ee0bf57859e5612b9453a9391e78a9220a6697055550f1ba61019f819f519` (head do PR `#128`, branch `ci/markdownlint-site-consolidado` = base do `#130`; `origin/main` = `d7a5ea9…`, ainda sem o `#128`)
-- **Range congelado:** `5b5ee0bf57859e5612b9453a9391e78a9220a6697055550f1ba61019f819f519..aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` — **1 commit**, **5 arquivos**, +19/−5
-- **Revisor:** @sec (AppSec + QA) · **Rodada:** 3 · **Data:** 25/12/2026
-- **Veredito:** **`APROVADO`** — 0 `[BLOQUEANTE]`, 0 `[ALTO]`, 0 `[MÉDIO]`, 7 `[SUGESTÃO]` abertas (S3, S6, S7, S8, S9 carregadas + S10, S11 novas; **S1 e S4 fechados** neste range). Nada bloqueia o merge.
-- **Estado do PR no veredito (25/12/2026 22:40 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: CLEAN`; `headRefOid=aa46196`; base `ci/markdownlint-site-consolidado`; **`gh pr checks 130` → `no checks reported`** — nenhum workflow dispara em PR com base ≠ `main` (`ci.yml`, `security.yml`, `gate2-review.yml`, `preview.yml`: `pull_request: branches: [main]`); o CI roda quando o `#130` for re-apontado para `main` (o GitHub re-aponta ao apagar a branch base, pós-merge do `#128`).
-- **Por que rodada 3:** o card pedia "rodada 2", mas a card irmã `t_b559ed97` já publicou a rodada 2 (head `5b5ee0bf`, PR `#128`) no PR docs-only `#133` (head `c896499`); a rodada é da feature (`rounds`), não do card — este parecer é a rodada 3 e está empilhado no `#133` (`c896499`).
-- **PRs irmãos no momento do veredito:** `#133` (parecer da rodada 2 do `#128`, head `c896499`, OPEN/CLEAN) · `#128` (consolidado markdownlint, head `5b5ee0bf`, `MERGEABLE/BLOCKED` — GATE 2 falha por ausência do parecer na `main`; o `#133` fecha) · `#132` (DT-001 na convenção do PO, empilhado neste branch, head `2192da5`) · `#126`/`#118`/`#115` superseded.
-- **Este parecer (PR docs-only) é empilhado no `#133`:** carrega o `gate2-base-ref-review.md` e o `markdownlint-site-review.md` da rodada 2 verbatim + a rodada 3 e a linha do índice atualizada; quando o `#133` entrar, o diff deste PR vira só a rodada 3.
+- **Card de origem:** `t_1d9d6bdd` (rodada 4 do parecer `markdownlint-site` sobre o PR `#137`) · **Issue:** `#107` · **PR:** `estudemarxismo/site#137` (`ci/lint-md-scope-pin-t_068f0dd6` ← `ci/lint-md-content-ignore-t_27f2d33e`, empilhado sobre o `#130` ← `#128`)
+- **Spec:** `docs/specs/pipeline-conteudo.md` (§2.4/§3.3 — faixa content-only; §8 — critério `Lint de Markdown`, linha 449) · **DT:** `docs/planning/dividas-tecnicas.md` (DT-001, bullet S8 na linha 24)
+- **Head congelado:** `3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695` (`ci(lint): exclui src/content/** da política de markdownlint (S8, refs #107)`)
+- **Base congelada / merge-base:** `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` (head do PR `#130` na abertura deste card, branch `ci/lint-md-scope-pin-t_068f0dd6`; `origin/main` = `d7a5ea9…`, ainda sem `#128`/`#130`)
+- **Range congelado:** `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b..3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695` — **1 commit**, **2 arquivos**, +13/−2
+- **Revisor:** @sec (AppSec + QA) · **Rodada:** 4 · **Data:** 25/12/2026
+- **Veredito:** **`APROVADO`** — 0 `[BLOQUEANTE]`, 0 `[ALTO]`, 0 `[MÉDIO]`, 7 `[SUGESTÃO]` abertas (S3, S6, S7, S9, S10 carregadas + S12, S13 novas; **S8 fechado** neste range e **S11 fechado** por edição do corpo do PR `#130`). Nada bloqueia o merge.
+- **Estado do PR no veredito (25/12/2026 23:50 UTC-3):** OPEN, `MERGEABLE`, `mergeStateStatus: CLEAN`; `headRefOid=3caf102`; base `ci/lint-md-scope-pin-t_068f0dd6`; **`gh pr checks 137` → `no checks reported`** — base ≠ `main` e todos os workflows disparam só em PR para `main`; o CI roda quando o `#137` for re-apontado para `main` (pós-merge do `#130`).
+- **Base móvel durante a revisão:** a branch base `ci/lint-md-scope-pin-t_068f0dd6` andou de `aa46196` para `67cf310` (S10, card `t_2e683727`, no PR `#130`) às ~23:29 UTC-3, **depois** do congelamento do range. O diff do `#137` não muda (merge-base `3caf102` × `67cf310` = `aa46196`; `gh pr diff 137 --name-only` = os 2 arquivos); `git merge-tree --write-tree 67cf310 3caf102` = árvore limpa `60ef5a5…`, e `lint:md` nessa árvore = **40 files · 0 issues** (medido). O parecer vale para o range congelado `aa46196..3caf102`; o novo head do `#130` (`67cf310`) tem card próprio (`t_2c09e508`, rodada 5 se publicada depois desta).
+- **Por que rodada 4:** a rodada 3 (PR `#130`, head `aa46196`) está no PR docs-only `#135` (head `983bc44`, OPEN/CLEAN); este parecer é a rodada 4 e está empilhado no `#135`.
+- **PRs irmãos no momento do veredito:** `#133` (parecer rodada 2, head `c896499`, OPEN/CLEAN) · `#135` (parecer rodada 3, head `983bc44`, OPEN/CLEAN) · `#128` (consolidado markdownlint, head `5b5ee0bf`, `MERGEABLE/BLOCKED` — GATE 2 aguarda o parecer na `main`) · `#130` (head `67cf310`, `MERGEABLE/CLEAN`) · `#132` (DT-001 na convenção do PO, head `2192da5`) · `#136` (S6/S7, head `aeee466`) · `#139` (PR template com Accuracy Score, head `a960d4c`) · `#126`/`#118`/`#115`/`#120`/`#116` superseded.
+- **Este parecer (PR docs-only) é empilhado no `#135`:** carrega as rodadas 1–3 verbatim + a rodada 4 e a linha do índice atualizada; quando o `#135` entrar, o diff deste PR vira só a rodada 4.
 
-## Resumo executivo (rodada 3)
+## Resumo executivo (rodada 4)
 
-O PR `#130` fecha os dois achados `[SUGESTÃO]` que sobraram da rodada 1 do parecer `markdownlint-site` — **S1** (escopo por arquivo) e **S4** (pin do CLI) — num commit único (`aa46196`, base `5b5ee0bf` = head do `#128`), **5 arquivos, +19/−5**: `package.json` (+1 script `lint:md:file`), `.markdownlint-cli2.jsonc` (só comentários), `docs/specs/pipeline-conteudo.md:449` (critério §8), `docs/planning/dividas-tecnicas.md:22-23,32` (DT-001) e `CHANGELOG.md:46`.
+O PR `#137` fecha o achado **[SUGESTÃO] S8** da rodada 2 — a cobertura do `lint:md` em PR content-only — num commit único (`3caf102`, base `aa46196` = head do `#130`), **2 arquivos, +13/−2**: `.markdownlint-cli2.jsonc` (+11 linhas: `"src/content/**"` em `ignores` no `:76` + 9 linhas de comentário no `:67-75` com o motivo) e `docs/planning/dividas-tecnicas.md` (bullet S8 na DT-001, `:24`, +1 linha; a referência ao parecer na `:33` agora cita S8).
 
-- **S1 resolvido e reproduzido dos dois lados.** `npm run lint:md:file -- CHANGELOG.md docs/planning/dividas-tecnicas.md` → `Linting: 2 files` · `Summary: 0 issues in 0 files` · exit 0 (o card pedia exatamente 2 arquivos); `npm run lint:md:file -- <3 docs alteradas>` → `Linting: 3 files` · 0 issues. O comportamento antigo está reproduzido no head: `npm run lint:md -- docs/specs/pipeline-conteudo.md` → `Linting: 70 files` (o argumento soma-se ao `globs` `**/*.md`), como o PR descreve. Controle negativo em `git archive` descartável: um `.md` com defeito (MD022 + MD018) passado sozinho → `2 issues in 1 file`, exit 1, e só ele; arquivo limpo → 0 issues; arquivo com defeito **não** passado não é lintado.
-- **S4 decidido com risco residual e gatilho acionável.** `docs/planning/dividas-tecnicas.md:23` registra manter `npx -y markdownlint-cli2@0.24.2` (paridade com `estudemarxismo/cms`, sem `devDependency`), o risco residual (resolução/download do registry sem integridade de lockfile) e o gatilho ("se o `cms` migrar para `devDependency` exata + `--no-install`/`npm exec`, espelhar aqui"). O gatilho não está disparado: `estudemarxismo-cms/package.json:29` ainda é `"lint:md": "npx -y markdownlint-cli2@0.24.2"` e o `cms` não tem `markdownlint-cli2` em `devDependencies`. A decisão é defensável no repo: versão exata (0.24.2, estável; `latest` no npm é 0.25.0), mesmo script do irmão, e o `npx` não entra em caminho novo de CI (o gate usa o `lint:md` que já existia).
-- **Escopo cirúrgico.** 5 arquivos, todos em `ci` + `docs`: `package.json` +1 linha de script, `.markdownlint-cli2.jsonc` **só comentários** (nenhuma linha não-comentário no diff; config efetivo idêntico — `npm run lint:md` segue 70 files/0 issues), spec §8 numa linha, DT-001 (+3 linhas) e `CHANGELOG.md` (+1 `Changed`). Nenhum arquivo de produto, `package-lock.json` intacto, nenhuma dependência nova.
-- **Sem `[BLOQUEANTE]`/`[ALTO]`/`[MÉDIO]`.** Duas `[SUGESTÃO]` novas: **S10** — `lint:md:file` é fail-open (sem args ou com path inexistente: `Linting: 0 files`, exit 0; card `t_2e683727`); **S11** — corpo do PR `#130` sem Accuracy Score e com evidência de checks incorreta (Semgrep "não instrumentado (card `t_XXXXXXXX`)", "CI cobre" sem CI no head; card `t_93a26fef`). As pendências carregadas S3, S6, S7, S8 e S9 seguem com card.
-- **CI:** o PR não tem checks no GitHub (`no checks reported`) porque a base é a branch do `#128`, e os workflows só disparam em PR para `main`; rodei a suíte inteira localmente no head (tabela §Checks): tudo verde. Quando o `#128` entrar e o `#130` re-apontar para `main`, o CI roda no mesmo SHA `aa46196`.
+- **S8 resolvido e reproduzido.** `npm run lint:md` no head → `Linting: 40 files` · `Summary: 0 issues in 0 files` · exit 0 (era `70 files` em `aa46196`; 70 − 30 de `src/content/glossario/pt-br/*.md`). Controles negativos em `git archive` descartável: um `.md` com defeito (MD022) em `src/content/glossario/pt-br/` → **ignorado** (`Linting: 40 files` · 0 issues); o mesmo defeito em `docs/` → **lintado** (`Linting: 41 files` · `2 issues in 1 file` · exit 1); `src/content/probe-bad.md` (filho direto) também ignorado; `--no-globs src/content/...` → `Linting: 0 files` (ignorado também quando passado explicitamente).
+- **A faixa content-only não mudou.** `scripts/ci/classify-scope.mjs` (blob `aaae164e…`) é idêntico em `main` (`d7a5ea9`), `5b5ee0bf`, `aa46196` e `3caf102`; o job `quality` do `ci.yml` mantém `if: needs.scope.outputs.full == 'true'` (`ci.yml:293`, blob `2e8d03e0…` idêntico a `aa46196`); `.husky/pre-commit`, `package.json` e `scripts/ci/classify-scope.mjs` sem diff no range. O classificador segue devolvendo `content` para `src/content/glossario/pt-br/acumulacao.md` e para os 30 `.md` de `src/content/**`, e `code` para `.markdownlint-cli2.jsonc` e `docs/planning/dividas-tecnicas.md`.
+- **Nada escondido hoje:** em `aa46196`, os mesmos 30 `.md` de conteúdo passavam com 0 issues (`Linting: 70 files` · 0 issues) — a exclusão não silencia passivo existente.
+- **Escopo cirúrgico.** 2 arquivos, ambos `ci`/`docs`: config de lint (+1 item em `ignores` + comentário) e DT-001 (+1 bullet). Nenhum arquivo de produto, `package-lock.json` intacto, nenhuma dependência nova, `globs`/`config` do `.markdownlint-cli2.jsonc` intocados.
+- **Sem `[BLOQUEANTE]`/`[ALTO]`/`[MÉDIO]`.** Duas `[SUGESTÃO]` novas: **S12** — corpo do PR `#137` sem `Accuracy Score` e com "CI cobre"/"roda no CI" num head com **0 checks** (reincidência de S11/S9; raiz em `t_1bead44b`/PR `#139`); **S13** — `CHANGELOG.md` `[Unreleased] › Added` (`:38`) enumera os `ignores` do site sem `src/content/**` (nem `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md`). **S11 fechado** (corpo do PR `#130` corrigido: Accuracy Score 96 + nota de CI). As pendências S3, S6, S7, S9 e S10 seguem com card.
+- **CI:** o PR não tem checks no GitHub (`no checks reported`) porque a base é a branch do `#130` e os workflows só disparam em PR para `main`; rodei a suíte inteira localmente no head (tabela §Checks): tudo verde.
 
-**Por que `APROVADO`:** zero achado bloqueante/alto/médio; nenhum segredo; nenhuma mudança de runtime, permissão, dependência ou contrato; S1 e S4 fechados com evidência reproduzida; todos os checks determinísticos verdes no head (execução local — CI indisponível porque a base do PR não é `main`).
+**Por que `APROVADO`:** zero achado bloqueante/alto/médio; nenhum segredo; nenhuma mudança de runtime, permissão, dependência ou contrato; S8 fechado com evidência reproduzida dos dois lados (positivo e controle negativo); faixa content-only intacta (classificador e `if:` do `quality` byte-idênticos); todos os checks determinísticos verdes no head (execução local — CI indisponível porque a base do PR não é `main`).
 
-## Escopo do diff (rodada 3 — 1 commit, 5 arquivos, +19/−5)
+## Escopo do diff (rodada 4 — 1 commit, 2 arquivos, +13/−2)
 
 | Arquivo | Δ | O que muda | Verificado |
 | :--- | :--- | :--- | :--- |
-| `package.json` | +1 | script `lint:md:file` = `npx -y markdownlint-cli2@0.24.2 --no-globs` (`:18`) | JSON válido; `npm run lint:md:file -- <2 arquivos>` → `Linting: 2 files` |
-| `.markdownlint-cli2.jsonc` | +13/−4 | **só comentários** (`//`): escopo (args somam aos `globs`), `lint:md:file`/`--no-globs`, nota do pin (DT-001, S1/S4) | diff sem linha não-comentário; `npm run lint:md` = 70 files · 0 issues |
-| `docs/specs/pipeline-conteudo.md` | +1/−1 | §8 linha 449: como medir só as docs tocadas (`lint:md:file`) + aviso de que `lint:md -- <arquivo>` não restringe | diff de 1 linha (só a 449); resto da spec intacto |
-| `docs/planning/dividas-tecnicas.md` | +3 | DT-001: bullets S1 (`:22`) e S4 (`:23`) + referência ao parecer (`:32`) | linhas 22, 23 e 32; nenhuma outra linha da DT mudou |
-| `CHANGELOG.md` | +1 | `[Unreleased]` → `Changed`: escopo por arquivo + decisão de pin (`:46`) | linha 46, sob `### Changed` |
+| `.markdownlint-cli2.jsonc` | +11/−1 | `"src/content/**"` em `ignores` (`:76`) + 9 linhas de comentário (`:67-75`) com o motivo (CMS, faixa content-only §2.4/§3.3, S8) | `npm run lint:md` = 40 files · 0 issues; `config` e `globs` sem diff; nenhuma outra linha de política mudou |
+| `docs/planning/dividas-tecnicas.md` | +2/−1 | DT-001: bullet S8 (`:24`) com a decisão, o motivo e o gatilho de revisão; referência ao parecer (`:33`) agora cita S8 | linhas 24 e 33; nenhuma outra linha da DT mudou |
 
-**Escopo cirúrgico:** 5 arquivos = exatamente o que o card `t_068f0dd6` pede ("sem mudança de código fora de `package.json`/docs do cache de lint"); nada removido além das 4 linhas de comentário do config e da linha 449 da spec (substituídas); nenhum arquivo de produto (`src/**`, `public/**`); `package-lock.json` sem diff. **Issue** `#107` no commit (`refs #107` no corpo do commit) e no corpo do PR (`Refs #107`).
+**Escopo cirúrgico:** 2 arquivos = exatamente o que o card `t_27f2d33e` pede; nada removido além da vírgula final da linha do `RELATORIO` (virou separador do item novo) e da linha 33 (substituída). Nenhum arquivo de produto (`src/**`, `public/**`); `package-lock.json` sem diff; `classify-scope.mjs`/`ci.yml`/`.husky/pre-commit` sem diff. **Issue** `#107` no commit (`refs #107`) e no corpo do PR (`refs #107`).
 
-## Contrato × card (rodada 3)
+## Contrato × card (rodada 4)
 
-| Origem | O que pedia | Verificado no head `aa46196` | Situação |
+| Origem | O que pedia | Verificado no head `3caf102` | Situação |
 | :--- | :--- | :--- | :--- |
-| **S1** (rodada 1, `t_068f0dd6`) | forma documentada/suportada de lintar só as docs tocadas; critério §8 reproduzível em 1 comando | `npm run lint:md:file -- <2 arquivos>` → `Linting: 2 files` · 0 issues; `lint:md:file -- <3 docs>` → 3 files; `lint:md -- <arquivo>` → 70 files (globs); comentário do config + spec §8 atualizados | **OK** |
-| **S1** — opção do card | (1) documentar `--no-globs` **ou** (2) segundo script `lint:md:file` | fez as duas: script novo (`package.json:18`) + nota no `.markdownlint-cli2.jsonc:7-19` | **OK** |
-| **S4** (rodada 1, `t_068f0dd6`) | avaliar `devDependency` exata + `--no-install`; se manter `npx -y` por paridade com o `cms`, registrar a decisão na DT-001 | `docs/planning/dividas-tecnicas.md:23`: manter `npx -y markdownlint-cli2@0.24.2` por paridade, com risco residual e gatilho | **OK** — ver observações |
-| **Escopo do card** | sem mudança de código fora de `package.json`/docs do cache de lint | 5 arquivos: `package.json`, `.markdownlint-cli2.jsonc`, `docs/planning/dividas-tecnicas.md`, `docs/specs/pipeline-conteudo.md`, `CHANGELOG.md` | **OK** |
-| **CHANGELOG** | entrada em `[Unreleased]` | `CHANGELOG.md:46` sob `### Changed` (+1/−0) | **OK** |
-| **Issue** | referenciada no commit | corpo do commit: `refs #107`; corpo do PR: `Refs #107` | **OK** |
-| **Handoff** (regra do PO) | roteiro de validação + Accuracy Score 0–100 | evidência de checks presente, mas **sem Accuracy Score** e com 2 linhas incorretas na tabela (Semgrep `N/A — não instrumentado (t_XXXXXXXX)`, "CI cobre" num head com 0 checks) | **RESSALVA** — S11 |
+| **S8** (rodada 2, `t_27f2d33e`) | decidir a cobertura do `lint:md` em PR content-only (rodar no `content`, ignorar `src/content/**` ou aceitar) | opção 2: `src/content/**` em `ignores`; `lint:md` = 40 files · 0 issues; controles negativos (conteúdo ignorado, docs lintado) | **OK** |
+| **Card** — `.markdownlint-cli2.jsonc` | `"src/content/**"` em `ignores` + comentário com o motivo; nenhuma outra mudança de política | `:67-76`; `config`/`globs` idênticos a `aa46196` | **OK** |
+| **Card** — DT-001 | bullet S8 com a decisão e o gatilho de revisão | `docs/planning/dividas-tecnicas.md:24` (decisão, motivo, "Não se alterou o classificador nem o `if:`", gatilho) | **OK** |
+| **Card** — faixa content-only intacta | `classify-scope.mjs` e `if: needs.scope.outputs.full == 'true'` inalterados no range | blobs idênticos (`aaae164e…`; `ci.yml` `2e8d03e0…`); diff do range = 2 arquivos | **OK** |
+| **Card** — `lint:md` = 0 issues / 40 files | `Linting: 40 files` · 0 issues | exit 0 · **40 files · 0 issues** | **OK** |
+| **Card** — classificador segue `content` | `src/content/glossario/pt-br/*.md` ⇒ `content` | 1 arquivo ⇒ `content`; os 30 ⇒ `content`; `.markdownlint-cli2.jsonc` e `docs/planning/dividas-tecnicas.md` ⇒ `code` | **OK** |
+| **Card** — checks determinísticos colados | comando · versão · exit code · SHA | tabela §Checks (execução local; CI do PR = `no checks reported` por ser empilhado) | **OK** — ver S12 |
+| **Issue** | referenciada no commit | corpo do commit: `refs #107`; corpo do PR: `refs #107` | **OK** |
+| **CHANGELOG** | entrada em `[Unreleased]` | mudança `ci`/`docs` — entrada **opcional** (CONTRIBUTING §3); o PR declara `N/A`; a linha `Added` (`:38`) fica incompleta (S13) | **RESSALVA** — S13 |
+| **Handoff** (regra do PO) | roteiro de validação + Accuracy Score 0–100 | tabela de checks presente (com "CI cobre" incorreto); **sem Accuracy Score** | **RESSALVA** — S12 |
 
-## Por que a base é `5b5ee0bf` e não `main`
+## Por que a base é `aa46196` e não `main`
 
-- O `#130` é **stacked** sobre o `#128` (`ci/markdownlint-site-consolidado`, head `5b5ee0bf`): em 25/12 22:40 UTC-3, `origin/main` = `d7a5ea9` (ainda sem `.markdownlint-cli2.jsonc`/`lint:md`). O range congelado é o do PR (`5b5ee0bf..aa46196`), 1 commit, 5 arquivos — o mesmo que o card fixou.
-- `git merge-base --is-ancestor 5b5ee0bf aa46196` = verdadeiro (histórico linear). `git diff 5b5ee0bf..aa46196 --check` = limpo.
-- Quando o `#128` entrar (squash na `main`), o GitHub re-aponta o `#130` para `main` (a branch base é apagada); o diff continua o mesmo (árvore idêntica à do `5b5ee0bf`) e CI/GATE 2 passam a rodar. O parecer desta rodada (`pr: "#130"`, `head: aa46196`) é o que fecha o GATE 2 nesse momento.
+- O `#137` é **stacked** sobre o `#130` (`ci/lint-md-scope-pin-t_068f0dd6`): em 25/12 23:50 UTC-3, `origin/main` = `d7a5ea9` (ainda sem `.markdownlint-cli2.jsonc`/`lint:md`). O range congelado é o do PR (`aa46196..3caf102`), 1 commit, 2 arquivos — o mesmo que o card fixou.
+- `git merge-base --is-ancestor aa46196 3caf102` = verdadeiro (histórico linear). `git diff aa46196..3caf102 --check` = limpo.
+- **A branch base andou durante a revisão:** `ci/lint-md-scope-pin-t_068f0dd6` passou de `aa46196` para `67cf310` (S10, PR `#130`, card `t_2e683727`). O merge-base `3caf102` × `67cf310` continua `aa46196`; `git merge-tree --write-tree 67cf310 3caf102` = árvore limpa `60ef5a5…` (as duas mudanças no `.markdownlint-cli2.jsonc` estão em blocos diferentes: comentários no topo × `ignores` no fim); `lint:md` na árvore mesclada = **40 files · 0 issues**.
+- Quando o `#128` e o `#130` entrarem, o GitHub re-aponta o `#137` para `main` (a branch base é apagada); o diff continua o mesmo (as duas mudanças do `#137` são as únicas não presentes em `67cf310`).
 
-## Checks determinísticos (rodada 3 — head `aa46196`)
+## Checks determinísticos (rodada 4 — head `3caf102`)
+
+Ambiente: host do revisor (Windows 11, Git Bash), `git 2.56.1.windows.1`, `node v26.15.1`, `npm 11.6.2`; worktree `wt-head` no head `3caf102` (`node_modules` = junction do repo principal — `package.json`/`package-lock.json` idênticos à base `aa46196`); `git archive 3caf102` limpo para os controles negativos e para o Trivy (sem `node_modules`, como o CI); `git archive aa46196` para o estado anterior. Scanners: Semgrep 1.190.0, Gitleaks 8.30.1, Trivy 0.77.0 (DB `UpdatedAt 2026-12-25 19:14:42 UTC`; binário oficial com `sha256` conferido na rodada 2: `a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb`).
+
+| Check | Comando · versão | Saída (exit · contagem) | SHA |
+| :--- | :--- | :--- | :--- |
+| Lint de Markdown (árvore, head) | `npm run lint:md` → `npx -y markdownlint-cli2@0.24.2` (markdownlint 0.42.2) | exit 0 · **40 files · 0 issues** | `3caf102` |
+| Lint de Markdown (árvore, base) | `npx -y markdownlint-cli2@0.24.2` em `git archive aa46196` | exit 0 · **70 files · 0 issues** (os 30 de `src/content/**` eram lintados e passavam) | `aa46196` |
+| S8 — controle negativo (defeito em `src/content/`) | `.md` com MD022 em `src/content/glossario/pt-br/probe-bad.md` → `npx -y markdownlint-cli2@0.24.2` | exit 0 · **40 files · 0 issues** — ignorado | `3caf102` |
+| S8 — controle negativo (filho direto) | `.md` com MD022 em `src/content/probe-bad.md` → `npx -y markdownlint-cli2@0.24.2` | exit 0 · **40 files · 0 issues** — ignorado | `3caf102` |
+| S8 — controle positivo (defeito em `docs/`) | `.md` com MD022 em `docs/probe-bad.md` → `npx -y markdownlint-cli2@0.24.2` | **exit 1** · **41 files · 2 issues em 1 arquivo** — lintado | `3caf102` |
+| S8 — `--no-globs` em arquivo de conteúdo | `npx -y markdownlint-cli2@0.24.2 --no-globs src/content/glossario/pt-br/acumulacao.md` | exit 0 · **`Linting: 0 files`** (ignorado mesmo explícito) | `3caf102` |
+| S8 — `--no-globs` em doc | `npx -y markdownlint-cli2@0.24.2 --no-globs docs/planning/dividas-tecnicas.md` | exit 0 · **`Linting: 1 file`** · 0 issues | `3caf102` |
+| Classificador — content | `printf 'src/content/glossario/pt-br/acumulacao.md'` → `node scripts/ci/classify-scope.mjs` | `content` | `3caf102` |
+| Classificador — 30 `.md` de conteúdo | `git ls-tree -r --name-only 3caf102` filtrado por `^src/content/.*\.md$` (30) → `node scripts/ci/classify-scope.mjs` | `content` | `3caf102` |
+| Classificador — config e DT | `.markdownlint-cli2.jsonc` e `docs/planning/dividas-tecnicas.md` → `node scripts/ci/classify-scope.mjs` | `code` / `code` | `3caf102` |
+| Faixa content-only — classificador | `git rev-parse <ref>:scripts/ci/classify-scope.mjs` em `d7a5ea9`, `5b5ee0bf`, `aa46196`, `3caf102` | blob `aaae164e760166b49fe63afab395e739668f2d098f507cb77d23aca77f24c550` nos 4 — idêntico | `3caf102` |
+| Faixa content-only — `if:` do `quality` | `git show 3caf102:.github/workflows/ci.yml` · blob em `aa46196` × `3caf102` | `ci.yml:293` `if: needs.scope.outputs.full == 'true'`; blob `2e8d03e0…` idêntico a `aa46196` | `3caf102` |
+| Faixa content-only — hook e script | `git diff aa46196..3caf102 --stat -- .husky/pre-commit package.json scripts/ci/classify-scope.mjs .github/workflows/ci.yml` | vazio | `3caf102` |
+| `.markdownlint-cli2.jsonc` — só ignores/comentário | `git diff aa46196..3caf102 -- .markdownlint-cli2.jsonc` | +11/−1: `"src/content/**"` em `ignores` + 9 linhas `//`; `config`/`globs` sem diff | `3caf102` |
+| Whitespace | `git diff aa46196..3caf102 --check` | exit 0 · sem achados | `3caf102` |
+| Base móvel — merge com `67cf310` | `git merge-tree --write-tree 67cf310 3caf102` · `lint:md` na árvore `60ef5a5…` | árvore limpa · **40 files · 0 issues** | `67cf310` × `3caf102` |
+| Lint (ESLint) | `npm run lint` · eslint 10.16.0 | exit 0 · **0 erros** | `3caf102` |
+| Check | `npx astro check` · astro 7.4.14 + @astrojs/check 0.9.12 + TS 6.0.3 | exit 0 · **184 arquivos: 0 errors / 0 warnings / 0 hints** | `3caf102` |
+| Testes | `VITEST_MAX_WORKERS=4 npm test` · vitest 5.1.2 | exit 0 · **47 arquivos · 362 passed · 2 skipped (364)** | `3caf102` |
+| `npm audit` | `npm audit --audit-level=high` | exit 0 · **0 vulnerabilidades** | `3caf102` |
+| Semgrep | `semgrep scan --metrics=off --config p/default --config p/secrets --config p/owasp-top-ten --config p/javascript --baseline-commit aa46196 .` · **1.190.0** | exit 0 · **50 regras em 2 arquivos (diff-aware) · 0 findings** | `3caf102` (base `aa46196`) |
+| Trivy | `trivy fs --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --exit-code 1 --format json --output … .` · **0.77.0** (em `git archive 3caf102`, sem `node_modules`) | exit 0 · **1 target** (`package-lock.json`, lang-pkgs npm) · **0 vulns / 0 secrets / 0 misconfig** | `3caf102` |
+| Gitleaks | `gitleaks detect --config .gitleaks.toml --redact --no-banner --log-opts=aa46196..3caf102` · **8.30.1** | exit 0 · **1 commit · ~2,24 KB · no leaks found** | `3caf102` |
+| Gitleaks (cumulativo da stack) | `gitleaks detect … --log-opts=d7a5ea9..3caf102` · 8.30.1 | exit 0 · **3 commits · ~16,15 KB · no leaks found** | `3caf102` |
+| CI (`gh pr checks 137`) | — | **`no checks reported`** — base `ci/lint-md-scope-pin-t_068f0dd6` ≠ `main`; workflows disparam só em PR para `main` | `3caf102` |
+| A11y/E2E | `npm run test:e2e` | N/A local — diff não toca UI/rota (config de lint + DT); CI do `#128`/`#130` cobre a árvore | `3caf102` |
+| Lighthouse | Lighthouse CI (mobile) | N/A local — diff não toca página; CI do `#128` PASS | `3caf102` |
+| `lint:md` do próprio parecer | `npx -y markdownlint-cli2@0.24.2 --no-globs docs/reviews/markdownlint-site-review.md docs/reviews/README.md` (config do head `3caf102` como untracked) | exit 0 · **`Linting: 2 files`** · 0 issues | commit do parecer |
+| Gate parser (dry-run) | `node scripts/check-gate2-review.mjs --repo estudemarxismo/site --pr 137 --base aa46196 --head 3caf102 --author opedropontes --mode report --target HEAD` (no commit do parecer) | `✅ Parecer APROVADO localizado — docs/reviews/markdownlint-site-review.md (head 3caf1027230 = head do PR)` | commit do parecer |
+
+> **Nota do Trivy (transparência):** como nas rodadas anteriores, o Trivy rodou em `git archive 3caf102` limpo (sem `node_modules`), igual ao CI: exit 0, 1 target, 0 findings.
+
+### Rodada 3 — checks (head `aa46196`, histórico)
 
 Ambiente: host do revisor (Windows 11, Git Bash), `git 2.56.1.windows.1`, `node v26.15.1`, `npm 11.6.2`; worktree `wt-head` no head `aa46196` (`node_modules` do repo principal — `package.json`/`package-lock.json` idênticos à base `5b5ee0bf`); `git archive aa46196` limpo para os controles negativos e para o Trivy (sem `node_modules`, como o CI). Scanners: Semgrep 1.190.0, Gitleaks 8.30.1, Trivy 0.77.0 (DB `UpdatedAt 2026-12-25 19:14:42 UTC`; binário oficial com `sha256` conferido na rodada 2: `a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb`).
 
@@ -196,6 +243,29 @@ Semgrep 1.190.0.
 | Log do job `Qualidade & Segurança` | `gh run view --job 160340649596 --log` (run `51862521903`) | `npm ci` 0 vulns · `check-shared-pin` ok · `npm audit` 0 · `lint` · `astro check` 181/0/0/0 · `npm test` 44/325/2 skipped | `bcad9a0` |
 
 ## Rodadas
+
+### Rodada 4 — 2026-12-25 — `APROVADO` · 0 `[BLOQUEANTE]` · 0 `[ALTO]` · 0 `[MÉDIO]` · 2 novas `[SUGESTÃO]` (S12–S13) · S8 fechado
+
+| # | Severidade | Local (`Arquivo:linha`) | Achado | Evidência | Card |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| S8 | `[SUGESTÃO]` — **fechado** | `.markdownlint-cli2.jsonc:67-76` · `docs/planning/dividas-tecnicas.md:24` | Antes: o glob `**/*.md` incluía os 30 `.md` de `src/content/glossario/pt-br/` (classificados `content`); o `quality` (só `if: full`) os lintava num PR de código e o gate parecia cobrir conteúdo nunca lintado em content-only. Depois: `src/content/**` em `ignores` — conteúdo editorial do CMS fora da política de Markdown, com o motivo em comentário e o gatilho de revisão na DT-001 | `lint:md` = 40 files · 0 issues (era 70); `.md` com defeito em `src/content/` ignorado (40 files), em `docs/` lintado (41 files · exit 1); classificador segue `content`; `classify-scope.mjs` e `if:` do `quality` byte-idênticos | fechado em `3caf102` |
+| S11 | `[SUGESTÃO]` — **fechado** | PR `#130` (corpo) | Antes: corpo sem Accuracy Score e com `Semgrep — N/A — não instrumentado (t_XXXXXXXX)` e "(CI cobre)" num head com 0 checks. Depois: `Accuracy Score: 96` + tabela corrigida (nota explícita de que o CI só roda após o retarget) | `gh pr view 130 --json body`: `grep -ic accuracy` = 2; `t_XXXXXXXX` = 0; "CI cobre" = 0 | fechado em `t_93a26fef` (corpo do PR `#130`) |
+| S12 | `[SUGESTÃO]` | PR `#137` (corpo) · handoff `t_27f2d33e` | Corpo do PR **sem `Accuracy Score 0–100`** e tabela de checks com 7 linhas "N/A — não instrumentado neste run … CI cobre" / "N/A — roda no CI" para testes, lint, check, build, Semgrep, Trivy e Gitleaks — mas `gh pr checks 137` → **`no checks reported`** (base ≠ `main`). Reincidência do S11 (PR `#130`) e do S9 (PR `#128`); a causa-raiz do score (template sem o campo) está em `t_1bead44b` / PR `#139` | `gh pr view 137 --json body`: `grep -ic accuracy` = 0; "CI cobre" = 1; `gh pr checks 137` = `no checks reported` | card `t_09c35d46` |
+| S13 | `[SUGESTÃO]` | `CHANGELOG.md:38` | A entrada `[Unreleased] › Added` (do `#116`) enumera os `ignores` do `site` como `node_modules`, `dist`, `.astro`, `test-results`, `playwright-report`, `coverage`, `AGENTS.md` — sem `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` (desde o `#128`) e agora sem `src/content/**`. Mudança `ci` ⇒ entrada é opcional (CONTRIBUTING §3), mas o texto de `[Unreleased]` fica incompleto | `CHANGELOG.md:38`; diff do range não toca o CHANGELOG; o PR `#136` reescreve a mesma linha (S7) e também não acrescenta os dois ignores | card `t_81e68624` |
+
+**Pendências carregadas (não fechadas neste range):** S3 (`t_7fe2070e` — correção no PR `#132`, head `2192da5`); S6 e S7 (`t_fd6428d6` — correção no PR `#136`, head `aeee466`); S9 (`t_0617e5b9` — comentário com o score no PR `#128`; o corpo do `#128` segue sem o campo); S10 (`t_2e683727` — correção já empurrada em `67cf310`, novo head do PR `#130`, fora deste range; card de parecer `t_2c09e508`). **Fechados nesta rodada:** S8 (commit `3caf102`) e S11 (corpo do PR `#130`). **Fechados anteriormente:** S1, S4 (`aa46196`), S2, S5, A6, A7 e o gate da DT-001.
+
+#### Observações (rodada 4 — não são achados)
+
+- **O `#137` não tem CI no GitHub** (`no checks reported`) por ser empilhado (base ≠ `main`); o CI roda no retarget para `main`. Registrado no estado do PR e coberto por execução local do revisor.
+- **Base móvel:** `ci/lint-md-scope-pin-t_068f0dd6` andou para `67cf310` (S10) durante a revisão; o range congelado é o do PR (`aa46196..3caf102`); `merge-tree` limpo e `lint:md` na árvore mesclada = 40 files · 0 issues.
+- **`--no-globs` em caminho de conteúdo** agora devolve `Linting: 0 files` · exit 0 (o `ignores` vale também para `lint:md:file`): é o fail-open residual já coberto pelo S10 (card `t_2e683727`, correção em `67cf310` — o guard `scripts/lint-md-file.mjs` passa a falhar em `0 files`).
+- **A spec §8 (`:449`) não mudou** — o critério fala em "docs tocadas"; o conteúdo (`src/content/**`) não é "doc" e não é lintado por desenho (faixa content-only valida por Astro Check + build, §2.4/§3.3). Sem contradição.
+- **`docs/specs/pipeline-conteudo.md` §8 "Sem regex duplicada"** (`grep -R "src/content/" .github scripts | grep -v scripts/ci/classify-scope.mjs` vazio) não é afetado: o `src/content/**` novo está no `.markdownlint-cli2.jsonc`, fora de `.github/` e `scripts/`.
+- **O comentário do config cita "S8 do parecer `markdownlint-site-review.md` (rodada 2)"** — correto: o S8 nasceu na rodada 2.
+- **`docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` segue em `ignores`** (linha 66) e agora tem companhia de `src/content/**` (linha 76); a vírgula final da linha 66 virou separador — nenhuma outra linha de `ignores` mudou.
+
+> **Rodada 3 (histórico) — head `aa46196` (PR `#130`):** conteúdo da rodada 3 preservado verbatim abaixo (veredito `APROVADO`, 2 novas `[SUGESTÃO]` — S10/S11; S1 e S4 fechados; parecer original no PR docs-only `#135`).
 
 ### Rodada 3 — 2026-12-25 — `APROVADO` · 0 `[BLOQUEANTE]` · 0 `[ALTO]` · 0 `[MÉDIO]` · 2 novas `[SUGESTÃO]` (S10–S11) · S1 e S4 fechados
 
@@ -312,46 +382,51 @@ README.md:83                                     MD040/fenced-code-language
 | DT-001 (rodada 1, gate diferido) — instrumentar `npm run lint:md` no job `quality` do `ci.yml` e no `.husky/pre-commit` | `5b5ee0bf57859e5612b9453a9391e78a9220a6697055550f1ba61019f819f519` | `ci.yml:371-372` + `.husky/pre-commit:27`; CI run `51870453077` job `160366213923`: `Linting: 70 files` · `Summary: 0 issues in 0 files` |
 | S1 `[SUGESTÃO]` (rodada 1) — `npm run lint:md <arquivo>` não restringe o escopo (args somam ao `globs`) | `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` | `npm run lint:md:file -- CHANGELOG.md docs/planning/dividas-tecnicas.md` → `Linting: 2 files` · 0 issues; `lint:md -- docs/specs/pipeline-conteudo.md` → `Linting: 70 files` (globs somam); controle negativo em `git archive`: `--no-globs` de 1 arquivo com defeito → 2 issues em 1 arquivo |
 | S4 `[SUGESTÃO]` (rodada 1) — decidir pin do CLI (`npx -y` vs `devDependency` + `--no-install`) e registrar na DT-001 | `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` | DT-001 (`docs/planning/dividas-tecnicas.md:23`) registra manter `npx -y markdownlint-cli2@0.24.2` (paridade `cms`), risco residual e gatilho; `cms/package.json:29` ainda é `npx -y` (gatilho não disparado) |
+| S8 `[SUGESTÃO]` (rodada 2) — `lint:md` não roda em PR content-only; 30 `.md` de `src/content/glossario` no glob | `3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695` | `npm run lint:md` → `Linting: 40 files` · 0 issues (era 70); `src/content/**` em `ignores` (`.markdownlint-cli2.jsonc:76`); classificador segue `content` nos 30 `.md`; controle negativo: defeito em `src/content/` ignorado (40 files), em `docs/` lintado (41 files · exit 1) |
+| S11 `[SUGESTÃO]` (rodada 3) — PR `#130` sem Accuracy Score + evidência de checks incorreta | sem commit (edição do corpo do PR `#130`, card `t_93a26fef`) | `gh pr view 130 --json body`: `Accuracy Score: 96` (`grep -ic accuracy` = 2); `t_XXXXXXXX` = 0; "CI cobre" = 0 |
 
-> Fecha a rodada com **S1 e S4 fechados** (commit `aa46196`), as 5 pendências carregadas (S3, S6–S9) e 2 novas (S10, S11) — todas `[SUGESTÃO]` com card. O parecer segue `APROVADO`.
+> Fecha a rodada com **S8 fechado** (commit `3caf102`) e **S11 fechado** (corpo do PR `#130`), as pendências carregadas (S3, S6, S7, S9, S10) e 2 novas (S12, S13) — todas `[SUGESTÃO]` com card. O parecer segue `APROVADO`.
 
 ## Pendências
 
 | # | Severidade | Descrição | Card | Dono |
 | :--- | :--- | :--- | :--- | :--- |
 | S3 | `[SUGESTÃO]` | (rodada 1) DT-001 fora da convenção do PO (módulo, status `aberta`/`em_pagamento`/`quitada`, gatilho objetivo) — fix no PR `#132` (head `2192da5`), empilhado no `#130` | `t_7fe2070e` | `@documentador` |
-| S6 | `[SUGESTÃO]` | DT-001 cita o `#120` (será superseded) como PR do gate — apontar `#128` | `t_fd6428d6` | `@documentador` |
-| S7 | `[SUGESTÃO]` | `CHANGELOG.md` `Added` (`:38`, do `#116`) fala do gate/passivo como pendentes; harmonizar com a `Changed` | `t_fd6428d6` | `@documentador` |
-| S8 | `[SUGESTÃO]` | `lint:md` não roda em PR content-only (`quality` é `if: full`); 30 `.md` de `src/content/glossario` no glob — decidir (rodar no `content`, ignorar `src/content/**` ou aceitar) | `t_27f2d33e` | `@infra` |
-| S9 | `[SUGESTÃO]` | PR `#128` sem `Accuracy Score 0–100` (reincidência do S2; contrato de handoff) | `t_0617e5b9` | `@infra` |
-| S10 | `[SUGESTÃO]` | `lint:md:file` é fail-open: sem args ou com path inexistente → `Linting: 0 files`, exit 0 (guard no script ou aviso no config/spec §8) | `t_2e683727` | `@infra` |
-| S11 | `[SUGESTÃO]` | PR `#130` sem `Accuracy Score 0–100` + evidência de checks incorreta (Semgrep `N/A — não instrumentado (t_XXXXXXXX)`; "(CI cobre)" num head com 0 checks) | `t_93a26fef` | `@infra` |
+| S6 | `[SUGESTÃO]` | DT-001 cita o `#120` (será superseded) como PR do gate — apontar `#128` (fix no PR `#136`, head `aeee466`) | `t_fd6428d6` | `@documentador` |
+| S7 | `[SUGESTÃO]` | `CHANGELOG.md` `Added` (`:38`, do `#116`) fala do gate/passivo como pendentes; harmonizar com a `Changed` (fix no PR `#136`, head `aeee466`) | `t_fd6428d6` | `@documentador` |
+| S9 | `[SUGESTÃO]` | PR `#128` sem `Accuracy Score 0–100` no corpo (reincidência do S2; contrato de handoff) — comentário com o score retroativo feito no card; o corpo segue sem o campo | `t_0617e5b9` | `@infra` |
+| S10 | `[SUGESTÃO]` | `lint:md:file` é fail-open: sem args ou com path inexistente → `Linting: 0 files`, exit 0 — correção já empurrada em `67cf310` (novo head do PR `#130`), fora deste range | `t_2e683727` | `@infra` |
+| S12 | `[SUGESTÃO]` | PR `#137` (corpo) sem `Accuracy Score 0–100` + evidência de checks "CI cobre"/"roda no CI" num head com `no checks reported` (reincidência S9/S11; raiz em `t_1bead44b`/PR `#139`) | `t_09c35d46` | `@infra` |
+| S13 | `[SUGESTÃO]` | `CHANGELOG.md:38` (`Added`) enumera os `ignores` do `site` sem `src/content/**` nem `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` | `t_81e68624` | `@documentador` |
 
 ## LGPD
 
 | # | Item | Resultado | Evidência / motivo do N/A |
 | :--- | :--- | :--- | :--- |
-| 1 | Base legal e finalidade | `N/A` | Sem tratamento novo de dado pessoal: o diff é 1 script, comentários de config e docs (critério §8, DT-001, CHANGELOG). |
+| 1 | Base legal e finalidade | `N/A` | Sem tratamento novo de dado pessoal: o diff é 1 item em `ignores` + comentário no config de lint e 1 bullet da DT-001. |
 | 2 | Minimização | `N/A` | Nenhum dado novo coletado ou armazenado. |
-| 3 | PII em logs/URLs/analytics | `OK` | Nenhum log, URL ou beacon novo; o CLI de lint só lê arquivos `.md` do repo; o passo do CI imprime só contagem de arquivos/issues (`70 files`, `0 issues`); portal segue sem cookie/analytics de terceiros (inalterado). |
+| 3 | PII em logs/URLs/analytics | `OK` | Nenhum log, URL ou beacon novo; o CLI de lint só lê arquivos `.md` do repo e imprime contagem (`40 files`, `0 issues`); os 30 `.md` de `src/content/**` deixam de ser lidos pelo lint (menos exposição, não mais); portal segue sem cookie/analytics de terceiros (inalterado). |
 | 4 | Dado de menor | `N/A` | `sem coleta de dado de menor no portal` — inalterado. |
 | 5 | Retenção e descarte | `N/A` | Nenhum armazenamento novo (nenhum artefato ou cache publicado). |
 | 6 | Direitos do titular | `N/A` | Nenhum dado pessoal novo; direitos inalterados. |
-| 7 | Fixtures e ambientes não-produção | `OK` | Nenhum dado real no diff; experimentos do revisor só com o conteúdo do próprio repo (`git archive` descartável em scratch; probes sintéticos `probe-bad.md`/`probe-good.md`); nenhuma fixture com dado pessoal. |
+| 7 | Fixtures e ambientes não-produção | `OK` | Nenhum dado real no diff; experimentos do revisor só com o conteúdo do próprio repo (`git archive` descartável em scratch; probes sintéticos `probe-bad.md`); nenhuma fixture com dado pessoal; nenhum arquivo de `src/content/**` foi alterado. |
 
 ## STRIDE
 
 `N/A — risco baixo (triagem sem SIM)`: o PR marca **Não** nas cinco perguntas da triagem (auth,
 PII/menor, contrato cross-repo, dinheiro, migração destrutiva) ⇒ `risco_provisorio: baixo` /
-`risco_efetivo: baixo`. Superfície: 1 script local (`lint:md:file`) + comentários do config de lint +
-docs; nenhum runtime, permissão, segredo, dependência ou contrato alterado; o gate (`quality`/husky,
-que chama `lint:md`) e a faixa content-only não mudam.
+`risco_efetivo: baixo`. Superfície: 1 padrão em `ignores` do config de lint + 1 bullet da DT-001;
+nenhum runtime, permissão, segredo, dependência ou contrato alterado; o gate (`quality`/husky, que
+chama `lint:md`) e a faixa content-only não mudam (classificador e `if:` byte-idênticos). A decisão
+**reduz** o escopo do lint (conteúdo do CMS sai da política) — não cria superfície nova: PRs
+content-only já não rodavam lint.
 
 ## Referências
 
-- Spec `docs/specs/pipeline-conteudo.md` (§8, linha 449) · pareceres de origem `docs/reviews/pipeline-conteudo-review.md` (A6/A7) e `docs/reviews/markdownlint-site-review.md` (rodadas 1–2)
-- `docs/planning/dividas-tecnicas.md` (DT-001) · `docs/reviews/README.md` · `docs/reviews/TEMPLATE.md`
-- PR `estudemarxismo/site#130` (head `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b`; base `5b5ee0bf57859e5612b9453a9391e78a9220a6697055550f1ba61019f819f519` = `#128`)
-- PR `estudemarxismo/site#128` (consolida `#116` = `bcad9a0b`, `#120` = `691d46f8`) · PR `#133` (parecer rodada 2, head `c896499`) · PR `#132` (DT-001 na convenção do PO, head `2192da5`) · `#126`/`#118`/`#115` superseded
-- Issue `estudemarxismo/site#107` · cards `t_a120464a`, `t_b559ed97`, `t_068f0dd6`, `t_7fe2070e`, `t_2e683727`, `t_93a26fef`, `t_fd6428d6`, `t_27f2d33e`, `t_0617e5b9`, `t_8a08040f`
+- Spec `docs/specs/pipeline-conteudo.md` (§2.4/§3.3 — faixa content-only; §8, linha 449) · pareceres de origem `docs/reviews/pipeline-conteudo-review.md` (A6/A7) e `docs/reviews/markdownlint-site-review.md` (rodadas 1–3)
+- `docs/planning/dividas-tecnicas.md` (DT-001, bullet S8 na linha 24) · `docs/reviews/README.md` · `docs/reviews/TEMPLATE.md`
+- PR `estudemarxismo/site#137` (head `3caf1027230a2d738093209bc489542099cd7023bc3b7ba30a570ebb1404a695`; base `aa46196cf54214a2cb10ae7b36d8c9b3ce1cab7c5b264ca8917bb1068b32300b` = `#130`)
+- PR `estudemarxismo/site#130` (head `67cf310`, S10; base `5b5ee0bf` = `#128`) · PR `#128` (consolida `#116` = `bcad9a0b`, `#120` = `691d46f8`)
+- PRs docs-only: `#133` (parecer rodada 2, head `c896499`) · `#135` (parecer rodada 3, head `983bc44`) · `#132` (DT-001 na convenção do PO, head `2192da5`) · `#136` (S6/S7, head `aeee466`) · `#139` (PR template com Accuracy Score, head `a960d4c`) · `#126`/`#118`/`#115` superseded
+- Issue `estudemarxismo/site#107` · cards `t_1d9d6bdd`, `t_27f2d33e`, `t_2c09e508`, `t_a120464a`, `t_b559ed97`, `t_068f0dd6`, `t_7fe2070e`, `t_2e683727`, `t_93a26fef`, `t_fd6428d6`, `t_0617e5b9`, `t_8a08040f`, `t_1bead44b`, `t_09c35d46`, `t_81e68624`
 - Política espelhada: `estudemarxismo-cms/.markdownlint-cli2.jsonc` e `estudemarxismo-cms/package.json`
