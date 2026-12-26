@@ -17,6 +17,7 @@ data: 20/12/2026
 > ao `@ui-ux` (**spec §9 D2**), este documento **decide** e o PO ratificou no GATE 1.
 
 > **Resumo para o GATE 1 (4 linhas):**
+>
 > 1. **Zero string nova para o leitor** — o marco derivado reusa o card, a lista mobile, o painel "Síntese
 >    Visual" e o Explorador ISOTYPE existentes, sem componente, token, rota, JS ou estado de carregamento novos.
 > 2. **Sem selo visual** (`Obra`/`Automático`) para o marco derivado (**D2**): mesma anatomia de card do

@@ -80,6 +80,7 @@ deploy).
 ## 2. Kill-switch e deploy manual
 
 ### Kill-switch global
+
 O job de deploy só executa se a variável de repositório **`ENABLE_CLOUDFLARE_DEPLOY`** for
 a string **`true`**:
 
@@ -93,6 +94,7 @@ if: ${{ vars.ENABLE_CLOUDFLARE_DEPLOY == 'true' && (...) }}
 - Para **reabilitar**, volte `ENABLE_CLOUDFLARE_DEPLOY` para `true`.
 
 ### Deploy manual (`workflow_dispatch`)
+
 O workflow também aceita disparo manual:
 
 1. GitHub → **Actions** → workflow **“Deploy — Cloudflare Workers (Static Assets)”** → **Run workflow**.
@@ -170,6 +172,7 @@ GitHub só o aceita se o setting do repositório estiver habilitado:
 Se um deploy em produção apresentar regressão, reverta para a versão anterior:
 
 **Opção A — CLI (Wrangler, mesmo pin do deploy):**
+
 ```bash
 # autentique-se localmente uma vez (abre o navegador)
 npx --yes wrangler@4.174.0 login
@@ -178,6 +181,7 @@ npx --yes wrangler@4.174.0 login
 npx --yes wrangler@4.174.0 versions list
 npx --yes wrangler@4.174.0 rollback
 ```
+
 > `wrangler rollback` sem argumentos volta para a **versão imediatamente anterior** da Worker.
 > O deploy é atômico, portanto o rollback é instantâneo e não depende de novo build.
 
@@ -346,7 +350,6 @@ estático servido por [`scripts/serve-dist.mjs`](../scripts/serve-dist.mjs) (por
 > `_headers` sobrescrevem as anteriores. A paridade é coberta por
 > [`tests/e2e/search-csp.spec.ts`](../tests/e2e/search-csp.spec.ts), que asserta o header servido
 > e a busca Pagefind real sob CSP.
-
 
 **Perfil de medição (desde a Fase 5.6 / issue `#40`):**
 

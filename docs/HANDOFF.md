@@ -14,19 +14,23 @@
 ## 1. Descrição do Projeto
 
 ### 1.1 O que é
+
 **estudemarxismo.com.br** é uma plataforma educacional livre dedicada ao estudo do Marxismo. O conteúdo é **majoritariamente textual** (obras clássicas, trilhas guiadas, glossário, linha do tempo e análises), com apoio orgânico de imagens, vídeos e diagramas/animações didáticas. Como o texto é o protagonista, o design precisa ser **bonito, responsivo e digno de premiação**, sustentando sessões longas de estudo (30min–2h+) sem cansaço visual, com transições e animações pensadas para **auxiliar a concentração e o foco**.
 
 ### 1.2 Público-alvo (em ordem de prioridade)
+
 1. **Estudantes** — quem está começando ou cursando; precisa de trilha guiada ("por onde começar"), glossário contextual e progressão clara.
 2. **Militantes** — quem já lê; precisa de acervo organizado, busca rápida, anotações offline e análises atuais.
 3. **Curiosos** — quem chega via busca ou indicação; precisa de acolhimento visual imediato e linguagem clara.
 
 ### 1.3 Domínio, Idioma e Hospedagem
+
 - **Domínio:** `estudemarxismo.com.br` (registrado, DNS Cloudflare).
 - **Idioma:** **PT-BR primeiro** (MVP), com arquitetura preparada para **ES** e **EN** (Astro i18n nativo com fallback).
 - **Hospedagem & CDN:** **Cloudflare Workers (Static Assets)** (Free Plan) — recomendação oficial da Cloudflare para novos projetos (em vez de Cloudflare Pages, mantido apenas para projetos existentes). Deploy automático via **GitHub Actions** (`wrangler.jsonc` com `"assets": { "directory": "./dist" }`, disparado por `workflow_run` do CI somente com CI verde), CDN global, SSL Full Strict, Cache Rules, Brotli, Early Hints e WAF, com **custo zero** e sem manutenção de servidor Linux/Nginx. Modelo de deploy e operação (kill-switch, rollback, previews): [`docs/DEPLOY.md`](./DEPLOY.md).
 
 ### 1.4 Identidade Visual & Referências
+
 - **Conceito Autoral Escolhido — "Atlas Dialético":** Cartografia de Ideias + Grid Editorial Suíço + linguagem visual **ISOTYPE** (Otto Neurath). Home em acordeão espacial de 6 pranchas com grafo interativo de conceitos; leitura longa com régua cronológica no topo, diagramas ISOTYPE animados passo a passo, minimapa geométrico de traços e Modo Foco "Lanterna de Leitura". Mockups em [`docs/mockups/`](./mockups/).
 - **[mosbyfiles.com](https://www.mosbyfiles.com/):** referência de barra de qualidade estética, organização visual e ritmo de motion (inspiração de acabamento, sem copiar a metáfora de pastas/fichário).
 - **marxists.org (MIA):** arquitetura de informação multi-eixo (autor / tema / período + glossário + seção estudantes).
@@ -34,6 +38,7 @@
 - **Jacobin:** design editorial contemporâneo sem estereótipos visuais.
 
 ### 1.5 Fases do Projeto (Gerenciadas via GitHub Milestones & Issues)
+
 | Fase (Milestone) | Descrição | Status |
 |---|---|---|
 | **Fase 0 — Pesquisa, Design & Governança** | Benchmarks, auditoria v2.0, identidade **Atlas Dialético**, mockups, setup GitHub | ✅ Concluída |
@@ -71,6 +76,7 @@
 | **Qualidade / CI** | **ESLint `10.x` (`npm run lint`) + `astro check` + `npm test` + `test:e2e` + `npm audit` + Lighthouse CI** | Garantia contínua de qualidade de código, cobertura funcional, cadeia de suprimentos, performance e WCAG 2.2 AA |
 
 ### Arquitetura de Deploy
+
 ```text
 GitHub (repo + CI: lint/check/audit/a11y) ──▶ GitHub Actions (workflow_run só com CI verde: astro build + pagefind) ──▶ Cloudflare Workers Static Assets + Edge CDN (estudemarxismo.com.br)
 ```

@@ -43,6 +43,7 @@ All top-tier long-form reading platforms converge on the same typographic fundam
 | `overline` | 13px / 18px | 12px / 16px | 1.35 | Category tags, uppercase folder labels |
 
 **Key measurements:**
+
 - **Body: 19–21px / 1.65** — Matches Medium & New Yorker comfort with slightly calmer vertical rhythm for dense theoretical prose
 - **Measure: 680px (`42.5rem`) max-width** — ~68–72 chars at 21px Source Serif 4 (within 45–75 optimal)
 - **Paragraph spacing: 1.35em** — Generous vertical rhythm
@@ -111,7 +112,7 @@ All top-tier long-form reading platforms converge on the same typographic fundam
 
 ### 3.1 Article Page Structure
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  Sticky Top Bar (minimal: logo, theme toggle, search)       │  56px
 ├─────────────────────────────────────────────────────────────┤
@@ -415,6 +416,7 @@ interface Annotation {
 ## 10. Actionable Recommendations for @ui
 
 ### Phase 1 — Reading Core (Week 1–2)
+
 1. **Implement type scale** with CSS custom properties + `clamp()` fluid sizing
 2. **Build article layout**: 680px prose column, 19–21px/1.65 body, Source Serif 4, dossier sheet + discrete right-edge vertical tabs
 3. **Add theme system**: Light/Dark/Sepia with localStorage persistence
@@ -422,18 +424,21 @@ interface Annotation {
 5. **Focus mode**: Toggle (`F` key), hides chrome, widens margins
 
 ### Phase 2 — Navigation & Wayfinding (Week 2–3)
+
 6. **Sticky TOC component**: Right rail, scroll-spy, collapsible, mobile bottom sheet
 7. **Library page**: Mosby's-inspired color-coded category folders
 8. **Chapter jump**: Floating button, prev/next, keyboard (`j`/`k`)
 9. **Search**: Cmd+K global, filter by category/author/time
 
 ### Phase 3 — Scholar Tools (Week 3–4)
+
 10. **Glossary tooltip**: Hover/tap, preloaded index, source links
 11. **Popup footnotes**: Standard Ebooks pattern, no scroll jump
 12. **Study Progress & Annotations (Local-First):** Reading progress + highlights + notes in `localStorage`/`IndexedDB` (no login), Export/Import JSON & MD, 1-click clear local data
 13. **Parallel texts**: Language toggle for bilingual editions
 
 ### Phase 4 — Polish & Polish (Week 4–5)
+
 14. **Reading lists / syllabi**: Curated paths, progress tracking
 15. **Performance audit**: Font loading, CLS, LCP optimization
 16. **Accessibility audit**: Screen reader, keyboard, contrast, zoom

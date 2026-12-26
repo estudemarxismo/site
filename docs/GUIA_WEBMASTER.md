@@ -106,6 +106,7 @@ O banco **SQLite** do CMS é copiado automaticamente **todo dia às 03:00** (Sch
 ## 3. Gestão de Menus e Navegação
 
 ### 3.1. Cabeçalho e indicador de página ativa (`SiteHeader`)
+
 1. Abra `src/data/navigation.ts`:
    - `NAV_ITEMS`: lista de links principais do menu desktop e mobile (`Início`, `Conteúdos`, `Linha do Tempo`, `Mapa do Conhecimento`, `Sobre`).
    - `START_CTA`: botão de destaque no canto direito (`Por onde começar?` → `/trilhas/#diagnostico`).
@@ -116,6 +117,7 @@ O banco **SQLite** do CMS é copiado automaticamente **todo dia às 03:00** (Sch
 > **Pelo painel:** a mesma navegação pode ser editada na Área do Webmaster (§2.4); a alteração vira um PR e segue o gate de CI.
 
 ### 3.2. Rodapé (`SiteFooter`)
+
 1. Abra `src/data/footer.ts` (módulo gerado pelo editor de Rodapé do CMS na publicação estrutural).
 2. Edite `FOOTER_GROUPS` (colunas `Estudar` e `Projeto`) para incluir, renomear ou remover links; `FOOTER_TEXTS` guarda os textos institucional/licença/aviso e `FOOTER_LICENSE_LINKS`, os destinos fixos da licença.
 3. `src/components/SiteFooter.astro` apenas renderiza esses dados — inclusive o botão de instalação do PWA, que acompanha o **último** grupo.
@@ -140,10 +142,12 @@ Ficam **de fora**: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:` e qualq
 ## 4. Manutenção de Seções e Categorias
 
 ### 4.1. Alterar títulos, descrições ou ordem das 6 seções
+
 - A definição central das 6 categorias está em `src/lib/content-schemas.ts` (`CATEGORIAS_PRINCIPAIS` e `CATEGORY_META`).
 - Os dados auxiliares da Home (acordeão espacial) ficam em `src/data/sections.ts` e são renderizados por `src/components/islands/AtlasAccordionHome.tsx` + `src/components/islands/ConceptGraph.tsx` em `src/pages/index.astro`.
 
 ### 4.2. Alterar cores ou contraste das categorias
+
 - Os tokens de cor por categoria (`--cat-materialismo-*`, `--cat-economia-*`, etc.) para os 3 temas (`papel`, `dark`, `sepia`) ficam em `src/styles/global.css` (e documentados em `docs/design-tokens.json`).
 - **Identidade atual (`docs/design-tokens.json`, v2.3.0):** o tema claro **Papel** usa o **Cinza-Papel `#f2f2f0`**; títulos em **Archivo 900** (`font-display`), corpo de leitura em **Source Serif 4**, interface em **IBM Plex Sans** (monoespaçada: IBM Plex Mono). A antiga identidade *creme + Fraunces* foi **removida** em 17/12/2026.
 - **Importante:** qualquer ajuste de cor precisa manter contraste mínimo **WCAG 2.2 AA (`4.5:1`)** — sempre rode `npm run test:e2e` após alterar cores.
@@ -166,24 +170,29 @@ Ficam **de fora**: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:` e qualq
 ## 6. SEO, Open Graph, Sitemap, i18n e PWA
 
 ### 6.1. Dados Estruturados JSON-LD & Open Graph
+
 - Helpers de `Schema.org` (`WebSite`, `Book`, `ScholarlyArticle`, `Course`, `FAQPage`, `BreadcrumbList`) ficam em `src/lib/seo.ts`.
 - Meta tags canônicas, `hreflang`, `og:*` e `twitter:*` são injetadas por `src/layouts/BaseLayout.astro`.
 - Para regenerar a imagem Open Graph padrão (`public/og/atlas-dialetico.png`, `1200×630`):
+
   ```sh
   node scripts/generate-og.mjs
   ```
 
 ### 6.2. `robots.txt`, Sitemap e RSS
+
 - `src/pages/robots.txt.ts` gera `/robots.txt` em build-time (permite `/`, bloqueia `/manutencao/` e `/offline/`).
 - `@astrojs/sitemap` em `astro.config.mjs` gera `/sitemap-index.xml` e `/sitemap-0.xml` (excluindo `/manutencao` e `/offline`).
 - `src/lib/rss.ts` e `src/pages/rss.xml.ts` geram `/rss.xml` com textos, análises e trilhas.
 
 ### 6.3. Internacionalização (`i18n`)
+
 - `astro.config.mjs` configura `defaultLocale: 'pt-br'` e `locales: ['pt-br', 'es', 'en']` (`prefixDefaultLocale: false`).
 - `src/i18n/locales.ts` calcula URLs canônicas, links `hreflang` e prefixos `/es/` e `/en/` com fallback seguro para PT-BR.
 - `src/i18n/ui.ts` armazena os textos traduzíveis da interface (`useTranslations(locale)`).
 
 ### 6.4. Service Worker & Cache Offline (`PWA`)
+
 - Arquivo em `public/sw.js`. Sempre que mudar a lógica de cache ou os recursos pré-cacheados em `CORE_PRECACHE`, incremente `CACHE_VERSION` (ex.: `'v3'` → `'v4'`) para forçar renovação nos navegadores dos leitores.
 - **Rotas sensíveis a estado em runtime nunca são cacheadas.** `/manutencao` decide no cliente se o visitante volta para `/`, então o SW a trata como *network-only* (`RUNTIME_STATE_ROUTE_RE`) e `public/_headers` envia `Cache-Control: no-store` para `/manutencao` e `/manutencao/*`. Ao criar outra rota desse tipo, repita o padrão (SW + `_headers` + bump de `CACHE_VERSION` + teste) — ver [`DEPLOY.md` §7.1](./DEPLOY.md#71-rotas-sensíveis-a-estado-em-runtime-manutencao--regra-permanente).
 
@@ -192,11 +201,13 @@ Ficam **de fora**: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:` e qualq
 ## 7. Infraestrutura, Segurança, Analytics & Deploy
 
 ### 7.1. Headers HTTP e CSP (`public/_headers`)
+
 - Define `X-Frame-Options: DENY`, `Strict-Transport-Security` (HSTS), `Referrer-Policy`, `Permissions-Policy`, `Cache-Control` (`immutable` para `/_astro/*`, `/fonts/*`, `/icons/*`) e `Content-Security-Policy` (CSP).
 - A CSP atual libera `https://static.cloudflareinsights.com` (`script-src`) e `https://cloudflareinsights.com` (`connect-src`) para o Cloudflare Web Analytics sem cookies, além de `https://www.youtube-nocookie.com` apenas em `frame-src` (carregado somente após clique do leitor).
 - O `script-src` também inclui **`'wasm-unsafe-eval'`** — necessário para a **busca Pagefind 1.6**, que compila o índice como **WebAssembly**. É a exceção mínima (só WASM); **não** usar `'unsafe-eval'` (libera `eval()`/`new Function()` e é vetor de XSS). Detalhes e teste de regressão em [`DEPLOY.md` §8.1](./DEPLOY.md#81-csp-e-o-wasm-do-pagefind--por-que-wasm-unsafe-eval-e-não-unsafe-eval).
 
 ### 7.2. Pipelines no GitHub Actions (site)
+
 1. **CI (`.github/workflows/ci.yml`):** roda em todo `push`/`pull_request` para `main`:
    - `npm ci` → `npm audit --audit-level=high` → `npm audit signatures`
    - `npm run lint` → `npx astro check` → `npm test` (Vitest)
@@ -217,11 +228,15 @@ Ficam **de fora**: `javascript:`, `data:`, `vbscript:`, `file:`, `blob:` e qualq
 - **Rollback:** no CMS, reverta a **imagem** anterior pelo Coolify; no site, reverta o commit/PR em `estudemarxismo/site` (o deploy volta a rodar após a CI verde).
 
 ### 7.4. Checklist de Rotina após Manutenções Estruturais
+
 Antes de enviar alterações estruturais, execute:
+
 ```sh
 npm run lint && npx astro check && npm test && npm run build && npm run test:e2e
 ```
+
 Para publicar manualmente do computador local (quando autenticado com `npx wrangler login`):
+
 ```sh
 npm run build && npx wrangler deploy
 ```
