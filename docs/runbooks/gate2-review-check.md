@@ -273,9 +273,9 @@ frontmatter, como fazem os pareceres recentes do `cms`).
   `persist-credentials` tem de ser revista.
 - **Mesma classe nos irmãos.** `estudemarxismo/cms` e `estudemarxismo/schemas`
   usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs`; a correção do
-  **passo** está **em revisão** nos PRs `cms#234` / `schemas#24` (ambos **OPEN**:
-  `cms#234` `DIRTY`, `schemas#24` `BLOCKED` — ainda **não** estão nos repos) e a do
-  **gatilho** (`pull_request_target`) precisa ser replicada nos dois (cards de infra).
+  **passo** foi mergeada nos irmãos em 26/12/2026 (`cms#234` / `schemas#24`) e a do
+  **gatilho** (`pull_request_target`) está **em revisão** neles (`cms#244` /
+  `schemas#28`, card `t_2b76109d`).
 - **Squash.** Os PRs entram por squash, então o head do PR nunca aparece no
   histórico da `main`: casar parecer por SHA só funciona contra o head vivo do
   PR (é o caso de uso) — nunca contra a `main`.
