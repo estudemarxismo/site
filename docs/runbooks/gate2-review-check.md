@@ -40,7 +40,7 @@ por padrão `origin/main`; entra por PR docs-only **antes** do PR de código, co
 é a prática). Um `docs/reviews/*-review.md` que exista **só no diff do próprio PR**
 é **ignorado** — um PR não pode forjar o próprio parecer (anti-forja; card
 `t_e3f23a2e`). A lista de pareceres vem de `git ls-tree <ref alvo> docs/reviews` e
-o conteúdo de `git show <ref alvo>:<path>`; a árvore do PR nunca é consultada.
+o conteúdo de `git show <ref alvo>:<path>`; a árvore do PR nunca é consultada (não há fallback para o disco/cwd — se o `git show` do ref alvo falhar, o candidato é descartado).
 
 ## Anti-forja — de onde o gate roda
 
