@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `npm run lint:md:file` — guard FAIL-CLOSED sobre o markdownlint-cli2 (--no-globs).
 //
-// Motivos (achados S10 e S14 do parecer `docs/reviews/markdownlint-site-review.md`):
+// Motivos (achados S10, S14 e S17 do parecer `docs/reviews/markdownlint-site-review.md`):
 // o markdownlint-cli2 0.24.2, com `--no-globs`, NÃO falha quando não recebe NENHUM
 // arquivo para lintar: imprime `Linting: 0 files` · `Summary: 0 issues in 0 files`
 // e sai com exit 0 (verde falso). Esse verde falso aparece em mais de um gatilho:
@@ -12,7 +12,11 @@
 //     — o CLI o descarta e ainda sai 0. O CLI ainda trata alvo NÃO-`.md`
 //     (ex.: `package.json`) ou DIRETÓRIO como se fosse Markdown, contando-os em
 //     `Linting: N files` sem lintar Markdown de fato (o diretório `scripts`, por
-//     exemplo, aparece como `Linting: 10 files` com `.mjs`/`.sh` lintados como Markdown).
+//     exemplo, aparece como `Linting: 10 files` com `.mjs`/`.sh` lintados como Markdown);
+//   - S17: em chamada MISTA, o alvo ignorado some em silêncio: `AGENTS.md README.md`
+//     ⇒ `Linting: 1 file` · exit 0, o `AGENTS.md` descartado sem aviso. O `Linting: 0
+//     files` do S14 só cobre o caso em que NENHUM alvo sobrevive; aqui sobram os não
+//     ignorados e o contador do CLI fica ABAIXO do nº de alvos informados.
 //
 // Este wrapper garante o contrato fail-closed:
 //
@@ -22,6 +26,8 @@
 //     Markdown; exija arquivos `.md` explícitos — a árvore inteira é `npm run lint:md`);
 //   - o CLI reporta `Linting: 0 files`       => exit 2 (alvo existente mas IGNORADO:
 //     a delegação aconteceu e nada foi lintado);
+//   - o CLI linta MENOS arquivos que alvos   => exit 2 (alvo IGNORADO em chamada MISTA:
+//     ex.: `AGENTS.md README.md` ⇒ `Linting: 1 file`, o `AGENTS.md` descartado — S17);
 //   - caso contrário, delega ao CLI PINADO   => `markdownlint-cli2@0.24.2 --no-globs`
 //     e propaga o exit code dele (0 = limpo, 1 = issues encontradas).
 //
@@ -83,12 +89,22 @@ export function validateTargets(files) {
 }
 
 /**
+ * Extrai o contador `Linting: <n> file(s)` do resumo do markdownlint-cli2.
+ * `null` = o CLI não imprimiu a linha (não dá para medir); `0` = nenhum arquivo
+ * foi lintado (TODOS os alvos descartados, ex.: em `ignores`).
+ */
+export function lintedFileCount(cliOutput) {
+  const m = /^Linting: (\d+) files?$/m.exec(cliOutput);
+  return m ? Number(m[1]) : null;
+}
+
+/**
  * Detecta o verde falso do CLI: `Linting: 0 files` (nenhum arquivo lintado) —
  * o resumo do markdownlint-cli2 imprime `Linting: <n> file(s)`, e `0 files`
  * significa que TODOS os alvos foram descartados (ex.: em `ignores`) mesmo existindo.
  */
 export function lintedZeroFiles(cliOutput) {
-  return /^Linting: 0 files?$/m.test(cliOutput);
+  return lintedFileCount(cliOutput) === 0;
 }
 
 /** Monta os argumentos do markdownlint-cli2 (pin mantido). */
@@ -150,12 +166,32 @@ function main() {
   if (stderr) process.stderr.write(stderr);
   if (stdout) process.stdout.write(stdout);
 
-  if (lintedZeroFiles(`${stdout}${stderr}`)) {
+  // Alvos únicos informados: o CLI DEDUPLICA entradas repetidas (`README.md
+  // README.md` ⇒ `Linting: 1 file`), então comparamos com o conjunto, não com o
+  // comprimento bruto de `files`.
+  const expected = new Set(files).size;
+  const linted = lintedFileCount(`${stdout}${stderr}`);
+
+  if (linted === 0) {
     console.error(
       '[lint-md-file] ERRO: o markdownlint-cli2 reportou `Linting: 0 files` — nenhum arquivo ' +
         'foi lintado. O(s) alvo(s) existe(m) e é(são) .md, mas está(ão) em `ignores` do ' +
         '.markdownlint-cli2.jsonc (ex.: AGENTS.md, src/content/**). Verde falso — achado S14 ' +
         'do parecer markdownlint-site.',
+    );
+    process.exit(GUARD_EXIT);
+  }
+
+  // S17: chamada MISTA — alguns alvos sobrevivem (não ignorados) e outros são
+  // descartados em silêncio (ignorados). O CLI conta só os lintados; se o
+  // contador ficar ABAIXO do nº de alvos únicos, algum alvo sumiu sem aviso.
+  if (linted !== null && linted < expected) {
+    console.error(
+      `[lint-md-file] ERRO: ${expected} alvo(s) .md informado(s), mas o markdownlint-cli2 ` +
+        `lintou apenas ${linted} — algum alvo foi descartado em silêncio (provável \`ignores\` ` +
+        'do .markdownlint-cli2.jsonc, ex.: AGENTS.md, docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md, ' +
+        'src/content/**). Verde falso com alvo ignorado em chamada MISTA — achado S17 do ' +
+        'parecer markdownlint-site.',
     );
     process.exit(GUARD_EXIT);
   }
