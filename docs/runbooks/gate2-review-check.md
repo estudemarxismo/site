@@ -97,6 +97,27 @@ O desenho do job observa os cuidados do evento:
 > não tem como ser testado pelo PR que o altera (valide em branch de prova ou
 > depois do merge) — o gate não pode julgar a regra que ainda não está em vigor.
 
+> **Pré-requisito de plataforma — Actions event policy (repo público).** Desde
+> **02/12/2026** o GitHub **bloqueia o evento `pull_request_target` por padrão em
+> repositórios públicos** (GitHub Free/Team/Enterprise Cloud), salvo quando uma
+> **Actions event policy** aplicável o permite explicitamente
+> ([doc: *Securely using `pull_request_target`*](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target);
+> [changelog de 02/11/2026](https://github.blog/changelog/2026-11-02-pull_request-target-blocked-by-default-december-2/)).
+> Sem a policy aplicável a este repositório, o run deste workflow **nem começa**:
+> morre em **`startup_failure` antes de qualquer job** (annotation *"GitHub restricts
+> `pull_request_target` on public repositories by default. To allow the event
+> trigger, configure an Actions policy."*), o contexto obrigatório
+> `GATE 2 — parecer @sec` **não é publicado** e **todo PR fica `BLOCKED`** (só resta
+> o bypass `OrganizationAdmin`, que ignora o ruleset inteiro). A policy aplicável
+> (enforcement **Active**, condição `workflow_path` =
+> `.github/workflows/gate2-review.yml`, regra `restrict_action_events` com
+> `allowed_events: ["pull_request_target"]`) é **pré-requisito operacional** do
+> gatilho — não entra em diff, é *setting*:
+> `POST /repos/estudemarxismo/site/actions/policies` (`gh api` precisa de permissão
+> de **Administration** no repo; org-level exigiria `admin:org`). Conferência:
+> **Settings → Actions → Policies** / *Policy insights*, ou
+> `gh api repos/estudemarxismo/site/actions/policies` (esperado: **1 policy ativa**).
+
 > Um tipo de commit (`chore`/`ci`/`test`/`style`) **não** isenta por si só: a
 > allowlist é por **caminho**. `chore(assets)` que versiona `public/*.png`, ou
 > `ci(...)` que mexe em `.github/**`, tocam o produto e continuam exigindo parecer
@@ -212,6 +233,16 @@ frontmatter, como fazem os pareceres recentes do `cms`).
 
 ## Limites conhecidos
 
+- **Plataforma — `pull_request_target` bloqueado em repo público.** Desde
+  **02/12/2026** o GitHub **bloqueia o evento por padrão em repositório público**
+  (Free/Team/Enterprise Cloud); o gatilho só opera com a **Actions event policy**
+  descrita em §Gatilho. **Se a policy sumir** (ou nunca existir, como no estado que
+  motivou o card `t_56f9aaeb`): o run cai em **`startup_failure` antes de qualquer
+  job**, o contexto `GATE 2 — parecer @sec` **não é reportado** e **todo PR fica
+  `BLOCKED`** — sem alternativa além do bypass `OrganizationAdmin` (abaixo). Onde
+  conferir: **Settings → Actions → Policies** / *Policy insights*, ou
+  `gh api repos/estudemarxismo/site/actions/policies` (esperado: **1 policy ativa**
+  com `workflow_path` = `.github/workflows/gate2-review.yml`).
 - **Bypass.** O ruleset `protege-main` lista `OrganizationAdmin` com
   `bypass_mode: always`. Um admin pode mesclar por cima de qualquer ruleset —
   inclusive deste check. Nenhum ruleset constrange o próprio admin; o que este
@@ -238,8 +269,9 @@ frontmatter, como fazem os pareceres recentes do `cms`).
   `persist-credentials` tem de ser revista.
 - **Mesma classe nos irmãos.** `estudemarxismo/cms` e `estudemarxismo/schemas`
   usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs`; a correção do
-  **passo** já foi replicada (`cms#234`, `schemas#24`) e a do **gatilho**
-  (`pull_request_target`) precisa ser replicada nos dois (cards de infra).
+  **passo** está **em revisão** nos PRs `cms#234` / `schemas#24` (ambos **OPEN**:
+  `cms#234` `DIRTY`, `schemas#24` `BLOCKED` — ainda **não** estão nos repos) e a do
+  **gatilho** (`pull_request_target`) precisa ser replicada nos dois (cards de infra).
 - **Squash.** Os PRs entram por squash, então o head do PR nunca aparece no
   histórico da `main`: casar parecer por SHA só funciona contra o head vivo do
   PR (é o caso de uso) — nunca contra a `main`.
