@@ -70,7 +70,7 @@
 | [`destacar-na-timeline`](./destacar-na-timeline-review.md) — consumidor `site` (PR #87) | `APROVADO` | 2 | `5d095f8..ca00b226` | 21/12/2026 |
 | [`pipeline-conteudo`](./pipeline-conteudo-review.md) — site (PR #111) | `APROVADO` | 3 | `6a22d02..1687c19` | 25/12/2026 |
 | [`gate2-base-ref`](./gate2-base-ref-review.md) — site (PR #114) | `APROVADO` | 1 | `6a22d02..3f4d2e9` | 25/12/2026 |
-| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #116) | `APROVADO` | 1 | `6a22d02..bcad9a0` | 25/12/2026 |
+| [`markdownlint-site`](./markdownlint-site-review.md) — site (PR #128) | `APROVADO` | 2 | `d7a5ea9..5b5ee0b` | 25/12/2026 |
 
 ## Referências
 
