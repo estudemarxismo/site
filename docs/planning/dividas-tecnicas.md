@@ -6,7 +6,7 @@ Registro das **dívidas técnicas (DT)** do portal: decisões de adiar ou condic
 
 | ID | Origem | Título | Dono | Estado | Card |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| DT-001 | parecer `pipeline-conteudo` (A6) | Limpar o passivo do markdownlint e instrumentar o gate no `ci.yml`/husky | `@infra` | Resolvida (PRs #119 + #120) | `t_beb0b5bf` |
+| DT-001 | parecer `pipeline-conteudo` (A6) | Limpar o passivo do markdownlint e instrumentar o gate no `ci.yml`/husky | `@infra` | Resolvida (PRs #119 + #143) | `t_beb0b5bf` |
 | DT-002 | parecer `pipeline-conteudo` (A7) | Citação a `verify-spec-evidence.mjs` (script inexistente) na spec §8 | `@arq` | Resolvida (spec corrigida neste PR) | — |
 
 ## DT-001 — Passivo do markdownlint + instrumentação do gate (resolvida)
@@ -16,7 +16,7 @@ O portal passou a ter **política** de lint de Markdown (`.markdownlint-cli2.jso
 **Resolvida** em duas etapas, na ordem prevista:
 
 - **Passivo — PR docs-only [#119](https://github.com/estudemarxismo/site/pull/119):** normalização mecânica (`npx -y markdownlint-cli2@0.24.2 --fix`) de `docs/**` e `CHANGELOG.md` — linhas em branco ao redor de headings/listas/fences, URLs nuas envolvidas em `<...>`, fences com linguagem. Sem reflow de prosa (`MD013` off).
-- **Gate — PR de código [#120](https://github.com/estudemarxismo/site/pull/120):** passo `npm run lint:md` no job `quality` do `.github/workflows/ci.yml` e na cadeia do `.husky/pre-commit`; `README.md` (fence `text`) corrigido no mesmo PR.
+- **Gate — PR de código [#143](https://github.com/estudemarxismo/site/pull/143) (squash `fdbd00a`):** consolida num único PR a política `.markdownlint-cli2.jsonc`, os scripts `npm run lint:md` e `npm run lint:md:file` (guard `scripts/lint-md-file.mjs`), o passo `npm run lint:md` no job `quality` do `.github/workflows/ci.yml` e na cadeia do `.husky/pre-commit`; `README.md` (fence `text`) corrigido no mesmo PR.
 - **Escopo histórico:** `docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md` é referência histórica e entra em `ignores` do `.markdownlint-cli2.jsonc` — não reformatamos histórico sem confirmação do PO. Reformatar depois é remover a linha do `ignores` e rodar `--fix`.
 - **Critério de pronto atingido:** `npm run lint:md` com **0 issues** na árvore inteira **e** passo `npm run lint:md` no job `quality` do `ci.yml` + no `.husky/pre-commit`.
 - **Escopo ao lintar arquivos (S1 — parecer `markdownlint-site-review.md`, card `t_068f0dd6`):** os argumentos posicionais do markdownlint-cli2 **somam-se** ao `globs` `["**/*.md"]`, então `npm run lint:md -- <arquivo>` **não** restringe o escopo — roda a árvore inteira (mede o passivo, não "as docs tocadas"). Para lintar **só as docs tocadas** existe o script `npm run lint:md:file -- <arquivos>`, que injeta `--no-globs` (ex.: `npm run lint:md:file -- docs/specs/foo.md docs/bar.md`). Reforçado no comentário do `.markdownlint-cli2.jsonc` e no critério da spec §8.
