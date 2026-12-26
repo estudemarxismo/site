@@ -72,6 +72,16 @@
     // Referência histórica: o `--fix` reformataria ~100 linhas de um relatório
     // de pesquisa de 2026 (fonte histórica). Não reformatamos histórico sem
     // confirmação do PO (DT-001); a exclusão preserva o arquivo intacto.
-    "docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md"
+    "docs/RELATORIO_PESQUISA_ESTUDEMARXISMO.md",
+    // Conteúdo editorial do CMS (`src/content/**`): o glossário (`glossario/*.md`,
+    // ~30 arquivos) é publicado pelo CMS via API e validado pela faixa
+    // content-only (Astro Check + build — spec §2.4/§3.3), que por desenho NÃO
+    // roda lint. Sem esta exclusão o glob `**/*.md` os incluiria e criaria duas
+    // armadilhas: (a) o `lint:md` do job `quality` (só roda em `if: full`) lintaria
+    // conteúdo que o CMS pode alterar a qualquer momento, quebrando o próximo PR
+    // de código; (b) o gate pareceria cobrir conteúdo que nunca é lintado em PR
+    // content-only. Decisão S8 do parecer `markdownlint-site-review.md` (rodada 2):
+    // conteúdo do CMS fica FORA da política de Markdown (registrada na DT-001).
+    "src/content/**"
   ]
 }
