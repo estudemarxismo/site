@@ -80,7 +80,7 @@ npm run test:e2e  # E2E + acessibilidade WCAG 2.2 (Playwright + axe-core)
 
 ## Estrutura
 
-```
+```text
 src/
 ├── content/      # Acervo em MDX (textos, análises, glossário, trilhas, timeline)
 ├── components/   # Componentes Astro + ilhas React

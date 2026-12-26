@@ -14,6 +14,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
+    "lint:md": "npx -y markdownlint-cli2@0.24.2",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

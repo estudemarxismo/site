@@ -446,7 +446,7 @@ CMS publish (conteúdo) → commitAndPushBranch (branch editorial/<tipo>-<slug>)
 - [ ] **Deploy por artefato** — `deploy.yml` na `main` content-only: step de download verde, step de build **pulado**, `wrangler deploy` igual; `workflow_dispatch` builda (V4–V6).
 - [ ] **Auto-merge (cms)** — testes de cms · apps/api/tests/github-app.test.ts e do publish (§7.2) verdes no card do `cms`.
 - [ ] **Docs** — `docs/runbooks/gate2-review-check.md` (isenção content-only + casos de teste + `if:`/skipped), `docs/DEPLOY.md` (§1 pipeline, §5 preview, novo §deploy por artefato, `allow_auto_merge`), `CHANGELOG.md` (`[Unreleased] → Changed`), linha do índice em `docs/specs/README.md`.
-- [ ] **Lint** — `npx -y markdownlint-cli2@0.24.2` (0 issues) e `verify-spec-evidence.mjs` (0 problemas) nas docs tocadas.
+- [ ] **Lint de Markdown** — `npm run lint:md` (`npx -y markdownlint-cli2@0.24.2`, política pinada em `.markdownlint-cli2.jsonc`): 0 issues nas docs tocadas. *(Achado A7 — correção: a citação a `verify-spec-evidence.mjs` foi removida; o script não existe neste repositório nem no `cms`, então não há o que portar — DT-002. O passivo pré-existente do acervo de docs sob esta política e a instrumentação do gate no `ci.yml`/husky ficam na DT-001 — `docs/planning/dividas-tecnicas.md`.)*
 - [ ] **A11y/Lighthouse:** `N/A — infraestrutura de CI/CD; nenhuma página do portal muda`.
 
 ### 8.1 Plano de verificação (prova de cada faixa)

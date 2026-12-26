@@ -21,4 +21,7 @@ else
   echo "⚠ gitleaks não encontrado — secret scan local pulado (o CI cobre)." >&2
 fi
 
-npm run lint && npx astro check && npm test
+# Lint de Markdown — política pinada em .markdownlint-cli2.jsonc (npx -y
+# markdownlint-cli2@0.24.2, sem dependência nova). O passivo das docs foi
+# zerado no PR docs-only da DT-001.
+npm run lint && npm run lint:md && npx astro check && npm test
