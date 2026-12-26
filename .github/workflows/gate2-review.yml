@@ -80,6 +80,10 @@ jobs:
       # o head materializado não for o head do evento, o job fica vermelho.
       # A busca do ref base (`origin/<base>`) é explícita para o `GATE2_TARGET_REF`
       # não depender do refspec escolhido pelo `actions/checkout`.
+      # NOTA: com `persist-credentials: false` o fetch é ANÔNIMO — funciona porque o
+      # repositório é público. Se o repo virar privado, este passo precisa de
+      # credencial de leitura (ex.: `http.extraheader` com o GITHUB_TOKEN) e a
+      # decisão de `persist-credentials` tem de ser revista.
       - name: Materializar o head do PR (objeto git — nada do PR é executado)
         run: |
           set -euo pipefail

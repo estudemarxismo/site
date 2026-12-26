@@ -228,6 +228,14 @@ frontmatter, como fazem os pareceres recentes do `cms`).
   uma alteração deste arquivo só entra em vigor **depois do merge**: durante o PR
   que a altera, ainda roda a definição antiga da `main`. Alteração do gatilho/passo
   tem de ser validada em branch de prova ou depois do merge (ver §Validação).
+  Corolário: o PR que migra o gatilho **não consegue ficar verde no próprio check**
+  (o contexto `GATE 2 — parecer @sec` não é reportado e o PR fica `BLOCKED`) —
+  o merge depende do bypass de `OrganizationAdmin` do ruleset (o mesmo bypass
+  acima), com a decisão do PO registrada no PR.
+- **Repositório público.** Com `persist-credentials: false` o `git fetch` do head é
+  **anônimo** — funciona porque `site`/`cms`/`schemas` são públicos. Se um deles
+  virar privado, o passo precisa de credencial de leitura e a decisão de
+  `persist-credentials` tem de ser revista.
 - **Mesma classe nos irmãos.** `estudemarxismo/cms` e `estudemarxismo/schemas`
   usam o mesmo `gate2-review.yml` + `scripts/check-gate2-review.mjs`; a correção do
   **passo** já foi replicada (`cms#234`, `schemas#24`) e a do **gatilho**
