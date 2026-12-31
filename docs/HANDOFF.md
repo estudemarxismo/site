@@ -144,7 +144,7 @@ Erros encontrados tanto em testes anteriores quanto na auditoria v2.0 — **não
 
 ## 6. Mapa de Documentação (`docs/`)
 
-Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\pspon\Desktop\20-Areas\Dev\estudemarxismo.com.br\Docs\`:
+Todos os arquivos abaixo estão sincronizados na **versão 2.0** em `C:\Users\pspon\Desktop\20-Areas\Dev-Workspace\estudemarxismo.com.br\Docs\`:
 
 | Artefato | Arquivo | Papel |
 |---|---|---|
